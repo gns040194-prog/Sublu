@@ -5,6 +5,14 @@ Este repositório é a página da marca (`sublu.com.br`), um HTML estático publ
 Os apps ficam em subdomínios: Pós-Crédito → `poscredito.sublu.com.br` (repositório Pos-Credito).
 Escreva em português do Brasil, sem jargão, e confira o visual no celular antes de publicar.
 
+## Cores da Sublu (paleta "Brasil elegante")
+Confiança · noite · praia · elegante · jovem · brasileira · discreta (cada app tem a sua cor; a Sublu assina por cima).
+- Traço do ícone: degradê `#34d399` → `#0f9f8f` · faísca (destaque): `#fbbf24` · brilho: `#10b981`
+- Fundo escuro: `#0d2420` → `#061512` (páginas: `#07110e`, superfícies `#0f1d19`, linhas `#1f3a33`)
+- Fundo claro (areia): `#f7f5ee` → `#ebe6d6`
+- Nome "sublu" em cor única: `#eef5f1` (no escuro) / `#0d2420` (no claro)
+- Arquivos: `sublu-icon.svg` (escuro), `sublu-icon-light.svg` (claro), `sublu-wordmark-white.svg`, `sublu-wordmark.svg`.
+
 ## Painel (`/painel`)
 Página estática que lê os números de cada app da Sublu (seletor de projeto). Projetos ficam em `painel/projetos.js`
 (URL do Supabase + chave **anon pública**; nunca a service_role).
