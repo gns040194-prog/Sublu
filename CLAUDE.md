@@ -4,3 +4,14 @@ Regra de ouro de tudo que é Sublu: **S.U.B.L.U.: Simples, Útil, Bonito, Leve e
 Este repositório é a página da marca (`sublu.com.br`), um HTML estático publicado pelo GitHub Pages (branch `main`, pasta raiz).
 Os apps ficam em subdomínios: Pós-Crédito → `poscredito.sublu.com.br` (repositório Pos-Credito).
 Escreva em português do Brasil, sem jargão, e confira o visual no celular antes de publicar.
+
+## Painel (`/painel`)
+Página estática que lê os números de cada app da Sublu (seletor de projeto). Projetos ficam em `painel/projetos.js`
+(URL do Supabase + chave **anon pública**; nunca a service_role).
+**Contrato do painel** — todo app Sublu precisa ter no Supabase dele (ver `supabase/painel.sql` do Pós-Crédito):
+- tabelas `app_admins`, `user_days` (1 registro por dia de uso, sem detalhes), `feedback`, `satisfaction`;
+- funções `is_admin()`, `admin_stats()` (JSON com: usuarios, ativos_dia/semana/mes, voltaram_mes, instalado_pct, plataformas,
+  diario[{dia, ativos}], novos_semanas[{semana, novos}], recursos{...}, satisfacao{respostas, media, nps, comentarios}, sugestoes{status: n}),
+  `admin_feedback(p_status)` e `admin_set_feedback(p_id, p_status, p_note)` (status "feita" avisa quem sugeriu).
+- Só números agregados no painel (LGPD); a política de privacidade do app precisa citar o registro diário, sugestões e pesquisa.
+- Login no painel exige `https://sublu.com.br/painel/**` nas Redirect URLs do Supabase do app.
