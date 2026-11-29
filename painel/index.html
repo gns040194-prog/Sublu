@@ -76,7 +76,7 @@
     let fbStatus = 'nova'
 
     function client() {
-      if (proj.anon.startsWith('COLE_')) return null
+      if (!proj.anon || proj.anon.startsWith('COLE_')) return null
       return createClient(proj.supabaseUrl, proj.anon, { auth: { storageKey: `sublu-painel-${proj.id}`, flowType: 'pkce', detectSessionInUrl: true, persistSession: true } })
     }
     const header = (user) => `

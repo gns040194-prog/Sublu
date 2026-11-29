@@ -8,6 +8,6 @@ export const PROJETOS = [
     icone: '../poscredito.svg',
     app: 'https://poscredito.sublu.com.br',
     supabaseUrl: 'https://nkbhczojcednyzczbbkv.supabase.co',
-    anon: 'COLE_AQUI_A_CHAVE_ANON_PUBLICA',
+    anon: 'sb_publishable_QzTc3OGt7LP0RhhESrdq9Q_jItgEj9o',
   },
 ]
