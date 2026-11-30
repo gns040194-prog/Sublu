@@ -128,6 +128,22 @@
       }
       const d = s.diario || [], last7 = d.slice(-7).reduce((a, x) => a + x.ativos, 0), prev7 = d.slice(-14, -7).reduce((a, x) => a + x.ativos, 0)
       const t = trend(last7, prev7)
+      // Contas novas (30 dias, sem você): médias e % só com 3+ contas (com menos, revelaria a lista de alguém)
+      const novas = (c) => {
+        if (!c) return ''
+        if (!c.n) return `<h2>Contas novas · 30 dias</h2><p class="muted sm">Nenhuma conta nova nos últimos 30 dias.</p>`
+        if (c.media == null) return `<h2>Contas novas · 30 dias</h2><p class="muted sm">${n(c.n)} conta${c.n > 1 ? 's' : ''} nova${c.n > 1 ? 's' : ''}. Médias aparecem a partir de 3 contas (para não expor a lista de ninguém).</p>`
+        const pc = (x) => `${Math.round((100 * x) / c.n)}%`
+        return `<h2>Contas novas · 30 dias</h2>
+        <div class="grid">
+          <div class="card kpi"><b>${n(c.n)}</b><span>contas novas</span></div>
+          <div class="card kpi"><b>${String(c.media).replace('.', ',')}</b><span>títulos em média (mediana ${String(c.mediana).replace('.', ',')})</span></div>
+          <div class="card kpi"><b>${pc(c.com1)}</b><span>marcaram pelo menos 1 título</span></div>
+          <div class="card kpi"><b>${pc(c.com5)}</b><span>marcaram 5 ou mais</span></div>
+          <div class="card kpi"><b>${pc(c.com20)}</b><span>marcaram 20 ou mais</span></div>
+        </div>
+        <p class="muted xs">No começo, usaram: “Já vi” ${pc(c.ja_vi)} · “Quero assistir” ${pc(c.quero)} · episódios de série ${pc(c.episodios)}. Quem não marcou nada criou a conta e não usou.</p>`
+      }
       const r = s.recursos || {}, sat = s.satisfacao || {}, sug = s.sugestoes || {}
       const plat = Object.entries(s.plataformas || {}).map(([k, v]) => `${{ android: 'Android', ios: 'iPhone/iPad', desktop: 'Computador' }[k] || k}: ${v}`).join(' · ') || '—'
       $('#root').innerHTML = header(user) + `
@@ -140,7 +156,8 @@
           <div class="card kpi"><b>${n(s.voltaram_mes)}</b><span>voltaram (2+ dias no mês)</span></div>
           <div class="card kpi"><b>${s.instalado_pct ?? '—'}${s.instalado_pct != null ? '%' : ''}</b><span>usam o app instalado</span></div>
         </div>
-        <p class="muted xs">Aparelhos (30 dias): ${esc(plat)}</p>
+        <p class="muted xs">Aparelhos (30 dias): ${esc(plat)}${s.ativos_estimados ? ` · Pelo que marcaram (títulos/episódios): ${n(s.ativos_estimados.semana)} na semana, ${n(s.ativos_estimados.mes)} no mês` : ''}</p>
+        ${novas(s.contas_novas)}
         <div class="two">
           <div class="card"><b>Pessoas ativas por dia</b> <span class="muted xs">· últimos 60 dias</span>${bars(d, 'ativos', (x) => fmtD(x.dia))}<div class="axis"><span>${d[0] ? fmtD(d[0].dia) : ''}</span><span>hoje</span></div></div>
           <div class="card"><b>Contas novas por semana</b> <span class="muted xs">· 12 semanas</span>${bars(s.novos_semanas || [], 'novos', (x) => 'semana de ' + fmtD(x.semana))}<div class="axis"><span>12 sem. atrás</span><span>esta semana</span></div></div>

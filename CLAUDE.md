@@ -19,7 +19,8 @@ Página estática que lê os números de cada app da Sublu (seletor de projeto).
 **Contrato do painel** — todo app Sublu precisa ter no Supabase dele (ver `supabase/painel.sql` do Pós-Crédito):
 - tabelas `app_admins`, `user_days` (1 registro por dia de uso, sem detalhes), `feedback`, `satisfaction`;
 - funções `is_admin()`, `admin_stats()` (JSON com: usuarios, ativos_dia/semana/mes, voltaram_mes, instalado_pct, plataformas,
-  diario[{dia, ativos}], novos_semanas[{semana, novos}], recursos{...}, satisfacao{respostas, media, nps, comentarios}, sugestoes{status: n}),
+  diario[{dia, ativos}], novos_semanas[{semana, novos}], recursos{...}, satisfacao{respostas, media, nps, comentarios}, sugestoes{status: n};
+  opcionais: contas_novas{n, media, mediana, com1, com5, com20, ja_vi, quero, episodios} (sem admins; médias/% só com 3+ contas) e ativos_estimados{semana, mes} (pelo que marcaram)),
   `admin_feedback(p_status)` e `admin_set_feedback(p_id, p_status, p_note)` (status "feita" avisa quem sugeriu).
 - Só números agregados no painel (LGPD); a política de privacidade do app precisa citar o registro diário, sugestões e pesquisa.
 - Login no painel exige `https://sublu.com.br/painel/**` nas Redirect URLs do Supabase do app.
