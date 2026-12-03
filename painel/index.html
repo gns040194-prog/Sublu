@@ -158,6 +158,7 @@
         </div>
         <p class="muted xs">Aparelhos (30 dias): ${esc(plat)}${s.ativos_estimados ? ` · Pelo que marcaram (títulos/episódios): ${n(s.ativos_estimados.semana)} na semana, ${n(s.ativos_estimados.mes)} no mês` : ''}</p>
         ${novas(s.contas_novas)}
+        <div id="entrada"></div>
         <div class="two">
           <div class="card"><b>Pessoas ativas por dia</b> <span class="muted xs">· últimos 60 dias</span>${bars(d, 'ativos', (x) => fmtD(x.dia))}<div class="axis"><span>${d[0] ? fmtD(d[0].dia) : ''}</span><span>hoje</span></div></div>
           <div class="card"><b>Contas novas por semana</b> <span class="muted xs">· 12 semanas</span>${bars(s.novos_semanas || [], 'novos', (x) => 'semana de ' + fmtD(x.semana))}<div class="axis"><span>12 sem. atrás</span><span>esta semana</span></div></div>
@@ -191,8 +192,33 @@
         <div class="card" id="fb"><p class="muted sm">Carregando…</p></div>
         <div class="hint">Decidir é mais fácil olhando a tendência: se "usaram nos últimos 7 dias" e "voltaram" crescem, vale investir; se caem por meses e a satisfação é baixa, é hora de repensar. 💡</div>`
       bindHeader()
+      loadEntrada()
       document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { fbStatus = b.dataset.st; dashboard(user) }))
       loadFeedback()
+    }
+
+    // Tela de entrada (opcional): quantas vezes a tela de login foi aberta por dia, ao lado das contas novas.
+    // Só o total do dia, sem saber quem abriu. Some se o app não tiver a função admin_login_views.
+    async function loadEntrada() {
+      const { data, error } = await sb.rpc('admin_login_views')
+      const box = $('#entrada')
+      if (error || !box || !data?.length) return
+      // começa no 1º dia com aberturas (o contador começou em 03/12/2026), para não misturar contas de antes dele
+      const all = [...data].reverse(), i = all.findIndex((x) => x.aberturas > 0)
+      if (i < 0) { box.innerHTML = `<h2>Tela de entrada</h2><p class="muted sm">Ninguém abriu a tela de entrar/criar conta desde que o contador começou (03/12/2026).</p>`; return }
+      const d = all.slice(i)
+      const ab = d.reduce((a, x) => a + x.aberturas, 0), nv = d.reduce((a, x) => a + Number(x.contas_novas), 0)
+      const hoje = d[d.length - 1]
+      box.innerHTML = `
+        <h2>Tela de entrada · ${d.length === 30 ? '30 dias' : `desde ${fmtD(d[0].dia)}`}</h2>
+        <div class="grid">
+          <div class="card kpi"><b>${n(ab)}</b><span>aberturas da tela de entrar/criar conta</span></div>
+          <div class="card kpi"><b>${n(nv)}</b><span>contas criadas</span></div>
+          <div class="card kpi"><b>${ab ? Math.round((100 * nv) / ab) + '%' : '—'}</b><span>viraram conta (aproximado)</span></div>
+          <div class="card kpi"><b>${n(hoje.aberturas)}</b><span>aberturas hoje · ${n(hoje.contas_novas)} conta${Number(hoje.contas_novas) === 1 ? '' : 's'} nova${Number(hoje.contas_novas) === 1 ? '' : 's'}</span></div>
+        </div>
+        <div class="card" style="margin-top:10px"><b>Aberturas da tela de entrada por dia</b> <span class="muted xs">· toque ou passe o mouse numa barra para ver o dia</span>${bars(d, 'aberturas', (x) => `${fmtD(x.dia)} · ${x.contas_novas} conta(s) nova(s) · aberturas`)}<div class="axis"><span>${fmtD(d[0].dia)}</span><span>hoje</span></div></div>
+        <p class="muted xs">Cada abertura conta uma vez por aba, sem guardar quem abriu. "Viraram conta" é só uma ideia: quem entra com Google ou por convite também conta.</p>`
     }
 
     async function loadFeedback() {
