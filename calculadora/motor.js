@@ -35,7 +35,7 @@ const R = {
  askStart: /^\s*(o que|qual|quais|quanto|quantos|quantas|quando|onde|como|por que|porque|quem|existe|vale a pena|diferenca entre|o que significa|me explica)\b/,
  why: /\b(para que|para eu|para (o|a|os|as|meu|minha|nosso|nossa|ser|usar|poder|apresentar|mandar|enviar|substituir|decidir|entender|ajudar|achar|facilitar|evitar|ganhar|economizar|reduzir|acompanhar)|porque|pois|objetivo|finalidade|a ideia e|serve para|vai servir|com o fim|meta e|quero usar|uso para)\b/,
  why2: /\bpara (um|uma)\b|\bpara \w+(ar|er|ir)\b/,
- done: /\b(formato|tabela|lista|planilha|excel|xlsx|csv|pdf|pagina|documento|slides?|apresentacao|em topicos|topicos|paragrafos?|palavras|linhas|caracteres|pronto e|pronto quando|esta pronto|fica pronto|deve ter|deve conter|precisa ter|com as colunas|entregue|entrega|resultado|saida|json|markdown|resumo de|passo a passo|grafico|dashboard|tela de|campos?|curto|curta|detalhado|com titulo|tom|em uma frase|bullet|pros e contras|comparativo|ranking|voltar a (rodar|funcionar)|funcionando|funcionar|sem erro|teste|testes|aparecer|aparece|salvar|grava|codigo completo|so o trecho)\b/g,
+ done: /\b(formato|tabela|lista|planilha|excel|xlsx|csv|pdf|documento|slides?|apresentacao|em topicos|topicos|paragrafos?|palavras|linhas|caracteres|pronto e|pronto quando|esta pronto|fica pronto|deve ter|deve conter|precisa ter|com as colunas|entregue|entrega|resultado|saida|json|markdown|resumo de|passo a passo|grafico|dashboard|campos?|curto|curta|detalhado|com titulo|tom|em uma frase|bullet|pros e contras|comparativo|ranking|voltar a (rodar|funcionar)|funcionando|funcionar|sem erro|teste|testes|aparecer|aparece|salvar|grava|codigo completo|so o trecho)\b/g,
  doneN: /\b\d+\s*(palavras|linhas|itens|topicos|slides|paginas|minutos|frases|paragrafos|opcoes|exemplos|colunas)\b/,
  ctx: /\b(contexto|hoje|atualmente|eu sou|sou (o|a|um|uma)|trabalho|minha empresa|meu time|minha equipe|o time|cliente|publico|dados|arquivo|anexo|anexa|anexada|anexado|anexei|segue|abaixo|base|colunas?|versao|ja tentei|tentei|tenho|uso|usamos|estou usando|o problema|erro|acontece|quando eu|situacao|cenario|historico|reuniao|projeto|transcricao|planilha atual|que usamos|colega|chefe|amigo|familia|artefato|que ja existe|existente|atual|hoje (o|a)|react|supabase|power bi|excel)\b/g,
  lim: /\b(nao|sem|evite|evitar|nunca|apenas|somente|so|no maximo|maximo|ate|prazo|orcamento|limite|regras?|restricao|mantenha|manter|obrigatorio|precisa ser|tem que|em portugues|portugues|ingles|pt-br|gratis|gratuito|pagas?)\b/g,
@@ -49,6 +49,10 @@ const R = {
  multi: /\b(todas as|todos os|varias|varios|cada)\s+(\w+\s+){0,2}(telas?|paginas?|modulos?|arquivos?|componentes?|formularios?)\b|\btelas\b.{0,40}\btelas\b/,
  seq: /\b(depois|em seguida|por fim|por ultimo|primeiro|etapas?|passo \d)\b/g,
  bug: /\b(bug|erro|nao (funciona|grava|salva|abre|carrega|aparece)|quebr\w*|travando|trava)\b/,
+ // promessa de mandar depois ("vou mandar o print") não conta como enviado
+ promise: /\b(vou|irei|iremos|vamos|eu vou|depois eu|ja ja eu|ja ja) (te |lhe )?(mandar|enviar|anexar|passar|colar|mando|envio)\b[^.;\n]*|\b(mando|envio|anexo) (o |a |um |uma )?(\w+ )?(depois|em seguida|ja ja)\b/g,
+ // coisas que o Claude não viu ("os dados que trouxeram na daily")
+ unseen: /\bque (o|a|os|as) (\w+ ){0,2}(trouxe|trouxeram|falou|falaram|pediu|pediram|mandou|mandaram|passou|passaram|disse|disseram)\b|\b(o )?que (combinamos|falamos|conversamos|decidimos|vimos)\b|\bcomo (eu )?(te )?(falei|disse|pedi)\b|\bo que (eu )?(te )?(passei|mandei|falei)\b|\baquel[ea] (arquivo|print|documento|planilha|tela|lista)\b/,
  // 4 extras
  example: /\b(igual (a|ao|as|aos|à)|parecid[oa]|exemplo|modelo de|referencia|print|imagem|anexo|anexei|mockup|no padrao|seguindo o padrao|mesmo (estilo|padrao|jeito)|como (a|o) (tela|pagina) de|como na|como no)\b/,
  keep: /\b(nao (mude|mexa|altere|toque|mexer|mudar|alterar|mexe|muda)|sem (mudar|mexer|alterar)|mantenha|manter|deixe como esta|o resto (fica|igual|como esta)|so (essa|esta|nessa|nesta|nesse|neste)|apenas (essa|esta|nessa|nesta|nesse|neste))\b/,
@@ -81,9 +85,17 @@ const RULES = [
  { n: 'Os limites', miss: 'Diga as regras: o que pode, o que não pode, prazo.', hint: 'Limites: (regras, o que não mexer, prazo)' }
 ];
 
+// textos de exemplo da própria página (entre parênteses): não valem como resposta
+const HINTS = new Set(['ja esta no seu pedido', 'formato, tamanho e como saber que ficou pronto', 'contexto, dados, o que ja tentei',
+ 'regras, o que nao mexer, prazo', 'ex.: tabela com 3 colunas, texto de ate 150 palavras', 'o que nao fazer, regras, prazo']);
+const NOTE = /^\s*(complete as partes entre parenteses.*|seu pedido (ja cobre|esta bom).*|o resumo do projeto vai junto.*|antes de fazer, me mostre um plano em topicos e espere meu ok\.?)\s*$/i;
+
 function evaluate(rawIn, summaryIn) {
- // tira os rótulos do modelo das 4 regras: só conta o que foi escrito depois deles
- const raw = (rawIn || '').replace(/^\s*(o que [ée] e para qu[êe]|como [ée] o pronto|o que voc[êe] n[ãa]o enxerga|limites)\s*:/gim, '');
+ // tira os textos de exemplo e os rótulos do modelo: só conta o que a pessoa escreveu
+ let raw = (rawIn || '').replace(/\(([^()\n]{0,90})\)/g, (m, inner) => HINTS.has(norm(inner).trim().replace(/\s+/g, ' ')) ? '' : m);
+ const hadPlanLine = /antes de fazer, me mostre um plano/i.test(norm(raw));
+ raw = raw.replace(/^\s*(o que [ée] e para qu[êe]|como [ée] o pronto|o que voc[êe] n[ãa]o enxerga|limites|contexto do projeto)\s*:/gim, '');
+ raw = raw.split('\n').filter(l => !NOTE.test(norm(l))).join('\n');
  const t0 = prep(raw);
  const words = wordsOf(t0);
  if (!words) return null;
@@ -91,7 +103,9 @@ function evaluate(rawIn, summaryIn) {
  const sw = wordsOf(sum);
  const tokens = Math.round(raw.trim().length / 3.6);
  const sumTokens = Math.round((summaryIn || '').trim().length / 3.6);
- const t = t0.replace(R.negMeta, ' ');      // conta regras sem as frases negadas
+ const promised = count(t0, R.promise) > 0;
+ const t = t0.replace(R.negMeta, ' ').replace(R.promise, ' ');      // conta regras sem frases negadas nem promessas
+ const unseen = R.unseen.test(t0) && !/\b(segue|abaixo|colei|anexei|em anexo|transcricao)\b/.test(t);
  const vague = count(t0, R.vague);
 
  // tipo do pedido
@@ -117,7 +131,7 @@ function evaluate(rawIn, summaryIn) {
  const f = [0, 0, 0, 0];
  f[0] = (R.verb.test(t0) ? .5 : 0) + (R.why.test(t) || R.why2.test(t) ? .4 : 0) + (words >= 12 ? .1 : 0);
  if (best === 'rapida') f[0] = Math.max(f[0], words >= 5 ? .9 : .7);
- const d = count(t, R.done) + (R.doneN.test(t) ? 2 : 0); f[1] = [0, .5, .8, 1][Math.min(d, 3)];
+ const d = count(t, R.done) + count(t, /\b(pronto e|pronto quando|fica pronto quando|esta pronto quando)\b/g) + (R.doneN.test(t) ? 2 : 0); f[1] = [0, .5, .8, 1][Math.min(d, 3)];
  const c = count(t, R.ctx); f[2] = [0, .35, .6, .75][Math.min(c, 3)];
  if (/```|"[^"]{20,}"|\n\s*[-•*]\s/.test(raw)) f[2] += .15;
  if (/\d/.test(t)) f[2] += .05;
@@ -125,6 +139,7 @@ function evaluate(rawIn, summaryIn) {
  const hasSummary = sw >= 5;
  if (hasSummary) f[2] += sw >= 40 ? .6 : sw >= 15 ? .45 : .25;
  const l = count(t, R.lim); f[3] = [0, .5, .8, 1][Math.min(l, 3)];
+ if (unseen) f[2] = Math.min(f[2], .45);
  if (vague) { f[0] *= Math.max(0, 1 - .35 * vague); f[1] *= Math.max(0, 1 - .25 * vague); f[2] *= Math.max(0, 1 - .2 * vague); }
  // palavras soltas: muita palavra-chave e pouca frase
  const hits = count(t, R.done) + count(t, R.ctx) + count(t, R.lim);
@@ -167,7 +182,7 @@ function evaluate(rawIn, summaryIn) {
  // 4 extras que ajudam (não mudam a nota, só orientam)
  const extras = [];
  const visual = best === 'codigo' || best === 'texto';
- if (visual) extras.push({ k: 'exemplo', n: 'Exemplo ou referência', ok: R.example.test(t0) || R.example.test(sum), tip: best === 'codigo' ? 'Mande um print ou diga "igual à tela X": vale mais que descrever.' : 'Cole um exemplo do tom ou formato que você quer.' });
+ if (visual) extras.push({ k: 'exemplo', n: 'Exemplo ou referência', ok: R.example.test(t) || R.example.test(sum), tip: promised ? 'Mande o print junto com o pedido: prometido para depois, o Claude começa sem ele.' : best === 'codigo' ? 'Mande um print ou diga "igual à tela X": vale mais que descrever.' : 'Cole um exemplo do tom ou formato que você quer.' });
  if (best === 'codigo' && change) extras.push({ k: 'naomexer', n: 'O que não mexer', ok: R.keep.test(t0), tip: 'Diga o que tem que ficar como está (ex.: "não mude o resto do layout").' });
  if (best === 'codigo') extras.push({ k: 'entrega', n: 'Formato da entrega', ok: R.deliver.test(t0) || R.deliver.test(sum), tip: 'Diga se quer o código completo, só o trecho alterado ou direto no arquivo.' });
  extras.push({ k: 'umpor', n: 'Um pedido por vez', ok: !mixed, tip: 'Parece ter mais de uma tarefa misturada: mande uma por vez ou numere as etapas.' });
@@ -182,7 +197,7 @@ function evaluate(rawIn, summaryIn) {
  if (best === 'codigo') tips.push('Mande o arquivo ou o print em vez de descrever, e só o que importa para a tarefa.');
  tips.push('Se corrigiu duas vezes e ainda não acertou, comece uma conversa nova com um pedido melhor em vez de uma terceira correção.');
 
- return { plan, planWhy, type: best, typeName: T[best].n, level, score, f, w: T[best].w, missing, model, effort, why, words, tokens, sumTokens, hasSummary, extras, tips: tips.slice(0, 3), mixed, stuffed, vague, followUp, routine, multi, steps, bug: R.bug.test(t0) };
+ return { plan, planWhy, type: best, typeName: T[best].n, level, score, f, w: T[best].w, missing, model, effort, why, words, tokens, sumTokens, hasSummary, extras, tips: tips.slice(0, 3), mixed, stuffed, vague, followUp, routine, multi, steps, unseen, promised, hadPlanLine, bug: R.bug.test(t0) };
 }
 
 const api = { evaluate, M, REC, RULES, T };

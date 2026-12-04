@@ -37,6 +37,10 @@ const CASOS = [
  ["mixed", "Ajusta a cor do botão salvar. Cria um relatório de vendas por mês. Escreve um e-mail para o time avisando.", 0, {mixed:true}],
  ['exemplo-vago', 'Faz um relatório de vendas.', 0, {max: 39, plan: 2}],
  ['modelo-vazio', 'O que é e para quê: \nComo é o pronto: \nO que você não enxerga: \nLimites: ', 0, null],
+// modelo da própria página colado de volta: texto entre parênteses não vale, print prometido não conta, "o que trouxeram na daily" o Claude não viu
+ ['modelo-colado', "Contexto do projeto: Estamos criando um CRM para substituir o CRM antigo, conectado com toda a empresa e projetos\n\nO que é e para quê: Preciso atualizar uma tela do artefato CRM com os dados que os keyusers trouxeram na ultima daily sendo que é necessario colocar um filtro nas tabelas e as possibilidades de escolher mais de um dados.\n Como é o pronto: (já está no seu pedido)\n O que você não enxerga: (já está no seu pedido)\n Limites: (regras, o que não mexer, prazo)\n\nformato, atualização da pagina existente no artefato de clientes.\n irei mandar o print da tabela exata que precisamos atualizar", 0, {type: 'codigo', model: 'sonnet', effort: 1, plan: 0, min: 40, max: 69, unseen: true, promised: true, exemplo: false}],
+ ['modelo-so-dicas', "O que é e para quê: \nComo é o pronto: (formato, tamanho e como saber que ficou pronto)\nO que você não enxerga: (contexto, dados, o que já tentei)\nLimites: (regras, o que não mexer, prazo)", 0, null],
+ ['referencia-real', "Na tela de pedidos, adiciona um filtro por status igual ao da tela de clientes, para o time achar pedido parado. Pronto é poder marcar mais de um status no mesmo filtro. Não mude o resto da tela.", 0, {type: 'codigo', model: 'sonnet', plan: 0, min: 60, exemplo: true}],
 ];
 let falhas = 0;
 for (const [nome, pedido, resumo, esp] of CASOS) {
@@ -52,7 +56,8 @@ for (const [nome, pedido, resumo, esp] of CASOS) {
    if (esp.plan !== undefined && r.plan !== esp.plan) erros.push('plano ' + r.plan + ' (esperado ' + esp.plan + ')');
    if (esp.min !== undefined && r.score < esp.min) erros.push('nota ' + r.score + ' (mínimo ' + esp.min + ')');
    if (esp.max !== undefined && r.score > esp.max) erros.push('nota ' + r.score + ' (máximo ' + esp.max + ')');
-   for (const k of ['stuffed', 'mixed', 'followUp']) if (esp[k] !== undefined && r[k] !== esp[k]) erros.push(k + ' ' + r[k]);
+   for (const k of ['stuffed', 'mixed', 'followUp', 'unseen', 'promised']) if (esp[k] !== undefined && r[k] !== esp[k]) erros.push(k + ' ' + r[k]);
+   if (esp.exemplo !== undefined) { const x = r.extras.find(e => e.k === 'exemplo'); if (!x || x.ok !== esp.exemplo) erros.push('exemplo ' + (x && x.ok)); }
   }
  }
  if (erros.length) { falhas++; console.log('FALHOU ' + nome + ': ' + erros.join('; ')); }
