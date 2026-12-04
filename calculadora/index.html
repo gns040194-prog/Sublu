@@ -12,7 +12,8 @@
    PICTURE anel da nota (degradê do traço da Sublu) + escada de modelos com o escolhido aceso
    COLOUR noite Sublu #07110e, superfície #0f1d19, verde #10b981, faísca #fbbf24 para o que falta; claro em areia #f7f5ee
    TYPE   system-ui (leve, sem fonte externa), pesos 800 e 400
-   LAYOUT laptop: pedido à esquerda, resultado à direita; celular: título, pedido, resultado */
+   LAYOUT PC largo: pedido fixo à esquerda, resultado em duas colunas à direita (nota e regras | modelo, plano e reescrita);
+          tablet: pedido | resultado; celular: título, pedido, resultado */
 :root{color-scheme:light dark;
 --bg:light-dark(#f7f5ee,#07110e);--sf:light-dark(#fffdf6,#0f1d19);--ln:light-dark(#ddd6c2,#1f3a33);
 --ink:light-dark(#0d2420,#eef5f1);--mut:light-dark(#4f625b,#9db3ab);--ac:light-dark(#0b8a63,#10b981);
@@ -22,7 +23,7 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit}
-.wrap{max-width:1120px;margin:0 auto;padding:28px max(16px,4vw) 40px}
+.wrap{max-width:1360px;margin:0 auto;padding:28px max(16px,4vw) 40px}
 .top{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;font-size:15px;color:var(--mut)}
 .top svg{width:28px;height:28px}
 h1{font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:18px 0 8px;text-wrap:balance}
@@ -68,6 +69,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px 
 .how div{border-top:2px solid var(--ac);padding-top:8px;font-size:14.5px;color:var(--mut)}
 .how strong{display:block;color:var(--ink)}
 footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--ln);font-size:13.5px;color:var(--mut)}
+.head{display:grid;gap:4px 40px;align-items:end;margin-bottom:22px}.head .lead{margin:0}
+@media(min-width:1100px){.head{grid-template-columns:auto minmax(0,1fr)}.head h1{margin-bottom:0}.grid{grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:24px}.in textarea{min-height:min(46vh,420px)}.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px;padding:24px}.res .b>h2:first-child{margin-top:0}.ring{width:150px;height:150px}.ring b{font-size:50px}}
+@media(min-width:1100px) and (min-height:820px){.in{position:sticky;top:20px}}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}textarea{min-height:180px}}
 @media(max-width:420px){.score{grid-template-columns:minmax(0,1fr);justify-items:start}.ring{width:112px;height:112px}}
 @media(prefers-reduced-motion:reduce){.bar i,.ring circle{transition:none!important}}
@@ -76,11 +80,11 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--ln);font-size
 <body>
 <div class="wrap">
   <a class="top" href="https://sublu.com.br/"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#0f9f8f"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#0d2420"/><g transform="translate(256 262) scale(1.28) translate(-256 -262)"><path d="M318,170 C292,134 162,124 162,198 C162,262 350,232 350,312 C350,392 196,396 166,340" fill="none" stroke="url(#sg)" stroke-width="54" stroke-linecap="round"/><circle cx="372" cy="140" r="24" fill="#fbbf24"/></g></svg>sublu</a>
-  <h1>Calculadora de prompt</h1>
-  <p class="lead">Cole o pedido que você vai mandar para o Claude. Na hora você vê a nota, o que está faltando e qual modelo e esforço usar para gastar menos sem perder qualidade.</p>
+  <div class="head"><h1>Calculadora de prompt</h1>
+  <p class="lead">Cole o pedido que você vai mandar para o Claude. Na hora você vê a nota, o que está faltando e qual modelo e esforço usar para gastar menos sem perder qualidade.</p></div>
 
   <div class="grid">
-    <section class="card">
+    <section class="card in">
       <label for="p">Seu pedido</label>
       <textarea id="p" spellcheck="true" placeholder="Ex.: Crie um resumo da reunião para eu mandar ao time..."></textarea>
       <div class="row small" id="tok"></div>
@@ -104,12 +108,15 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--ln);font-size
       </div>
     </section>
 
-    <section class="card" aria-live="polite">
+    <section class="card res" aria-live="polite">
+      <div class="a">
       <div class="score">
         <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs><circle cx="60" cy="60" r="52" fill="none" stroke="var(--ln)" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .4s"/></svg><b id="n">0</b></div>
         <div><p class="verdict" id="v">Escreva um pedido</p><p class="coach" id="c">A nota aparece enquanto você digita.</p></div>
       </div>
       <ul class="rules" id="rules"></ul>
+      </div>
+      <div class="b">
 
       <h2>Modelo e esforço indicados</h2>
       <div id="tags"></div>
@@ -125,6 +132,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--ln);font-size
       <h2>Reescreva assim</h2>
       <pre id="out"></pre>
       <div class="row"><button type="button" id="cp">Copiar</button><span class="small" id="cpm"></span></div>
+      </div>
     </section>
   </div>
 
