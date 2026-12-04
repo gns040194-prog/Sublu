@@ -32,6 +32,9 @@ Avalia o pedido no navegador, por regras simples, sem chamar o Claude. Base: gui
 "Prompting best practices" e "Best practices for Claude Code" (a página lista de onde vem cada regra).
 - Nota pelas 4 regras (o que é e para quê; como é o pronto; o que eu não enxergo; os limites) e 4 extras que só orientam
   (exemplo ou referência; o que não mexer; formato da entrega; um pedido por vez).
+- Duas abas: **Avaliar pedido** (cola o texto, `evaluate`) e **Montar pedido** (um campo por regra + 3 opcionais, `build`).
+  A aba Montar monta o texto e avalia com o mesmo `evaluate`: a nota tem que ser igual nas duas abas (os testes conferem).
+  Campo vazio ou de enchimento ("ok", "sei lá", "-") não conta (`isFiller`). Os exemplos dos campos ficam em `FIELDS`, só como placeholder.
 - Resumo do projeto opcional: salvo só no `localStorage` do navegador, conta como contexto. Nunca enviar para lugar nenhum.
 - Modelos e preços ficam nas constantes `M` e `REC` de `motor.js`: atualize quando sair modelo novo.
 - Toda mudança nas regras roda `node calculadora/testes.js` (também roda no GitHub em todo PR). Caso novo de erro vira linha nova lá.
