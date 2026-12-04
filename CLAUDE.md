@@ -25,3 +25,8 @@ Página estática que lê os números de cada app da Sublu (seletor de projeto).
   `admin_feedback(p_status)` e `admin_set_feedback(p_id, p_status, p_note)` (status "feita" avisa quem sugeriu).
 - Só números agregados no painel (LGPD); a política de privacidade do app precisa citar o registro diário, sugestões e pesquisa.
 - Login no painel exige `https://sublu.com.br/painel/**` nas Redirect URLs do Supabase do app.
+
+## Calculadora de prompt (`/calculadora`)
+Página única e independente (`calculadora/index.html`, sem arquivos externos), para poder virar projeto próprio depois.
+Avalia o pedido no navegador, por regras simples (as 4 regras: o que é e para quê; como é o pronto; o que eu não enxergo; os limites), sem chamar o Claude.
+Mostra nota, o que falta, modelo e esforço indicados e se vale pedir um plano antes. Modelos e preços ficam nas constantes `M` e `REC` do script: atualize quando sair modelo novo.
