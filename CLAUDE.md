@@ -35,6 +35,7 @@ Avalia o pedido no navegador, por regras simples, sem chamar o Claude. Base: gui
 - Duas abas: **Avaliar pedido** (cola o texto, `evaluate`) e **Montar pedido** (um campo por regra + 3 opcionais, `build`).
   A aba Montar monta o texto e avalia com o mesmo `evaluate`: a nota tem que ser igual nas duas abas (os testes conferem).
   Campo vazio ou de enchimento ("ok", "sei lá", "-") não conta (`isFiller`). Os exemplos dos campos ficam em `FIELDS`, só como placeholder.
+- Visual igual ao de sublu.com.br: fundo escuro com brilho verde, logo e títulos de seção pequenos em maiúsculas. No PC, nota e dicas à esquerda do resultado, modelo e plano à direita, pedido final embaixo; no celular, a nota fica numa pílula no rodapé.
 - Resumo do projeto opcional: salvo só no `localStorage` do navegador, conta como contexto. Nunca enviar para lugar nenhum.
 - Modelos e preços ficam nas constantes `M` e `REC` de `motor.js`: atualize quando sair modelo novo.
 - Toda mudança nas regras roda `node calculadora/testes.js` (também roda no GitHub em todo PR). Caso novo de erro vira linha nova lá.

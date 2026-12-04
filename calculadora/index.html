@@ -6,6 +6,7 @@
 <title>Calculadora de prompt</title>
 <meta name="description" content="Cole seu pedido para o Claude ou monte um pelas 4 regras e veja a nota, o que falta e qual modelo e esforço usar para gastar menos." />
 <meta name="theme-color" content="#07110e" />
+<link rel="icon" href="../sublu-icon.svg" type="image/svg+xml" />
 <style>
 /* VOICE  everyday tool, direto e sem jargão, regra S.U.B.L.U.
    IDEA   uma prova corrigida: o pedido entra, sai a nota, as 4 regras marcadas e a receita de modelo e esforço
@@ -14,18 +15,19 @@
    TYPE   system-ui (leve, sem fonte externa), pesos 800 e 400
    LAYOUT PC largo: pedido fixo à esquerda, resultado em duas colunas à direita (nota e regras | modelo, plano e reescrita);
           tablet: pedido | resultado; celular: título, pedido, resultado */
-:root{color-scheme:light dark;
+:root{color-scheme:dark;
 --bg:light-dark(#f7f5ee,#07110e);--sf:light-dark(#fffdf6,#0f1d19);--ln:light-dark(#ddd6c2,#1f3a33);
 --ink:light-dark(#0d2420,#eef5f1);--mut:light-dark(#4f625b,#9db3ab);--ac:light-dark(#0b8a63,#10b981);
 --ac2:light-dark(#0f9f8f,#34d399);--gd:light-dark(#a86a00,#fbbf24);--bad:light-dark(#b4412a,#f59e7a);--btn:light-dark(#0d2420,#04130e)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{background:radial-gradient(90% 50% at 85% 0%,rgba(16,185,129,.18),transparent 60%) no-repeat,var(--bg);min-height:100vh;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit}
 .wrap{max-width:1360px;margin:0 auto;padding:28px max(16px,4vw) 40px}
-.top{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;font-size:15px;color:var(--mut)}
-.top svg{width:28px;height:28px}
+.top{display:inline-flex;align-items:center;gap:10px;text-decoration:none}
+.top .ic{width:36px;height:36px}.top .wd{height:24px}
+h1 span{background:linear-gradient(90deg,#34d399,var(--gd));-webkit-background-clip:text;background-clip:text;color:transparent}
 h1{font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:18px 0 8px;text-wrap:balance}
 .lead{color:var(--mut);margin:0 0 22px;max-width:38em}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -46,14 +48,14 @@ button.main{background:var(--ac);border-color:var(--ac);color:var(--btn)}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:800;letter-spacing:-.03em}
 .verdict{font-size:22px;font-weight:800;line-height:1.15;margin:0 0 6px}
 .coach{margin:0;color:var(--mut)}
-.rules{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px}
+.rules{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
 .rules li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
 .rules strong{font-size:15px}
 .rules em{font-style:normal;font-weight:700;font-size:13.5px;white-space:nowrap}
 .bar{grid-column:1/-1;height:8px;border-radius:9px;background:color-mix(in srgb,var(--ln) 70%,transparent);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:9px;transition:width .35s}
 .tip{grid-column:1/-1;font-size:14px;color:var(--mut)}
-h2{font-size:18px;margin:22px 0 10px}
+h2{font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:600;margin:26px 0 12px}
 .ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:end;height:118px}
 .step{border-radius:10px 10px 4px 4px;background:color-mix(in srgb,var(--ln) 80%,transparent);display:flex;flex-direction:column;justify-content:flex-end;padding:6px;font-size:13px;line-height:1.2;color:var(--mut)}
 .step.on{background:linear-gradient(180deg,var(--ac2),var(--ac));color:var(--btn);font-weight:700}
@@ -65,7 +67,7 @@ h2{font-size:18px;margin:22px 0 10px}
 .plan{display:inline-block;font-weight:800;padding:2px 10px;border-radius:999px;margin-right:6px}
 .tag{display:inline-block;font-size:13.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--ac) 18%,transparent);margin:0 6px 6px 0}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:12px;margin:0;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
-.how{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.how{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
 .how div{border-top:2px solid var(--ac);padding-top:8px;font-size:14.5px;color:var(--mut)}
 .how strong{display:block;color:var(--ink)}
 footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--ln);font-size:13.5px;color:var(--mut)}
@@ -91,8 +93,18 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--ln);font-size
 .fl label em{font-style:normal;font-size:13px;font-weight:700;white-space:nowrap}
 .fl textarea{min-height:72px;font-size:15.5px;padding:10px 12px}
 .fl .opt{margin:6px 0 -4px;font-size:15px}
+.o{border-top:1px solid var(--ln);margin-top:24px}
+.res.vazio .b,.res.vazio .o,.res.vazio #tipsH,.res.vazio #tips{display:none}
+.opt{border-top:1px dashed var(--ln);padding-top:12px}
+.opt summary{cursor:pointer;font-weight:700;list-style:none;display:flex;gap:8px;align-items:baseline;min-height:32px}
+.opt summary::-webkit-details-marker{display:none}
+.opt summary::after{content:'+';margin-left:auto;font-weight:800;color:var(--mut)}.opt[open] summary::after{content:'–'}
+.opt .fl{margin-top:10px}
+.pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:10px;align-items:center;padding:8px 16px 8px 8px;border-radius:999px;background:var(--sf);border:1px solid var(--ln);box-shadow:0 8px 28px rgba(0,0,0,.45);text-decoration:none;font-size:14px;white-space:nowrap}
+.pill b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--ac2),var(--ac));color:var(--btn);font-size:15px}
+.pill span{color:var(--mut)}
 .head{display:grid;gap:4px 40px;align-items:end;margin-bottom:22px}.head .lead{margin:0}
-@media(min-width:1100px){.head{grid-template-columns:auto minmax(0,1fr)}.head h1{margin-bottom:0}.grid{grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:24px}#p{min-height:min(46vh,420px)}.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px;padding:24px}.res .b>h2:first-child{margin-top:0}.ring{width:150px;height:150px}.ring b{font-size:50px}}
+@media(min-width:1100px){.head{grid-template-columns:auto minmax(0,1fr)}.head h1{margin-bottom:0}.grid{grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:24px}#p{min-height:min(38vh,340px)}.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px;padding:24px}.res.vazio{grid-template-columns:minmax(0,1fr)}.res .b>h2:first-child{margin-top:0}.o{grid-column:1/-1}.ring{width:150px;height:150px}.ring b{font-size:50px}.pill{display:none}}
 @media(min-width:1100px) and (min-height:820px){.in{position:sticky;top:20px}}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}#p{min-height:180px}}
 @media(max-width:420px){.score{grid-template-columns:minmax(0,1fr);justify-items:start}.ring{width:112px;height:112px}}
@@ -101,8 +113,8 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--ln);font-size
 </head>
 <body>
 <div class="wrap">
-  <a class="top" href="https://sublu.com.br/"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#0f9f8f"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#0d2420"/><g transform="translate(256 262) scale(1.28) translate(-256 -262)"><path d="M318,170 C292,134 162,124 162,198 C162,262 350,232 350,312 C350,392 196,396 166,340" fill="none" stroke="url(#sg)" stroke-width="54" stroke-linecap="round"/><circle cx="372" cy="140" r="24" fill="#fbbf24"/></g></svg>sublu</a>
-  <div class="head"><h1>Calculadora de prompt</h1>
+  <a class="top" href="https://sublu.com.br/"><img class="ic" src="../sublu-icon.svg" alt="" /><img class="wd" src="../sublu-wordmark-white.svg" alt="Sublu" /></a>
+  <div class="head"><h1>Calculadora de <span>prompt</span></h1>
   <p class="lead">Cole o pedido que você vai mandar para o Claude, ou monte um campo a campo. Na hora você vê a nota, o que está faltando e qual modelo e esforço usar para gastar menos sem perder qualidade.</p></div>
 
   <div class="grid">
@@ -154,7 +166,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--ln);font-size
       </div>
     </section>
 
-    <section class="card res" aria-live="polite">
+    <section class="card res" id="res" aria-live="polite">
       <div class="a">
       <div class="score">
         <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs><circle cx="60" cy="60" r="52" fill="none" stroke="var(--ln)" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .4s"/></svg><b id="n">0</b></div>
@@ -163,23 +175,24 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--ln);font-size
       <ul class="rules" id="rules"></ul>
       <h2 id="exH">Também ajuda</h2>
       <ul class="extras" id="extras"></ul>
+      <h2 id="tipsH">Para gastar menos</h2>
+      <ul class="tips" id="tips"></ul>
       </div>
       <div class="b">
 
-      <h2>Modelo e esforço indicados</h2>
+      <h2>Modelo e esforço</h2>
       <div id="tags"></div>
       <div class="ladder" id="lad"></div>
       <div class="effort" id="eff"><div>Baixo</div><div>Médio</div><div>Alto</div></div>
       <p class="rec" id="rec"></p>
-      <p class="small" id="where">Onde mudar: no Claude Code, <b>/model</b> escolhe o modelo e <b>/effort</b> o esforço. No app do Claude, o modelo fica no seletor da conversa. Médio é o esforço padrão dos modelos atuais; escrever “pense bastante” no pedido não aumenta o esforço.</p>
+      <p class="small" id="where">Onde mudar: no Claude Code, <b>/model</b> e <b>/effort</b>; no app, no seletor da conversa. Médio é o padrão, e escrever “pense bastante” não aumenta o esforço.</p>
 
-      <h2>Planejar antes de executar?</h2>
+      <h2>Planejar antes?</h2>
       <p class="rec" id="plan"></p>
       <p class="small" id="planHow" hidden>Como pedir: no Claude Code, comece o pedido com <b>/plan</b> ou aperte <b>Shift+Tab</b> até aparecer o modo de planejamento. No app, termine o pedido com: <i>“Antes de fazer, me mostre um plano em tópicos e espere meu ok.”</i></p>
 
-      <h2>Para gastar menos</h2>
-      <ul class="tips" id="tips"></ul>
-
+      </div>
+      <div class="o">
       <h2 id="outH">Reescreva assim</h2>
       <p class="small" id="outNote"></p>
       <pre id="out"></pre>
@@ -202,6 +215,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--ln);font-size
     </section>
   </div>
 
+  <a class="pill" id="pill" href="#res" hidden><b id="pillN">0</b><strong id="pillV"></strong><span id="pillT"></span></a>
   <footer>Tudo é calculado aqui na página, por regras simples, sem chamar o Claude: usar a calculadora não gasta nenhum token. É uma estimativa: na dúvida, comece no modelo menor e suba só se a resposta vier fraca. Altura das barras da escada = preço por token na API da Anthropic (nov/2026); no plano do app, modelos maiores e esforço alto gastam o seu limite mais rápido.</footer>
 </div>
 <script src="motor.js?v=4"></script>
@@ -236,9 +250,11 @@ $('projDel').onclick=()=>{if(PJ.atual)delete PJ.lista[PJ.atual];PJ.atual='';PJ.r
 // aba Montar: um campo por regra, salvo só neste navegador
 const FK='sublu-calc-montar',TK='sublu-calc-aba';
 let FV={};try{FV=JSON.parse(localStorage.getItem(FK))||{}}catch(e){}
-$('fl').innerHTML=FIELDS.map((f,i)=>(i===4?'<p class="opt"><b>Opcionais</b> <span class="small">ajudam ainda mais</span></p>':'')+`<div><label for="f_${f.k}"><span>${f.rule!==undefined?(f.rule+1)+'. ':''}${esc(f.n)}</span><em id="s_${f.k}"></em></label><textarea id="f_${f.k}" data-k="${f.k}" rows="2" placeholder="${esc(f.ph)}"></textarea></div>`).join('');
+const fHtml=f=>`<div><label for="f_${f.k}"><span>${f.rule!==undefined?(f.rule+1)+'. ':''}${esc(f.n)}</span><em id="s_${f.k}"></em></label><textarea id="f_${f.k}" data-k="${f.k}" rows="2" placeholder="${esc(f.ph)}"></textarea></div>`;
+$('fl').innerHTML=FIELDS.slice(0,4).map(fHtml).join('')+`<details class="opt" id="optBox"><summary>Opcionais <span class="small">exemplo, o que não mexer, formato</span></summary><div class="fl">${FIELDS.slice(4).map(fHtml).join('')}</div></details>`;
 const fEl=k=>$('f_'+k);
 FIELDS.forEach(f=>{fEl(f.k).value=FV[f.k]||''});
+if(FIELDS.slice(4).some(f=>fEl(f.k).value.trim()))$('optBox').open=true;
 $('fl').addEventListener('input',ev=>{const k=ev.target.dataset.k;if(!k)return;FV[k]=ev.target.value;try{localStorage.setItem(FK,JSON.stringify(FV))}catch(e){}render()});
 let mode='avaliar';try{if(localStorage.getItem(TK)==='montar')mode='montar'}catch(e){}
 function setMode(m,focus){mode=m;try{localStorage.setItem(TK,m)}catch(e){}
@@ -253,12 +269,19 @@ function marks(e){FIELDS.forEach(f=>{const v=fEl(f.k).value.trim(),s=$('s_'+f.k)
  else if(f.rule===undefined){t='ok';c='var(--ac)'}
  else if(e){const x=e.f[f.rule];[t,c]=x>=.75?['ok','var(--ac)']:['fraco','var(--gd)']}
  s.textContent=t;s.style.color=c})}
+// celular: a nota fica numa pílula embaixo enquanto o resultado está fora da tela
+let resVis=false;
+function pill(e){const el=$('pill');if(!e){el.hidden=true;return}
+ $('pillN').textContent=e.score;$('pillV').textContent=e.score<40?'Fraco':e.score<70?'Com chute':e.score<90?'Bom':'Completo';
+ $('pillT').textContent=M.find(m=>m.k===e.model).n.split(' ')[0]+', '+['baixo','médio','alto'][e.effort];el.hidden=resVis}
+if('IntersectionObserver' in window)new IntersectionObserver(es=>{resVis=es[0].isIntersecting;if(resVis)$('pill').hidden=true;else render()},{threshold:.15}).observe($('res'));
 function render(){
  const raw=p.value;try{localStorage.setItem('sublu-calc',raw)}catch(e){}
  const sum=sumEl.value.trim(),mt=mode==='montar';
  let e,bt='';
  if(mt){const vals={};FIELDS.forEach(f=>vals[f.k]=fEl(f.k).value);const b=build(vals,sum);e=b.res;bt=b.text;marks(e)}else e=evaluate(raw,sum);
  const arc=$('arc');$('outH').textContent=mt?'Seu pedido montado':'Reescreva assim';
+ $('res').classList.toggle('vazio',!e);pill(e);
  if(!e){$('n').textContent='0';arc.style.strokeDashoffset=326.7;$('v').textContent=mt?'Preencha os campos':'Escreva um pedido';$('c').textContent=mt?'A nota aparece enquanto você preenche. Comece pelo que é e para quê.':'A nota aparece enquanto você digita.';$('rules').innerHTML='';$('extras').innerHTML='';$('exH').hidden=true;$('tips').innerHTML='';$('tags').innerHTML='';$('plan').textContent='';$('planHow').hidden=true;$('lad').innerHTML='';$('rec').textContent='';$('outNote').textContent=mt?'O pedido aparece aqui conforme você preenche.':'';$('out').textContent=mt?'':RULES.map(r=>r.hint).join('\n');$('tok').textContent='';$('tokB').textContent='';[...$('eff').children].forEach(d=>d.className='');return}
  $('n').textContent=e.score;arc.style.strokeDashoffset=326.7*(1-e.score/100);
  const need=e.missing.filter(m=>m.need).map(m=>RULES[m.i].n.toLowerCase());
