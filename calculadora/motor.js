@@ -35,7 +35,7 @@ const R = {
  askStart: /^\s*(o que|qual|quais|quanto|quantos|quantas|quando|onde|como|por que|porque|quem|existe|vale a pena|diferenca entre|o que significa|me explica)\b/,
  why: /\b(para que|para eu|para (o|a|os|as|meu|minha|nosso|nossa|ser|usar|poder|apresentar|mandar|enviar|substituir|decidir|entender|ajudar|achar|facilitar|evitar|ganhar|economizar|reduzir|acompanhar)|porque|pois|objetivo|finalidade|a ideia e|serve para|vai servir|com o fim|meta e|quero usar|uso para)\b/,
  why2: /\bpara (um|uma)\b|\bpara \w+(ar|er|ir)\b/,
- done: /\b(formato|tabela|lista|planilha|excel|xlsx|csv|pdf|documento|slides?|apresentacao|em topicos|topicos|paragrafos?|palavras|linhas|caracteres|pronto e|pronto quando|esta pronto|fica pronto|deve ter|deve conter|precisa ter|com as colunas|entregue|entrega|resultado|saida|json|markdown|resumo de|passo a passo|grafico|dashboard|campos?|curto|curta|detalhado|com titulo|tom|em uma frase|bullet|pros e contras|comparativo|ranking|voltar a (rodar|funcionar)|funcionando|funcionar|sem erro|teste|testes|aparecer|aparece|salvar|grava|codigo completo|so o trecho)\b/g,
+ done: /\b(formato|tabela|lista|planilha|excel|xlsx|csv|pdf|documento|slides?|apresentacao|em topicos|topicos|paragrafos?|palavras|linhas|caracteres|pronto e|pronto quando|esta pronto|fica pronto|deve ter|deve conter|precisa ter|com as colunas|entregue|entrega|resultado|saida|json|markdown|resumo de|passo a passo|grafico|dashboard|campos?|curto|curta|detalhado|com titulo|tom|em uma frase|bullet|pros e contras|comparativo|ranking|voltar a (rodar|funcionar)|funcionando|funcionar|(?<!nao )funciona|sem erro|teste|testes|aparecer|aparece|salvar|grava|codigo completo|so o trecho)\b/g,
  doneN: /\b\d+\s*(palavras|linhas|itens|topicos|slides|paginas|minutos|frases|paragrafos|opcoes|exemplos|colunas)\b/,
  ctx: /\b(contexto|hoje|atualmente|eu sou|sou (o|a|um|uma)|trabalho|minha empresa|meu time|minha equipe|o time|cliente|publico|dados|arquivo|anexo|anexa|anexada|anexado|anexei|segue|abaixo|base|colunas?|versao|ja tentei|tentei|tenho|uso|usamos|estou usando|o problema|erro|acontece|quando eu|situacao|cenario|historico|reuniao|projeto|transcricao|planilha atual|que usamos|colega|chefe|amigo|familia|artefato|que ja existe|existente|atual|hoje (o|a)|react|supabase|power bi|excel)\b/g,
  lim: /\b(nao|sem|evite|evitar|nunca|apenas|somente|so|no maximo|maximo|ate|prazo|orcamento|limite|regras?|restricao|mantenha|manter|obrigatorio|precisa ser|tem que|em portugues|portugues|ingles|pt-br|gratis|gratuito|pagas?)\b/g,
@@ -94,7 +94,19 @@ function evaluate(rawIn, summaryIn) {
  // tira os textos de exemplo e os rótulos do modelo: só conta o que a pessoa escreveu
  let raw = (rawIn || '').replace(/\(([^()\n]{0,90})\)/g, (m, inner) => HINTS.has(norm(inner).trim().replace(/\s+/g, ' ')) ? '' : m);
  const hadPlanLine = /antes de fazer, me mostre um plano/i.test(norm(raw));
- raw = raw.replace(/^\s*(o que [ée] e para qu[êe]|como [ée] o pronto|o que voc[êe] n[ãa]o enxerga|limites|contexto do projeto)\s*:/gim, '');
+ // regra escrita no próprio campo ("Limites: ...") com conteúdo de verdade vale pelo menos "fraco"
+ const floor = [0, 0, 0, 0];
+ const LAB = [/^o que e e para que$/, /^como e o pronto$/, /^o que voce nao enxerga$/, /^limites$/];
+ for (const line of norm(raw).split('\n')) {
+  const m = line.match(/^\s*([^:]{4,30}):(.*)$/); if (!m) continue;
+  const i = LAB.findIndex(re => re.test(m[1].trim())); if (i < 0) continue;
+  const body = prep(m[2]).replace(R.promise, ' ');
+  if (wordsOf(body) >= 4 && !isFiller(body)) floor[i] = .5;
+ }
+ // campos opcionais da aba Montar: o rótulo sozinho não conta, só o que vem depois dele
+ const labEx = /^\s*exemplo ou refer[êe]ncia\s*:\s*\S/im.test(raw);
+ const labEnt = /^\s*formato da entrega\s*:\s*\S/im.test(raw);
+ raw = raw.replace(/^\s*(o que [ée] e para qu[êe]|como [ée] o pronto|o que voc[êe] n[ãa]o enxerga|limites|contexto do projeto|exemplo ou refer[êe]ncia|formato da entrega)\s*:/gim, '');
  raw = raw.split('\n').filter(l => !NOTE.test(norm(l))).join('\n');
  const t0 = prep(raw);
  const words = wordsOf(t0);
@@ -139,6 +151,7 @@ function evaluate(rawIn, summaryIn) {
  const hasSummary = sw >= 5;
  if (hasSummary) f[2] += sw >= 40 ? .6 : sw >= 15 ? .45 : .25;
  const l = count(t, R.lim); f[3] = [0, .5, .8, 1][Math.min(l, 3)];
+ for (let i = 0; i < 4; i++) f[i] = Math.max(f[i], floor[i]);
  if (unseen) f[2] = Math.min(f[2], .45);
  if (vague) { f[0] *= Math.max(0, 1 - .35 * vague); f[1] *= Math.max(0, 1 - .25 * vague); f[2] *= Math.max(0, 1 - .2 * vague); }
  // palavras soltas: muita palavra-chave e pouca frase
@@ -182,9 +195,9 @@ function evaluate(rawIn, summaryIn) {
  // 4 extras que ajudam (não mudam a nota, só orientam)
  const extras = [];
  const visual = best === 'codigo' || best === 'texto';
- if (visual) extras.push({ k: 'exemplo', n: 'Exemplo ou referência', ok: R.example.test(t) || R.example.test(sum), tip: promised ? 'Mande o print junto com o pedido: prometido para depois, o Claude começa sem ele.' : best === 'codigo' ? 'Mande um print ou diga "igual à tela X": vale mais que descrever.' : 'Cole um exemplo do tom ou formato que você quer.' });
+ if (visual) extras.push({ k: 'exemplo', n: 'Exemplo ou referência', ok: labEx || R.example.test(t) || R.example.test(sum), tip: promised ? 'Mande o print junto com o pedido: prometido para depois, o Claude começa sem ele.' : best === 'codigo' ? 'Mande um print ou diga "igual à tela X": vale mais que descrever.' : 'Cole um exemplo do tom ou formato que você quer.' });
  if (best === 'codigo' && change) extras.push({ k: 'naomexer', n: 'O que não mexer', ok: R.keep.test(t0), tip: 'Diga o que tem que ficar como está (ex.: "não mude o resto do layout").' });
- if (best === 'codigo') extras.push({ k: 'entrega', n: 'Formato da entrega', ok: R.deliver.test(t0) || R.deliver.test(sum), tip: 'Diga se quer o código completo, só o trecho alterado ou direto no arquivo.' });
+ if (best === 'codigo') extras.push({ k: 'entrega', n: 'Formato da entrega', ok: labEnt || R.deliver.test(t0) || R.deliver.test(sum), tip: 'Diga se quer o código completo, só o trecho alterado ou direto no arquivo.' });
  extras.push({ k: 'umpor', n: 'Um pedido por vez', ok: !mixed, tip: 'Parece ter mais de uma tarefa misturada: mande uma por vez ou numere as etapas.' });
 
  // dicas para gastar menos na conversa
@@ -200,7 +213,40 @@ function evaluate(rawIn, summaryIn) {
  return { plan, planWhy, type: best, typeName: T[best].n, level, score, f, w: T[best].w, missing, model, effort, why, words, tokens, sumTokens, hasSummary, extras, tips: tips.slice(0, 3), mixed, stuffed, vague, followUp, routine, multi, steps, unseen, promised, hadPlanLine, bug: R.bug.test(t0) };
 }
 
-const api = { evaluate, M, REC, RULES, T };
+// aba Montar: um campo por regra + 3 opcionais. Monta o pedido e avalia com a mesma nota da aba Avaliar.
+const FIELDS = [
+ { k: 'oque', n: 'O que é e para quê', rule: 0, ph: 'Ex.: Adicionar um filtro por cidade na tela de clientes, para o time achar um cliente mais rápido.' },
+ { k: 'pronto', n: 'Como é o pronto', rule: 1, ph: 'Ex.: O filtro aceita mais de uma cidade e funciona junto com a busca que já existe.' },
+ { k: 'contexto', n: 'O que você não enxerga', rule: 2, ph: 'Ex.: A tela é em React e lista os clientes do Supabase. Hoje só tem busca por nome.' },
+ { k: 'limites', n: 'Limites', rule: 3, ph: 'Ex.: Não use biblioteca nova, tudo em português, até sexta.' },
+ { k: 'exemplo', n: 'Exemplo ou referência', ph: 'Ex.: Igual ao filtro da tela de pedidos (mande o print junto).' },
+ { k: 'naoMexer', n: 'Não mexa em', ph: 'Ex.: O resto do layout e a busca atual.' },
+ { k: 'entrega', n: 'Formato da entrega', ph: 'Ex.: Só o trecho alterado, com o nome do arquivo.' }
+];
+// resposta de enchimento ("ok", "sei lá", "-") vale como campo vazio
+const FILLER = new Set(['ok', 'okay', 'sim', 'nao', 'nada', 'nenhum', 'nenhuma', 'sei la', 'nao sei', 'nao sei ainda', 'ainda nao sei', 'tanto faz', 'qualquer',
+ 'qualquer coisa', 'qualquer um', 'idk', 'na', 'n a', 'nd', 'tbd', 'a definir', 'depois', 'depois vejo', 'ver depois', 'vejo depois', 'teste', 'test', 'asdf',
+ 'normal', 'padrao', 'o de sempre', 'do jeito que for', 'voce decide', 'voce que sabe', 'sem', 'sem ideia', 'nenhuma ideia', 'nada ainda', 'nada por enquanto',
+ 'ja sabe', 'voce sabe', 'tudo', 'nada demais', 'nao tem', 'nao ha', 'nenhum limite', 'sem limites', 'sem limite', 'livre', 'xxx', 'xx']);
+function isFiller(v) {
+ const a = norm(v || '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+ const b = prep(a).replace(/\s+/g, ' ').trim();
+ return a.replace(/[^a-z0-9]/g, '').length < 3 || FILLER.has(a) || FILLER.has(b) || /^(\w)\1*$/.test(a.replace(/\s/g, ''));
+}
+function build(fields, summary) {
+ const lines = [], used = {}, filler = [];
+ for (const fd of FIELDS) {
+  const v = String((fields || {})[fd.k] || '').trim();
+  if (!v) continue;
+  if (isFiller(v)) { filler.push(fd.k); continue; }
+  used[fd.k] = true;
+  lines.push(fd.n + ': ' + v);
+ }
+ const text = lines.join('\n');
+ return { text, used, filler, res: text ? evaluate(text, summary) : null };
+}
+
+const api = { evaluate, build, isFiller, FIELDS, M, REC, RULES, T };
 root.SubluCalc = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

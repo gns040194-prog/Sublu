@@ -42,9 +42,24 @@ const CASOS = [
  ['modelo-so-dicas', "O que é e para quê: \nComo é o pronto: (formato, tamanho e como saber que ficou pronto)\nO que você não enxerga: (contexto, dados, o que já tentei)\nLimites: (regras, o que não mexer, prazo)", 0, null],
  ['referencia-real', "Na tela de pedidos, adiciona um filtro por status igual ao da tela de clientes, para o time achar pedido parado. Pronto é poder marcar mais de um status no mesmo filtro. Não mude o resto da tela.", 0, {type: 'codigo', model: 'sonnet', plan: 0, min: 60, exemplo: true}],
 ];
-let falhas = 0;
-for (const [nome, pedido, resumo, esp] of CASOS) {
- const r = C.evaluate(pedido, resumo ? RESUMO : '');
+// aba Montar: [nome, campos, usa o resumo (1/0), o que se espera]. filler = campos que não podem contar.
+const O = 'Adicionar um filtro por cidade na tela de clientes, para o time achar um cliente mais rápido.';
+const CHEIO = { oque: O, pronto: 'O filtro aceita mais de uma cidade e funciona junto com a busca que já existe.', contexto: 'A tela é em React e lista os clientes do Supabase. Hoje só tem busca por nome.', limites: 'Não use biblioteca nova, tudo em português, até sexta.' };
+const MONTAR = [
+ ["m-vazio", {}, 0, null],
+ ["m-vazio-resumo", { oque: '', pronto: '  ', contexto: '', limites: '' }, 1, null],
+ ["m-enchimento", { oque: 'ok', pronto: 'sei lá', contexto: 'nada', limites: '-' }, 0, null],
+ ["m-enchimento-2", { oque: 'Não sei', pronto: 'tanto faz', contexto: 'n/a', limites: 'vc decide', exemplo: '...', naoMexer: 'xxx', entrega: '?' }, 1, null],
+ ["m-so-oque", { oque: O }, 0, { type: 'codigo', model: 'sonnet', max: 49 }],
+ ["m-so-oque-enchimento", { oque: O, pronto: 'ok', contexto: 'sei lá', limites: 'nada' }, 0, { max: 49, filler: 'pronto,contexto,limites' }],
+ ["m-oque-sem-verbo", { oque: 'filtro de cidade' }, 0, { max: 39, plan: 2 }],
+ ["m-completo", CHEIO, 0, { type: 'codigo', model: 'sonnet', effort: 1, plan: 0, min: 85 }],
+ ["m-completo-extras", Object.assign({ exemplo: 'Igual ao filtro da tela de pedidos.', naoMexer: 'O resto do layout e a busca atual.', entrega: 'Só o trecho alterado, com o nome do arquivo.' }, CHEIO), 1, { min: 90, exemplo: true, entrega: true, naomexer: true }],
+ ["m-texto", { oque: 'Escrever um e-mail para o fornecedor pedindo o novo prazo de entrega, porque o pedido atrasou.', pronto: 'Texto curto, até 120 palavras, tom educado.', contexto: 'O pedido 4471 era para dia 20 e não chegou.', limites: 'Não ameaçar cancelar.' }, 0, { type: 'texto', model: 'haiku', min: 85 }],
+ ["m-app-do-zero", { oque: 'Criar um app do zero para controlar o estoque da loja, para substituir a planilha.', pronto: 'Login, cadastro de produtos, entrada e saída e painel por categoria, cada tela com teste.', contexto: 'Uso React e Supabase; a planilha tem código, nome, categoria e quantidade.', limites: 'Sem bibliotecas pagas, tudo em português.' }, 0, { type: 'codigo', model: 'opus', effort: 2, plan: 1, min: 85 }]
+];
+
+function confere(nome, r, esp) {
  const erros = [];
  if (esp === null) { if (r !== null) erros.push('devia vir vazio'); }
  else {
@@ -57,13 +72,23 @@ for (const [nome, pedido, resumo, esp] of CASOS) {
    if (esp.min !== undefined && r.score < esp.min) erros.push('nota ' + r.score + ' (mínimo ' + esp.min + ')');
    if (esp.max !== undefined && r.score > esp.max) erros.push('nota ' + r.score + ' (máximo ' + esp.max + ')');
    for (const k of ['stuffed', 'mixed', 'followUp', 'unseen', 'promised']) if (esp[k] !== undefined && r[k] !== esp[k]) erros.push(k + ' ' + r[k]);
-   if (esp.exemplo !== undefined) { const x = r.extras.find(e => e.k === 'exemplo'); if (!x || x.ok !== esp.exemplo) erros.push('exemplo ' + (x && x.ok)); }
+   for (const k of ['exemplo', 'naomexer', 'entrega']) if (esp[k] !== undefined) { const x = r.extras.find(e => e.k === k); if (!x || x.ok !== esp[k]) erros.push(k + ' ' + (x && x.ok)); }
   }
  }
  if (erros.length) { falhas++; console.log('FALHOU ' + nome + ': ' + erros.join('; ')); }
 }
+let falhas = 0;
+for (const [nome, pedido, resumo, esp] of CASOS) confere(nome, C.evaluate(pedido, resumo ? RESUMO : ''), esp);
+for (const [nome, campos, resumo, esp] of MONTAR) {
+ const b = C.build(campos, resumo ? RESUMO : '');
+ confere(nome, b.res, esp);
+ if (esp && esp.filler && b.filler.join(',') !== esp.filler) { falhas++; console.log('FALHOU ' + nome + ': não contou ' + b.filler.join(',')); }
+ // a mesma nota nas duas abas: o pedido montado colado em Avaliar dá o mesmo resultado
+ if (b.res) { const a = C.evaluate(b.text, resumo ? RESUMO : ''); if (a.score !== b.res.score || a.model !== b.res.model) { falhas++; console.log('FALHOU ' + nome + ': Avaliar deu ' + a.score); } }
+}
 // o resumo do projeto precisa subir a nota do mesmo pedido
 const a = C.evaluate(CASOS.find(c => c[0] === 'crm-filtro')[1], RESUMO).score, b = C.evaluate(CASOS.find(c => c[0] === 'crm-filtro')[1], '').score;
 if (a <= b) { falhas++; console.log('FALHOU resumo: com resumo ' + a + ', sem ' + b); }
-console.log(falhas ? falhas + ' caso(s) falharam de ' + (CASOS.length + 1) : 'Tudo certo: ' + (CASOS.length + 1) + ' casos passaram');
+const total = CASOS.length + MONTAR.length + 1;
+console.log(falhas ? falhas + ' caso(s) falharam de ' + total : 'Tudo certo: ' + total + ' casos passaram');
 process.exit(falhas ? 1 : 0);
