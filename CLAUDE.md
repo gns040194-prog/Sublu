@@ -27,6 +27,11 @@ Página estática que lê os números de cada app da Sublu (seletor de projeto).
 - Login no painel exige `https://sublu.com.br/painel/**` nas Redirect URLs do Supabase do app.
 
 ## Calculadora de prompt (`/calculadora`)
-Página única e independente (`calculadora/index.html`, sem arquivos externos), para poder virar projeto próprio depois.
-Avalia o pedido no navegador, por regras simples (as 4 regras: o que é e para quê; como é o pronto; o que eu não enxergo; os limites), sem chamar o Claude.
-Mostra nota, o que falta, modelo e esforço indicados e se vale pedir um plano antes. Modelos e preços ficam nas constantes `M` e `REC` do script: atualize quando sair modelo novo.
+Pasta independente (`calculadora/`), para poder virar projeto próprio depois: `index.html` (tela) e `motor.js` (regras).
+Avalia o pedido no navegador, por regras simples, sem chamar o Claude. Base: guias oficiais da Anthropic
+"Prompting best practices" e "Best practices for Claude Code" (a página lista de onde vem cada regra).
+- Nota pelas 4 regras (o que é e para quê; como é o pronto; o que eu não enxergo; os limites) e 4 extras que só orientam
+  (exemplo ou referência; o que não mexer; formato da entrega; um pedido por vez).
+- Resumo do projeto opcional: salvo só no `localStorage` do navegador, conta como contexto. Nunca enviar para lugar nenhum.
+- Modelos e preços ficam nas constantes `M` e `REC` de `motor.js`: atualize quando sair modelo novo.
+- Toda mudança nas regras roda `node calculadora/testes.js` (também roda no GitHub em todo PR). Caso novo de erro vira linha nova lá.
