@@ -69,6 +69,20 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px 
 .how div{border-top:2px solid var(--ac);padding-top:8px;font-size:14.5px;color:var(--mut)}
 .how strong{display:block;color:var(--ink)}
 footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--ln);font-size:13.5px;color:var(--mut)}
+.proj{margin:0 0 14px;border:1px solid var(--ln);border-radius:14px;padding:10px 12px;background:var(--bg)}
+.proj summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:28px}
+.proj summary::-webkit-details-marker{display:none}
+.proj summary::after{content:'+';font-weight:800;color:var(--mut)}.proj[open] summary::after{content:'–'}
+.proj .pr{display:flex;gap:8px;margin:10px 0 8px;flex-wrap:wrap}
+.proj select,.proj input{font:15px/1.3 inherit;font-family:inherit;color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:10px;min-height:40px;padding:0 10px;flex:1 1 140px}
+.proj textarea{min-height:96px;background:var(--sf)}
+.proj .warn{color:var(--gd);margin:6px 0 0}
+.extras{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.extras li{font-size:14.5px;display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 6px}
+.extras li b{font-weight:800}.extras li span{grid-column:2;color:var(--mut);font-size:14px}
+.tips{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14.5px;color:var(--mut)}
+.src{margin-top:16px;font-size:14px;color:var(--mut)}.src summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.src ul{padding-left:20px;margin:8px 0 0;display:grid;gap:6px}
 .head{display:grid;gap:4px 40px;align-items:end;margin-bottom:22px}.head .lead{margin:0}
 @media(min-width:1100px){.head{grid-template-columns:auto minmax(0,1fr)}.head h1{margin-bottom:0}.grid{grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:24px}.in textarea{min-height:min(46vh,420px)}.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px;padding:24px}.res .b>h2:first-child{margin-top:0}.ring{width:150px;height:150px}.ring b{font-size:50px}}
 @media(min-width:1100px) and (min-height:820px){.in{position:sticky;top:20px}}
@@ -85,6 +99,17 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--ln);font-size
 
   <div class="grid">
     <section class="card in">
+      <details class="proj" id="projBox">
+        <summary>Resumo do projeto (opcional)</summary>
+        <div class="pr">
+          <select id="projSel" aria-label="Projeto salvo"></select>
+          <input id="projName" placeholder="Nome do projeto (ex.: CRM)" aria-label="Nome do projeto" />
+          <button type="button" id="projDel">Apagar</button>
+        </div>
+        <textarea id="sum" aria-label="Resumo do projeto" placeholder="Ex.: App React que vai substituir a planilha de clientes. Telas: clientes, pedidos e relatórios, todas com filtros em cima e lista embaixo. Dados no Supabase."></textarea>
+        <p class="small">Preencha uma vez por projeto: conta como contexto em todo pedido. Fica salvo só neste navegador e nunca sai daqui.</p>
+        <p class="small warn">Não coloque dados de clientes, senhas nem informação sigilosa da empresa.</p>
+      </details>
       <label for="p">Seu pedido</label>
       <textarea id="p" spellcheck="true" placeholder="Ex.: Crie um resumo da reunião para eu mandar ao time..."></textarea>
       <div class="row small" id="tok"></div>
@@ -94,6 +119,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--ln);font-size
           <button type="button" data-i="1">Completo</button>
           <button type="button" data-i="2">Código</button>
           <button type="button" data-i="3">Pergunta rápida</button>
+          <button type="button" data-i="4">Ajuste de tela</button>
         </div>
       </div>
       <div class="row">
@@ -115,6 +141,8 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--ln);font-size
         <div><p class="verdict" id="v">Escreva um pedido</p><p class="coach" id="c">A nota aparece enquanto você digita.</p></div>
       </div>
       <ul class="rules" id="rules"></ul>
+      <h2 id="exH">Também ajuda</h2>
+      <ul class="extras" id="extras"></ul>
       </div>
       <div class="b">
 
@@ -123,131 +151,107 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--ln);font-size
       <div class="ladder" id="lad"></div>
       <div class="effort" id="eff"><div>Baixo</div><div>Médio</div><div>Alto</div></div>
       <p class="rec" id="rec"></p>
-      <p class="small" id="where">Onde mudar: no Claude Code, <b>/model</b> escolhe o modelo e <b>/effort</b> o esforço. No app do Claude, o modelo fica no seletor da conversa.</p>
+      <p class="small" id="where">Onde mudar: no Claude Code, <b>/model</b> escolhe o modelo e <b>/effort</b> o esforço. No app do Claude, o modelo fica no seletor da conversa. Médio é o esforço padrão dos modelos atuais; escrever “pense bastante” no pedido não aumenta o esforço.</p>
 
       <h2>Planejar antes de executar?</h2>
       <p class="rec" id="plan"></p>
-      <p class="small" id="planHow" hidden>Como pedir: no Claude Code, aperte <b>Shift+Tab</b> até aparecer o modo de planejamento. No app, termine o pedido com: <i>“Antes de fazer, me mostre um plano em tópicos e espere meu ok.”</i></p>
+      <p class="small" id="planHow" hidden>Como pedir: no Claude Code, comece o pedido com <b>/plan</b> ou aperte <b>Shift+Tab</b> até aparecer o modo de planejamento. No app, termine o pedido com: <i>“Antes de fazer, me mostre um plano em tópicos e espere meu ok.”</i></p>
+
+      <h2>Para gastar menos</h2>
+      <ul class="tips" id="tips"></ul>
 
       <h2>Reescreva assim</h2>
+      <p class="small" id="outNote"></p>
       <pre id="out"></pre>
       <div class="row"><button type="button" id="cp">Copiar</button><span class="small" id="cpm"></span></div>
+      <details class="src">
+        <summary>De onde vêm as regras</summary>
+        <ul>
+          <li><b>O que é e para quê:</b> guia “Prompting best practices” da Anthropic. Seja claro e direto e explique o porquê: o Claude acerta mais quando entende o motivo.</li>
+          <li><b>Como é o pronto:</b> mesmo guia (diga formato e restrições) e “Best practices for Claude Code” (dê um jeito de conferir se ficou pronto, como um teste).</li>
+          <li><b>O que eu não enxergo e resumo do projeto:</b> “Best practices for Claude Code”: diga o que ele não consegue ver sozinho; o que se repete vai no CLAUDE.md ou nas instruções do projeto.</li>
+          <li><b>Limites e o que não mexer:</b> “Prompting best practices”: peça só as mudanças que quer e, quando der, diga o que fazer em vez de só o que não fazer.</li>
+          <li><b>Exemplo ou referência:</b> os dois guias: exemplo é um dos jeitos mais seguros de acertar formato e tom, e mandar o arquivo ou o print vale mais que descrever.</li>
+          <li><b>Pedir para fazer:</b> “Prompting best practices”: escrito como “consegue sugerir…?”, ele tende a só sugerir.</li>
+          <li><b>Modelo, esforço e plano:</b> “Best practices for Claude Code” e o guia dos modos do Claude Code: médio é o padrão, suba quando o acerto depende de detalhes fáceis de esquecer; planejar antes vale para mudanças que mexem em várias partes.</li>
+          <li><b>Conversa:</b> “Best practices for Claude Code”: conversa nova entre tarefas diferentes, e depois de duas correções sem acerto, recomece com um pedido melhor.</li>
+          <li><b>O que ficou de fora:</b> “pense passo a passo” e palavras em maiúsculas: os guias dizem que os modelos atuais não precisam. Um papel (“você é especialista em…”) ainda ajuda um pouco nas instruções do projeto, mas num pedido solto muda pouco, por isso não conta nota.</li>
+        </ul>
+      </details>
       </div>
     </section>
   </div>
 
   <footer>Tudo é calculado aqui na página, por regras simples, sem chamar o Claude: usar a calculadora não gasta nenhum token. É uma estimativa: na dúvida, comece no modelo menor e suba só se a resposta vier fraca. Altura das barras da escada = preço por token na API da Anthropic (nov/2026); no plano do app, modelos maiores e esforço alto gastam o seu limite mais rápido.</footer>
 </div>
+<script src="motor.js?v=2"></script>
 <script>
 {
-//ENGINE START
-const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-const count=(t,re)=>(t.match(re)||[]).length;
-const R={
- verb:/\b(crie|criar|cria|monte|montar|monta|faca|fazer|faz|escreva|escrever|escreve|analise|analisar|analisa|revise|revisar|revisa|corrija|corrigir|corrige|resuma|resumir|resume|compare|comparar|traduza|traduzir|explique|explicar|explica|calcule|calcular|liste|listar|gere|gerar|desenvolva|desenvolver|ajuste|ajustar|melhore|melhorar|organize|organizar|planeje|planejar|pesquise|pesquisar|procure|procurar|encontre|sugira|sugerir|preciso|quero|queria|gostaria|ajude|ajuda|mostre|prepare|preparar|redija|elabore|elaborar|automatize|automatizar|implemente|implementar)\b/,
- ask:/(\?|^\s*(o que|qual|quais|quanto|quantos|quando|onde|como|por que|porque|quem|existe|da para|e possivel|vale a pena)\b)/,
- why:/\b(para que|pra que|para eu|pra eu|para (o|a|os|as|meu|minha|nosso|nossa|ser|usar|poder|apresentar|mandar|enviar|substituir|decidir|entender|ajudar)|porque|pois|objetivo|finalidade|a ideia e|serve para|vai servir|com o fim|meta e|quero usar|uso para)\b/,
- why2:/\bpara (um|uma)\b|\bpara \w+(ar|er|ir)\b/,
- done:/\b(formato|tabela|lista|planilha|excel|xlsx|csv|pdf|pagina|documento|slides?|apresentacao|em topicos|topicos|paragrafos?|palavras|linhas|caracteres|pronto e|pronto quando|esta pronto|deve ter|deve conter|precisa ter|com as colunas|entregue|entrega|resultado|saida|json|markdown|resumo de|passo a passo|grafico|dashboard|tela de|telas?|campos?|curto|curta|detalhado|com titulo|tom|em uma frase|bullet|pros e contras|comparativo|ranking|voltar a (rodar|funcionar)|funcionando|sem erro)\b/g,
- doneN:/\b\d+\s*(palavras|linhas|itens|topicos|slides|paginas|minutos|frases|paragrafos|opcoes|exemplos)\b/,
- ctx:/\b(contexto|hoje|atualmente|eu sou|sou (o|a|um|uma)|trabalho|minha empresa|meu time|minha equipe|o time|cliente|publico|dados|arquivo|anexo|anexei|segue|abaixo|base|colunas?|versao|ja tentei|tentei|tenho|uso|usamos|estou usando|o problema|erro|acontece|quando eu|situacao|cenario|historico|reuniao|projeto|transcricao|planilha atual|que usamos|colega|chefe|amigo|familia)\b/g,
- lim:/\b(nao|sem|evite|evitar|nunca|apenas|somente|so|no maximo|maximo|ate|prazo|orcamento|limite|regras?|restricao|mantenha|manter|obrigatorio|precisa ser|tem que|em portugues|portugues|ingles|pt-br|gratis|gratuito|pagas?)\b/g,
- cx:/\b(sistema|completo|completa|do zero|arquitetura|integracao|integrar|varias|varios|todas as|todos os|projeto|etapas|refatorar|migrar|estrategia|profund\w*|detalhad\w*|automatizar|banco de dados|login|autenticacao|deploy|multiplas|app|aplicativo|plano de|relatorio completo|cada tela)\b/g
-};
-const T={
- rapida:{n:'Pergunta rápida',w:[80,5,10,5],re:/\b(o que e|qual|quais|quanto|quando|significa|diferenca entre|como se|vale a pena|existe)\b/g},
- texto:{n:'Escrita e texto',w:[25,30,25,20],re:/\b(escreva|escrever|texto|e-?mail|mensagem|post|legenda|carta|resumo|resuma|resumir|traduza|traduzir|redacao|roteiro|revise o texto|redija|ata|comunicado|discurso|artigo|tom)\b/g},
- analise:{n:'Análise de dados',w:[25,25,30,20],re:/\b(analise|analisar|analise de|dados|planilha|power bi|dax|indicadores?|kpis?|relatorio|tendencia|calcule|calcular|base de|numeros|metricas?|vendas|estoque|comparar|compare)\b/g},
- codigo:{n:'Código e apps',w:[25,25,30,20],re:/\b(codigo|script|funcao|app|aplicativo|site|bug|erro|sql|python|javascript|typescript|react|api|deploy|power apps|power automate|supabase|github|pr|teste|componente|tela|html|css|banco de dados|login)\b/g},
- pesquisa:{n:'Pesquisa',w:[30,25,20,25],re:/\b(pesquise|pesquisar|pesquisa|busque|buscar|procure|fontes|mercado|opcoes|melhores|noticias|atual|atuais|preco|precos|concorrentes|tendencias|onde comprar)\b/g}
-};
-const M=[{k:'haiku',n:'Haiku 5.5',p:0.5},{k:'sonnet',n:'Sonnet 5.5',p:10},{k:'opus',n:'Opus 5.5',p:20},{k:'fable',n:'Fable 5.2',p:40}];
-const REC={
- rapida:[['haiku',0,'Pergunta direta: o menor modelo responde bem e quase não gasta.'],['sonnet',0,'Pergunta com algum raciocínio: Sonnet com pouco esforço resolve.'],['sonnet',1,'Pergunta que pede análise: Sonnet pensando o normal; Opus ainda não compensa.']],
- texto:[['haiku',0,'Texto curto e simples: Haiku escreve bem e é o mais barato.'],['sonnet',0,'Texto com tom e estrutura: Sonnet acerta o tom gastando pouco.'],['sonnet',1,'Texto longo ou importante: Sonnet com mais cuidado. Use Opus só se for decisivo.']],
- analise:[['sonnet',0,'Análise pequena: Sonnet com pouco esforço dá conta.'],['sonnet',1,'Análise com várias partes: Sonnet pensando o normal.'],['opus',2,'Muitos dados e conclusões que importam: vale o Opus pensando mais.']],
- codigo:[['sonnet',1,'Ajuste pontual de código: Sonnet com esforço médio.'],['opus',1,'Mudança em vários pontos: Opus no esforço padrão dele (médio).'],['opus',2,'App ou sistema do zero: Opus com esforço alto erra menos e evita retrabalho.']],
- pesquisa:[['sonnet',0,'Busca simples: Sonnet com pouco esforço.'],['sonnet',1,'Pesquisa comparando opções: Sonnet pensando o normal.'],['opus',2,'Pesquisa profunda com conclusão: Opus com esforço alto.']]
-};
-const RULES=[
- {n:'O que é e para quê',miss:'Diga o que você quer e para que vai usar.',hint:'O que é e para quê: '},
- {n:'Como é o pronto',miss:'Diga o formato e o tamanho do resultado.',hint:'Como é o pronto: (ex.: tabela com 3 colunas, texto de até 150 palavras)'},
- {n:'O que eu não enxergo',miss:'Dê o contexto: dados, situação, o que já tentou.',hint:'O que você não enxerga: (contexto, dados, o que já tentei)'},
- {n:'Os limites',miss:'Diga o que não fazer: regras, ferramentas, prazo.',hint:'Limites: (o que não fazer, regras, prazo)'}
-];
-function evaluate(raw){
- // tira os rótulos do modelo das 4 regras: só conta o que foi escrito depois deles
- raw=raw.replace(/^\s*(o que [ée] e para qu[êe]|como [ée] o pronto|o que voc[êe] n[ãa]o enxerga|limites)\s*:/gim,'');
- const t=norm(raw.trim());
- const words=t?t.split(/\s+/).length:0;
- const tokens=Math.round(raw.trim().length/3.6);
- if(!words)return null;
- // tipo
- let best='texto',bs=0;
- for(const k in T){let s=count(t,T[k].re);if(k==='rapida'){if(R.ask.test(t)){s+=2;if(words<=20)s+=1}if(words>20)s-=2;}if(s>bs){bs=s;best=k}}
- if(!bs)best=words<=15?'rapida':'texto';
- // regras
- const f=[0,0,0,0];
- f[0]=(R.verb.test(t)?.5:0)+(R.why.test(t)||R.why2.test(t)?.4:0)+(words>=12?.1:0);
- if(best==='rapida'&&R.ask.test(t))f[0]=Math.max(f[0],words>=5?.9:.7);
- const d=count(t,R.done)+(R.doneN.test(t)?2:0);f[1]=[0,.5,.8,1][Math.min(d,3)];
- let c=count(t,R.ctx);f[2]=[0,.35,.6,.75][Math.min(c,3)];
- if(/```|"[^"]{20,}"|\n\s*[-•*]\s/.test(raw))f[2]+=.15;if(/\d/.test(t))f[2]+=.05;if(words>=40)f[2]+=.1;if(words>=80)f[2]+=.1;
- const l=count(t,R.lim);f[3]=[0,.5,.8,1][Math.min(l,3)];
- for(let i=0;i<4;i++)f[i]=Math.min(1,f[i]);
- // complexidade
- let lv=1;if(words>60)lv++;if(words>150)lv++;
- lv+=Math.min(2,count(t,R.cx));const steps=count(raw,/\n\s*([-•*]|\d+[.)])\s/g)+count(t,/\b(depois|em seguida|por fim|primeiro|etapas?)\b/g);if(steps>=3)lv++;
- if(best==='rapida')lv=Math.min(lv,words>25?2:1);
- const level=lv<=1?0:lv<=3?1:2;
- // pedido simples: contexto e limites pesam metade
- const w=T[best].w.map((x,i)=>level===0&&i>=2?x/2:x),tw=w.reduce((a,x)=>a+x,0);
- const score=Math.round(f.reduce((a,x,i)=>a+x*w[i],0)*100/tw);
- const r=REC[best][level];
- const missing=f.map((x,i)=>({i,x,need:T[best].w[i]>=20})).filter(o=>o.x<.5);
- // planejar antes de executar?
- let plan=0,planWhy='Pedido direto, de uma etapa só: pode executar sem plano.';
- if(score<40){plan=2;planWhy='Primeiro arrume o pedido: plano feito em cima de pedido vago também sai vago.'}
- else if(level===2||(best==='codigo'&&level>=1)||steps>=3){plan=1;planWhy=best==='codigo'?'Mexe em várias partes do código: peça o plano, confira e só então mande executar. Errar no plano custa pouco; refazer código custa muito.':'Pedido grande ou com várias etapas: peça o plano primeiro e aprove antes de executar.'}
- return {plan,planWhy,type:best,typeName:T[best].n,level,score,f,w:T[best].w,missing,model:r[0],effort:r[1],why:r[2],words,tokens};
-}
-//ENGINE END
+const {evaluate,M,RULES}=window.SubluCalc;
 const EX=[
  'Faz um relatório de vendas.',
  'Crie um resumo da reunião de ontem para eu mandar ao time, porque quem faltou precisa saber o que foi decidido. Pronto é um texto em tópicos, com até 150 palavras, separando decisões e próximos passos. Contexto: segue a transcrição abaixo; o time tem 6 pessoas e o projeto é o novo site. Não invente nomes nem datas que não estejam na transcrição e escreva em português simples.',
  'Quero criar um app web do zero para controlar o estoque da loja, para substituir a planilha que usamos hoje. Pronto é: tela de login, cadastro de produtos, entrada e saída, e um painel com o total por categoria. Contexto: uso React e Supabase, e a planilha atual tem as colunas código, nome, categoria e quantidade. Limites: não use bibliotecas pagas, mantenha tudo em português e cada tela precisa de teste automático.',
- 'Qual a diferença entre média e mediana?'
+ 'Qual a diferença entre média e mediana?',
+ 'Na tela de clientes, adiciona um filtro por cidade em cima da lista, para achar cliente mais rápido. Pronto é o filtro funcionando junto com a busca que já existe. Não mude o resto do layout.'
 ];
 const $=id=>document.getElementById(id);
-const p=$('p'),LV=['simples','médio','complexo'];
+const p=$('p'),sumEl=$('sum'),LV=['simples','médio','complexo'];
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// resumos de projeto: só no localStorage deste navegador
+const PK='sublu-calc-projetos';
+let PJ={atual:'',lista:{}};try{PJ=JSON.parse(localStorage.getItem(PK))||PJ}catch(e){}
+const savePJ=()=>{try{localStorage.setItem(PK,JSON.stringify(PJ))}catch(e){}};
+function fillSel(){const names=Object.keys(PJ.lista).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ $('projSel').innerHTML=names.map(n=>`<option${n===PJ.atual?' selected':''}>${esc(n)}</option>`).join('')+`<option value=""${PJ.atual?'':' selected'}>+ Novo projeto</option>`;
+ $('projName').value=PJ.atual;sumEl.value=PJ.atual?PJ.lista[PJ.atual]||'':(PJ.rascunho||'');}
+function storeSum(){const name=$('projName').value.trim(),txt=sumEl.value;
+ if(PJ.atual&&PJ.atual!==name)delete PJ.lista[PJ.atual];
+ if(name){PJ.lista[name]=txt;PJ.atual=name;PJ.rascunho=''}else{PJ.atual='';PJ.rascunho=txt}
+ savePJ();}
+$('projSel').onchange=ev=>{PJ.atual=ev.target.value;savePJ();fillSel();render();if(!PJ.atual)$('projName').focus()};
+$('projName').oninput=storeSum;$('projName').onchange=fillSel;
+sumEl.oninput=()=>{storeSum();render()};
+$('projDel').onclick=()=>{if(PJ.atual)delete PJ.lista[PJ.atual];PJ.atual='';PJ.rascunho='';savePJ();fillSel();render()};
 function render(){
  const raw=p.value;try{localStorage.setItem('sublu-calc',raw)}catch(e){}
- const e=evaluate(raw);const arc=$('arc');
- if(!e){$('n').textContent='0';arc.style.strokeDashoffset=326.7;$('v').textContent='Escreva um pedido';$('c').textContent='A nota aparece enquanto você digita.';$('rules').innerHTML='';$('tags').innerHTML='';$('plan').textContent='';$('planHow').hidden=true;$('lad').innerHTML='';$('rec').textContent='';$('out').textContent=RULES.map(r=>r.hint).join('\n');$('tok').textContent='';[...$('eff').children].forEach(d=>d.className='');return}
+ const sum=sumEl.value.trim();
+ const e=evaluate(raw,sum);const arc=$('arc');
+ if(!e){$('n').textContent='0';arc.style.strokeDashoffset=326.7;$('v').textContent='Escreva um pedido';$('c').textContent='A nota aparece enquanto você digita.';$('rules').innerHTML='';$('extras').innerHTML='';$('exH').hidden=true;$('tips').innerHTML='';$('tags').innerHTML='';$('plan').textContent='';$('planHow').hidden=true;$('lad').innerHTML='';$('rec').textContent='';$('outNote').textContent='';$('out').textContent=RULES.map(r=>r.hint).join('\n');$('tok').textContent='';[...$('eff').children].forEach(d=>d.className='');return}
  $('n').textContent=e.score;arc.style.strokeDashoffset=326.7*(1-e.score/100);
  const need=e.missing.filter(m=>m.need).map(m=>RULES[m.i].n.toLowerCase());
  const list=need.length>1?need.slice(0,-1).join(', ')+' e '+need[need.length-1]:need[0];
  let v,c;
- if(e.score<40){v='Fraco: eu não responderia ainda';c=need.length?'Falta '+list+'. Do jeito que está, a IA vai chutar e você vai repetir o pedido.':'Está curto demais para entender o que você quer.'}
+ if(e.stuffed){v='Parece lista de palavras soltas';c='A nota conta frases que dizem algo, não palavras repetidas. Escreva o pedido como você explicaria a um colega.'}
+ else if(e.followUp&&e.score<70){v='Continuação de conversa';c='Se o Claude já tem o contexto na conversa, pode mandar curto. Se for pedido novo, complete: '+(list||'detalhes')+'.'}
+ else if(e.score<40){v='Fraco: eu não responderia ainda';c=need.length?'Falta '+list+'. Do jeito que está, a IA vai chutar e você vai repetir o pedido.':'Está curto demais para entender o que você quer.'}
  else if(e.score<70){v='Dá para responder, com chute';c=need.length?'A IA vai adivinhar: '+list+'.':'Detalhe um pouco mais cada regra.'}
  else if(e.type==='rapida'&&!need.length){v='Pergunta clara';c='Pode mandar como está.'}
  else if(e.score<90){v='Bom pedido';c=need.length?'Para ficar redondo: '+list+'.':'Só falta afinar os detalhes.'}
  else{v='Pedido completo';c='Pode mandar. Está claro o que é, como fica pronto, o contexto e os limites.'}
+ if(e.vague&&!e.stuffed&&e.score<70)c+=' Palavras como “alguma coisa” ou “não sei” deixam o pedido aberto demais.';
  $('v').textContent=v;$('c').textContent=c;
  $('rules').innerHTML=RULES.map((r,i)=>{const x=e.f[i],pct=Math.round(x*100),opt=e.w[i]<20;
   const st=x>=.75?['ok','var(--ac)']:x>=.5?['fraco','var(--gd)']:opt?['opcional aqui','var(--mut)']:['falta','var(--bad)'];
-  return `<li><strong>${r.n}</strong><em style="color:${st[1]}">${st[0]}</em><div class="bar"><i style="width:${Math.max(pct,3)}%;background:${st[1]}"></i></div>${x<.5&&!opt?`<span class="tip">${r.miss}</span>`:''}</li>`}).join('');
+  return `<li><strong>${r.n}</strong><em style="color:${st[1]}">${st[0]}</em><div class="bar"><i style="width:${Math.max(pct,3)}%;background:${st[1]}"></i></div>${x<.5&&!opt?`<span class="tip">${r.miss}</span>`:''}${i===2&&e.hasSummary?'<span class="tip">Inclui o resumo do projeto.</span>':''}</li>`}).join('');
+ const ex=e.type==='rapida'?[]:e.extras;$('exH').hidden=!ex.length;
+ $('extras').innerHTML=ex.map(x=>`<li><b style="color:${x.ok?'var(--ac)':'var(--gd)'}">${x.ok?'✓':'○'}</b><strong>${x.n}</strong>${x.ok?'':`<span>${esc(x.tip)}</span>`}</li>`).join('');
+ $('tips').innerHTML=e.tips.map(t=>`<li>${esc(t)}</li>`).join('');
  $('tags').innerHTML=`<span class="tag">${esc(e.typeName)}</span><span class="tag">Nível ${LV[e.level]}</span>`;
  $('lad').innerHTML=M.map(m=>`<div class="step${m.k===e.model?' on':''}" style="height:${Math.round(28+Math.sqrt(m.p/40)*90)}px"><span>${m.n}</span><span>US$ ${m.p.toLocaleString('pt-BR')}/mi</span></div>`).join('');
  [...$('eff').children].forEach((d,i)=>d.className=i===e.effort?'on':'');
  const mn=M.find(m=>m.k===e.model).n,en=['baixo','médio','alto'][e.effort];
- $('rec').innerHTML=`<b>${mn}, esforço ${en}.</b> ${esc(e.why)}`+(e.score<40?' <b>Mas antes arrume o pedido:</b> pedido vago gasta mais em idas e vindas do que qualquer troca de modelo.':'')+(e.level===2?' Fable 5.2 (o mais caro) quase nunca é necessário.':'');
+ $('rec').innerHTML=`<b>${mn}, esforço ${en}.</b> ${esc(e.why)}`+(e.score<40&&!e.followUp?' <b>Mas antes arrume o pedido:</b> pedido vago gasta mais em idas e vindas do que qualquer troca de modelo.':'')+(e.level===2?' Fable 5.2 (o mais caro) quase nunca é necessário.':'');
  $('plan').innerHTML=`<span class="plan" style="background:color-mix(in srgb,${['var(--ac)','var(--gd)','var(--bad)'][e.plan]} 22%,transparent)">${['Não precisa','Sim, peça um plano','Ainda não'][e.plan]}</span>${esc(e.planWhy)}`;$('planHow').hidden=e.plan!==1;
- $('tok').textContent=`${e.words} palavras, cerca de ${e.tokens} tokens de entrada`;
+ $('tok').textContent=`${e.words} palavras, cerca de ${e.tokens} tokens de entrada`+(e.hasSummary?` (mais ${e.sumTokens} do resumo, se colar junto)`:'');
  const first=raw.trim().split(/(?<=[.!?])\s|\n/)[0];
- const pl=e.plan===1?'\nAntes de fazer, me mostre um plano em tópicos e espere meu ok.':'';
- $('out').textContent=need.length?RULES.map((r,i)=>i===0?r.hint+first:(e.f[i]>=.5?r.hint.split(':')[0]+': (já está no seu pedido)':r.hint)).join('\n')+pl:(pl?'Seu pedido já cobre as 4 regras. Só acrescente no fim:'+pl:(e.type==='rapida'?'Pergunta clara. Nada a reescrever.':'Seu pedido já cobre as 4 regras. Nada a reescrever.'));
+ const pl=e.plan===1?'\n\nAntes de fazer, me mostre um plano em tópicos e espere meu ok.':'';
+ const head=e.hasSummary?'Contexto do projeto: '+sum+'\n\n':'';
+ let body,note;
+ if(need.length&&!e.followUp){body=RULES.map((r,i)=>i===0?r.hint+first:(e.f[i]>=.5?r.hint.split(':')[0]+': (já está no seu pedido)':r.hint)).join('\n')+pl;note='Complete as partes entre parênteses antes de mandar.'}
+ else{body=raw.trim()+pl;note=e.followUp&&need.length?'Continuação de conversa: pode mandar curto, o Claude já tem o resto.':pl?'Seu pedido está bom: só foi acrescentado o pedido de plano no fim.':(e.type==='rapida'?'Pergunta clara: pode mandar como está.':'Seu pedido já cobre as regras: pode mandar como está.')}
+ if(e.hasSummary)note+=' O resumo do projeto vai junto no começo; se ele já está nas instruções do projeto, apague essa parte.';
+ $('outNote').textContent=note;$('out').textContent=head+body;
 }
 p.addEventListener('input',render);
 $('ex').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){p.value=EX[+b.dataset.i];render()}});
@@ -255,6 +259,7 @@ $('clr').onclick=()=>{p.value='';render();p.focus()};
 $('tpl').onclick=()=>{p.value=RULES.map(r=>r.hint.replace(/\(.*\)/,'')).join('\n');render();p.focus()};
 $('cp').onclick=()=>{navigator.clipboard.writeText($('out').textContent).then(()=>$('cpm').textContent='Copiado.',()=>$('cpm').textContent='Selecione o texto e copie.')};
 let saved=null;try{saved=localStorage.getItem('sublu-calc')}catch(e){}
+fillSel();if(sumEl.value.trim())$('projBox').open=true;
 p.value=saved||EX[1];render();
 }
 </script>
