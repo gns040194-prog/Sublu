@@ -184,7 +184,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--ln);font-size
 
   <footer>Tudo é calculado aqui na página, por regras simples, sem chamar o Claude: usar a calculadora não gasta nenhum token. É uma estimativa: na dúvida, comece no modelo menor e suba só se a resposta vier fraca. Altura das barras da escada = preço por token na API da Anthropic (nov/2026); no plano do app, modelos maiores e esforço alto gastam o seu limite mais rápido.</footer>
 </div>
-<script src="motor.js?v=2"></script>
+<script src="motor.js?v=3"></script>
 <script>
 {
 const {evaluate,M,RULES}=window.SubluCalc;
@@ -233,7 +233,7 @@ function render(){
  $('v').textContent=v;$('c').textContent=c;
  $('rules').innerHTML=RULES.map((r,i)=>{const x=e.f[i],pct=Math.round(x*100),opt=e.w[i]<20;
   const st=x>=.75?['ok','var(--ac)']:x>=.5?['fraco','var(--gd)']:opt?['opcional aqui','var(--mut)']:['falta','var(--bad)'];
-  return `<li><strong>${r.n}</strong><em style="color:${st[1]}">${st[0]}</em><div class="bar"><i style="width:${Math.max(pct,3)}%;background:${st[1]}"></i></div>${x<.5&&!opt?`<span class="tip">${r.miss}</span>`:''}${i===2&&e.hasSummary?'<span class="tip">Inclui o resumo do projeto.</span>':''}</li>`}).join('');
+  return `<li><strong>${r.n}</strong><em style="color:${st[1]}">${st[0]}</em><div class="bar"><i style="width:${Math.max(pct,3)}%;background:${st[1]}"></i></div>${x<.5&&!opt?`<span class="tip">${r.miss}</span>`:''}${i===2&&e.unseen?'<span class="tip">Você cita algo que o Claude não viu (ex.: o que falaram na reunião). Cole o conteúdo no pedido.</span>':''}${i===2&&e.hasSummary?'<span class="tip">Inclui o resumo do projeto.</span>':''}</li>`}).join('');
  const ex=e.type==='rapida'?[]:e.extras;$('exH').hidden=!ex.length;
  $('extras').innerHTML=ex.map(x=>`<li><b style="color:${x.ok?'var(--ac)':'var(--gd)'}">${x.ok?'✓':'○'}</b><strong>${x.n}</strong>${x.ok?'':`<span>${esc(x.tip)}</span>`}</li>`).join('');
  $('tips').innerHTML=e.tips.map(t=>`<li>${esc(t)}</li>`).join('');
