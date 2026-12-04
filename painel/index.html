@@ -159,6 +159,7 @@
         <p class="muted xs">Aparelhos (30 dias): ${esc(plat)}${s.ativos_estimados ? ` · Pelo que marcaram (títulos/episódios): ${n(s.ativos_estimados.semana)} na semana, ${n(s.ativos_estimados.mes)} no mês` : ''}</p>
         ${novas(s.contas_novas)}
         <div id="entrada"></div>
+        <div id="divulgacao"></div>
         <div class="two">
           <div class="card"><b>Pessoas ativas por dia</b> <span class="muted xs">· últimos 60 dias</span>${bars(d, 'ativos', (x) => fmtD(x.dia))}<div class="axis"><span>${d[0] ? fmtD(d[0].dia) : ''}</span><span>hoje</span></div></div>
           <div class="card"><b>Contas novas por semana</b> <span class="muted xs">· 12 semanas</span>${bars(s.novos_semanas || [], 'novos', (x) => 'semana de ' + fmtD(x.semana))}<div class="axis"><span>12 sem. atrás</span><span>esta semana</span></div></div>
@@ -193,6 +194,7 @@
         <div class="hint">Decidir é mais fácil olhando a tendência: se "usaram nos últimos 7 dias" e "voltaram" crescem, vale investir; se caem por meses e a satisfação é baixa, é hora de repensar. 💡</div>`
       bindHeader()
       loadEntrada()
+      loadDivulgacao()
       document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { fbStatus = b.dataset.st; dashboard(user) }))
       loadFeedback()
     }
@@ -219,6 +221,23 @@
         </div>
         <div class="card" style="margin-top:10px"><b>Aberturas da tela de entrada por dia</b> <span class="muted xs">· toque ou passe o mouse numa barra para ver o dia</span>${bars(d, 'aberturas', (x) => `${fmtD(x.dia)} · ${x.contas_novas} conta(s) nova(s) · aberturas`)}<div class="axis"><span>${fmtD(d[0].dia)}</span><span>hoje</span></div></div>
         <p class="muted xs">Cada abertura conta uma vez por aba, sem guardar quem abriu. "Viraram conta" é só uma ideia: quem entra com Google ou por convite também conta.</p>`
+    }
+
+    // Links de divulgação (opcional): quantas contas novas vieram de um link de divulgação (sem bolha, sem nome).
+    // Só totais. "Voltaram" só aparece com 3+ contas. Some se o app não tiver a função admin_promo_signups.
+    async function loadDivulgacao() {
+      const { data: s, error } = await sb.rpc('admin_promo_signups')
+      const box = $('#divulgacao')
+      if (error || !box || !s) return
+      box.innerHTML = `
+        <h2>Links de divulgação</h2>
+        ${s.total ? `<div class="grid">
+          <div class="card kpi"><b>${n(s.total)}</b><span>contas criadas por links de divulgação</span></div>
+          <div class="card kpi"><b>${n(s.mes)}</b><span>nos últimos 30 dias</span></div>
+          <div class="card kpi"><b>${n(s.semana)}</b><span>nos últimos 7 dias</span></div>
+          <div class="card kpi"><b>${s.voltaram == null ? '—' : n(s.voltaram)}</b><span>voltaram (2+ dias)${s.voltaram == null ? ' · aparece com 3+ contas' : ''}</span></div>
+        </div>` : '<p class="muted sm">Nenhuma conta nova veio de um link de divulgação ainda.</p>'}
+        <p class="muted xs">Conta quem viu a prévia do link e criou a conta em até 24 h. Essas contas não entram na bolha de ninguém.</p>`
     }
 
     async function loadFeedback() {
