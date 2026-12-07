@@ -160,6 +160,7 @@
         ${novas(s.contas_novas)}
         <div id="entrada"></div>
         <div id="divulgacao"></div>
+        <div id="visitante"></div>
         <div class="two">
           <div class="card"><b>Pessoas ativas por dia</b> <span class="muted xs">· últimos 60 dias</span>${bars(d, 'ativos', (x) => fmtD(x.dia))}<div class="axis"><span>${d[0] ? fmtD(d[0].dia) : ''}</span><span>hoje</span></div></div>
           <div class="card"><b>Contas novas por semana</b> <span class="muted xs">· 12 semanas</span>${bars(s.novos_semanas || [], 'novos', (x) => 'semana de ' + fmtD(x.semana))}<div class="axis"><span>12 sem. atrás</span><span>esta semana</span></div></div>
@@ -195,6 +196,7 @@
       bindHeader()
       loadEntrada()
       loadDivulgacao()
+      loadVisitante()
       document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { fbStatus = b.dataset.st; dashboard(user) }))
       loadFeedback()
     }
@@ -238,6 +240,37 @@
           <div class="card kpi"><b>${s.voltaram == null ? '—' : n(s.voltaram)}</b><span>voltaram (2+ dias)${s.voltaram == null ? ' · aparece com 3+ contas' : ''}</span></div>
         </div>` : '<p class="muted sm">Nenhuma conta nova veio de um link de divulgação ainda.</p>'}
         <p class="muted xs">Conta quem viu a prévia do link e criou a conta em até 24 h. Essas contas não entram na bolha de ninguém.</p>`
+    }
+
+    // Uso sem conta (opcional): visitas sem conta por dia, pedidos de conta por motivo e contas criadas a partir dele.
+    // Só totais, sem saber quem é. "Com título", "voltaram" e motivos das contas só aparecem com 3+ contas. Some sem admin_visitor_stats.
+    const MOTIVO = { quero: 'Quero assistir', javi: 'Já vi', episodio: 'Marcar episódio', favorito: 'Favoritar pessoa', lista: 'Listas', naocurto: 'Não curto', cena: 'Avisar cena pós-créditos', juntos: 'Juntos', minhalista: 'Minha lista', perfil: 'Perfil', entrar: 'Botão Entrar' }
+    async function loadVisitante() {
+      const { data: s, error } = await sb.rpc('admin_visitor_stats')
+      const box = $('#visitante')
+      if (error || !box || !s) return
+      const all = [...(s.visitas || [])].reverse(), i = all.findIndex((x) => x.n > 0)
+      const c = s.contas || {}
+      const ped = Object.entries(s.pedidos || {}).sort((a, b) => b[1] - a[1])
+      const por100 = s.visitas_30d ? Math.round((100 * (c.mes || 0)) / s.visitas_30d) : null
+      const pct = (x) => (x == null ? '—' : c.total ? Math.round((100 * x) / c.total) + '%' : '—')
+      if (i < 0 && !c.total) { box.innerHTML = '<h2>Uso sem conta</h2><p class="muted sm">Ninguém usou o app sem conta ainda (ou o modo visitante ainda não está ligado).</p>'; return }
+      const d = i < 0 ? [] : all.slice(i)
+      box.innerHTML = `
+        <h2>Uso sem conta · 30 dias</h2>
+        <div class="grid">
+          <div class="card kpi"><b>${n(s.visitas_30d)}</b><span>visitas sem conta (uma por aba)</span></div>
+          <div class="card kpi"><b>${n(c.mes)}</b><span>contas criadas vindo do uso sem conta · ${n(c.semana)} em 7 dias</span></div>
+          <div class="card kpi"><b>${por100 == null ? '—' : por100}</b><span>contas a cada 100 visitas · meta 18+</span></div>
+          <div class="card kpi"><b>${pct(c.com_titulo)}</b><span>dessas contas com 1+ título · meta 60%+${c.com_titulo == null ? ' · aparece com 3+ contas' : ''}</span></div>
+          <div class="card kpi"><b>${c.voltaram == null ? '—' : n(c.voltaram)}</b><span>voltaram (2+ dias)${c.voltaram == null ? ' · aparece com 3+ contas' : ''}</span></div>
+        </div>
+        ${d.length ? `<div class="card" style="margin-top:10px"><b>Visitas sem conta por dia</b> <span class="muted xs">· toque ou passe o mouse numa barra para ver o dia</span>${bars(d, 'n', (x) => `${fmtD(x.dia)} · visitas`)}<div class="axis"><span>${fmtD(d[0].dia)}</span><span>hoje</span></div></div>` : ''}
+        <div class="card" style="margin-top:10px"><b>O que fez pedir a conta</b> <span class="muted xs">· vezes que o pedido apareceu, 30 dias</span>
+          ${ped.length ? `<ul class="rows">${ped.map(([k, v]) => `<li><span>${esc(MOTIVO[k] || k)}</span><b>${n(v)}</b></li>`).join('')}</ul>` : '<p class="muted sm">Nenhum pedido de conta ainda.</p>'}
+          ${c.motivos ? `<p class="muted xs">Contas criadas por motivo: ${Object.entries(c.motivos).map(([k, v]) => `${esc(MOTIVO[k] || k)} ${n(v)}`).join(' · ')}</p>` : ''}
+        </div>
+        <p class="muted xs">Visita conta uma vez por aba; pedido de conta conta uma vez por motivo em cada aba. Nada identifica quem visitou. Se as contas a cada 100 visitas não passarem de 18, vale desligar o modo visitante.</p>`
     }
 
     async function loadFeedback() {
