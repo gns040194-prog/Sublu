@@ -5,14 +5,16 @@ Este repositório é a página da marca (`sublu.com.br`), um HTML estático publ
 Os apps ficam em subdomínios: Pós-Crédito → `poscredito.sublu.com.br` (repositório Pos-Credito).
 Escreva em português do Brasil, sem jargão, e confira o visual no celular antes de publicar.
 
-## Identidade Sublu v3 (definida em 10/12/2026)
-Valor central: a Sublu é **espontânea**. O nome veio do nada, e os apps nascem do mesmo jeito. Detalhes leves e brincalhões, nada de cara de empresa rígida.
-- Logo: monograma SUBLU (as cinco letras dividindo traços, grade isométrica de 60°, vértice para cima, verde esmeralda) com o nome SUBLU desenhado à mão. **Não redesenhar, girar, esticar ou trocar cores.** A frase "Apps simples, úteis e bonitos" pode ser texto do site, mas não faz parte do logo.
-- Cores: Noite `#07110e` (fundo), Mata `#0e2019` (cartões), linhas `#1d3a30`, Névoa `#eef5f1` (texto), Sálvia `#9db3ab` (texto secundário), Esmeralda `#10b981` (monograma no escuro), Esmeralda clara `#34d399` (botões e links), Esmeralda média `#059669` (monograma no fundo claro), Dourado `#fbbf24` (a faísca: raro, um destaque por tela, **nunca no logo**). Proporção: 70% Noite, 20% Névoa, 8% Esmeraldas, 2% Dourado.
-- Fontes (Google Fonts): **Outfit** 500/600 para títulos e rótulos em maiúsculas; **Inter** 400/500 para texto.
-- Arquivos oficiais em `marca/` (cópia da identidade v3): `sublu-logo-horizontal.svg` (topo), `sublu-monograma.svg`, `sublu-wordmark.svg`, `favicon.svg`, `icone-180.png` (atalho no iPhone), `og-sublu.png` (prévia de link, 1200x630). `favicon.ico` fica na raiz.
+## Identidade Sublu v3 e guia da marca (10/12/2026)
+Valor central: a Sublu é **espontânea**. O nome nasceu num corredor de escola, e os apps nascem do mesmo jeito. Propósito: facilitar o dia a dia de alguém. Voz: direta, leve, próxima e honesta (um amigo que sabe fazer).
+- Guia completo (PDF, 39 páginas): fora do repositório, na pasta da identidade v3 (`guia-da-marca/sublu-guia-da-marca.pdf`). Na dúvida, o guia manda.
+- Logo: monograma com as cinco letras de SUBLU num hexágono de 60° (vértice para cima, verde esmeralda). No vazio entre as letras mora um coelho (versão "Orelhas separadas"); o rosto some abaixo de 32 px. Nome SUBLU desenhado à mão. **Não redesenhar, girar, esticar, contornar, pôr sombra ou trocar cores; nunca redigitar o nome com uma fonte.** A frase "Apps simples, úteis e bonitos" e a assinatura "Simples · Útil · Bonito · Leve · Único" são texto, fora do logo.
+- Cores: Noite `#07110e` (fundo), Mata `#0e2019` e `#13291f` (cartões), linhas `#1b3a2e`, Névoa `#eef5f1` (texto), Sálvia `#9db3ab` (texto secundário), Tinta `#0b1f18` (texto sobre Esmeralda), Esmeralda `#10b981` (monograma no escuro, faixa de propósito), Esmeralda clara `#34d399` (botões e links), Esmeralda profunda `#047857`, Dourado `#fbbf24` (a faísca: uma por tela, **nunca no logo**). Proporção: 70% Noite, 20% Névoa, 8% Esmeraldas, 2% Dourado.
+- Fontes (Google Fonts): **Outfit** 500/600 para títulos e rótulos em maiúsculas com espaçamento largo; **Inter** 400/500 para texto.
+- Grafismos do guia usados no site: grade de 60° (`marca/grade-60.svg`), colmeia de hexágonos (`marca/hexagonos.svg`), o coelho (`marca/coelho.svg`, o vazio do monograma, para selo), a faísca dourada e "o corte" (monograma gigante saindo da tela, mostrando pelo menos dois terços dele).
+- Arquivos oficiais em `marca/` (cópia da identidade v3 com coelho): `sublu-logo-horizontal.svg` (topo e rodapé), `sublu-monograma.svg`, `sublu-wordmark.svg`, `favicon.svg`, `icone-180.png` (atalho no iPhone), `og-sublu.png` (prévia de link, 1200x630). `favicon.ico` fica na raiz.
 - Painel e calculadora usam `marca/sublu-monograma.svg` + `marca/sublu-wordmark.svg` no topo e `marca/favicon.svg`. Os arquivos antigos da raiz (`sublu-icon*.svg`, `sublu-wordmark*.svg`, `sublu-icon.png`) não são mais usados pelas páginas, mas ficam porque links de fora podem apontar para eles.
-- Toda mudança na página inicial roda `node testes/site.js` (também roda no GitHub em todo PR): confere arquivos, textos da história e que o Dourado não entra no logo.
+- Toda mudança na página inicial roda `node testes/site.js` (também roda no GitHub em todo PR): confere arquivos, textos da história, que o desenho do coelho usa o mesmo monograma de `marca/` e que o Dourado não entra no logo.
 
 ## Painel (`/painel`)
 Página estática que lê os números de cada app da Sublu (seletor de projeto). Projetos ficam em `painel/projetos.js`

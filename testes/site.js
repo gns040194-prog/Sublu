@@ -27,6 +27,8 @@ for (const t of [
   'Sublu nasceu num corredor de escola.',
   'Um dia alguém falou, todo mundo riu, e a palavra ficou.',
   'O próximo app ainda está no quintal.',
+  'Facilitar o dia a dia de alguém.',
+  'O coelho é o S que gerou a marca.',
   'Simples', 'Útil', 'Bonito', 'Leve', 'Único',
 ]) ok(html.includes(t), 'texto presente: ' + t);
 
@@ -36,6 +38,11 @@ for (const f of fs.readdirSync(path.join(raiz, 'marca')).filter(f => f.endsWith(
   const s = fs.readFileSync(path.join(raiz, 'marca', f), 'utf8').toLowerCase();
   ok(!s.includes('#fbbf24'), 'sem Dourado no logo: marca/' + f);
 }
+
+// 4b. O monograma do site é o do guia, com o coelho (versão Orelhas separadas).
+const mono = fs.readFileSync(path.join(raiz, 'marca', 'sublu-monograma.svg'), 'utf8');
+const monoPath = (mono.match(/ d="([^"]+)"/) || [])[1];
+ok(monoPath && html.includes(monoPath), 'o desenho do coelho na página usa o mesmo monograma de marca/');
 
 // 5. Painel e calculadora ainda acham os arquivos que usam da raiz.
 for (const p of ['painel/index.html', 'calculadora/index.html']) {
