@@ -6,7 +6,7 @@
   <title>Painel Sublu</title>
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#07110e" />
-  <link rel="icon" href="../sublu-icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="../marca/favicon.svg" type="image/svg+xml" />
   <style>
     :root { --bg: #07110e; --surface: #0f1d19; --surface2: #152823; --line: #1f3a33; --text: #eef5f1; --muted: #9db3ab; --accent: #10b981; --gold: #fbbf24; --ok: #34d399; --bad: #f87171; --blue: #5eb0ef; }
     * { box-sizing: border-box; }
@@ -15,7 +15,7 @@
     main { max-width: 1180px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px 48px; }
     header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
     header .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
-    header .brand img.i { width: 36px; height: 36px; }
+    header .brand img.i { width: 36px; height: 36px; object-fit: contain; }
     header .brand img.w { height: 22px; }
     header .tag { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; }
     header .grow { flex: 1; }
@@ -81,7 +81,7 @@
     }
     const header = (user) => `
       <header>
-        <a class="brand" href="../"><img class="i" src="../sublu-icon.svg" alt=""><img class="w" src="../sublu-wordmark-white.svg" alt="Sublu"></a>
+        <a class="brand" href="../"><img class="i" src="../marca/sublu-monograma.svg" alt=""><img class="w" src="../marca/sublu-wordmark.svg" alt="Sublu"></a>
         <span class="tag">Painel</span>
         <span class="grow"></span>
         <label class="proj"><img src="${esc(proj.icone)}" alt=""><select id="sel" aria-label="Projeto">${PROJETOS.map((p) => `<option value="${p.id}" ${p.id === proj.id ? 'selected' : ''}>${esc(p.nome)}</option>`).join('')}</select></label>

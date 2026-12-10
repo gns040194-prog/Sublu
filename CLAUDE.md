@@ -10,8 +10,8 @@ Valor central: a Sublu é **espontânea**. O nome veio do nada, e os apps nascem
 - Logo: monograma SUBLU (as cinco letras dividindo traços, grade isométrica de 60°, vértice para cima, verde esmeralda) com o nome SUBLU desenhado à mão. **Não redesenhar, girar, esticar ou trocar cores.** A frase "Apps simples, úteis e bonitos" pode ser texto do site, mas não faz parte do logo.
 - Cores: Noite `#07110e` (fundo), Mata `#0e2019` (cartões), linhas `#1d3a30`, Névoa `#eef5f1` (texto), Sálvia `#9db3ab` (texto secundário), Esmeralda `#10b981` (monograma no escuro), Esmeralda clara `#34d399` (botões e links), Esmeralda média `#059669` (monograma no fundo claro), Dourado `#fbbf24` (a faísca: raro, um destaque por tela, **nunca no logo**). Proporção: 70% Noite, 20% Névoa, 8% Esmeraldas, 2% Dourado.
 - Fontes (Google Fonts): **Outfit** 500/600 para títulos e rótulos em maiúsculas; **Inter** 400/500 para texto.
-- Arquivos oficiais em `marca/` (cópia da identidade v3): `sublu-logo-horizontal.svg` (topo), `sublu-monograma.svg`, `favicon.svg`, `icone-180.png` (atalho no iPhone), `og-sublu.png` (prévia de link, 1200x630). `favicon.ico` fica na raiz.
-- Os arquivos antigos (`sublu-icon.svg`, `sublu-icon-light.svg`, `sublu-wordmark*.svg`, `sublu-icon.png`) ainda são usados pelo painel e pela calculadora; não apague sem trocar lá primeiro.
+- Arquivos oficiais em `marca/` (cópia da identidade v3): `sublu-logo-horizontal.svg` (topo), `sublu-monograma.svg`, `sublu-wordmark.svg`, `favicon.svg`, `icone-180.png` (atalho no iPhone), `og-sublu.png` (prévia de link, 1200x630). `favicon.ico` fica na raiz.
+- Painel e calculadora usam `marca/sublu-monograma.svg` + `marca/sublu-wordmark.svg` no topo e `marca/favicon.svg`. Os arquivos antigos da raiz (`sublu-icon*.svg`, `sublu-wordmark*.svg`, `sublu-icon.png`) não são mais usados pelas páginas, mas ficam porque links de fora podem apontar para eles.
 - Toda mudança na página inicial roda `node testes/site.js` (também roda no GitHub em todo PR): confere arquivos, textos da história e que o Dourado não entra no logo.
 
 ## Painel (`/painel`)
