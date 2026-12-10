@@ -4,268 +4,448 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Sublu · apps simples, úteis e bonitos</title>
-  <meta name="description" content="Sublu: apps feitos em casa, para resolver coisas reais do dia a dia. Simples, Útil, Bonito, Leve e Único." />
+  <meta name="description" content="Sublu: apps feitos em casa para facilitar o dia a dia de alguém. Simples, Útil, Bonito, Leve e Único." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://sublu.com.br/" />
-  <meta property="og:title" content="Sublu" />
-  <meta property="og:description" content="Apps simples, úteis e bonitos. Feitos em casa, para resolver coisas reais do dia a dia." />
+  <meta property="og:site_name" content="Sublu" />
+  <meta property="og:title" content="Sublu · apps simples, úteis e bonitos" />
+  <meta property="og:description" content="Nasceu do nada. E ficou. Apps feitos em casa para facilitar o dia a dia de alguém." />
   <meta property="og:image" content="https://sublu.com.br/marca/og-sublu.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Monograma da Sublu e o nome SUBLU sobre fundo verde-noite" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#07110e" />
   <meta name="color-scheme" content="dark" />
+  <link rel="canonical" href="https://sublu.com.br/" />
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" href="marca/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="marca/icone-180.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Organization","name":"Sublu","url":"https://sublu.com.br/","logo":"https://sublu.com.br/marca/icone-180.png","email":"contato@sublu.com.br","slogan":"Simples. Útil. Bonito. Leve. Único."}
+  </script>
   <style>
-    /* Identidade Sublu v3: Noite, Névoa, Esmeraldas e um pouquinho de Dourado (a faísca). */
+    /* Sublu, guia da marca (edição 01, dez/2026).
+       Proporção: 70% Noite, 20% Névoa, 8% Esmeraldas, 2% Dourado (a faísca).
+       Grafismos: grade de 60°, hexágonos, o coelho, a faísca e o corte. Dourado nunca no logo. */
     :root {
-      --noite: #07110e; --mata: #0e2019; --linha: #1d3a30;
-      --nevoa: #eef5f1; --salvia: #9db3ab;
-      --esm: #10b981; --esm-clara: #34d399; --dourado: #fbbf24;
+      --noite: #07110e; --mata: #0e2019; --mata2: #13291f; --linha: #1b3a2e;
+      --nevoa: #eef5f1; --salvia: #9db3ab; --tinta: #0b1f18;
+      --esm: #10b981; --esm-clara: #34d399; --esm-prof: #047857; --dourado: #fbbf24;
       --titulo: Outfit, system-ui, -apple-system, "Segoe UI", sans-serif;
       --texto: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --largura: 1180px;
+      --raio: 24px;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
     html, body { margin: 0; background: var(--noite); color: var(--nevoa); font: 16px/1.65 var(--texto); -webkit-font-smoothing: antialiased; }
-    body { min-height: 100vh; overflow-x: clip; }
+    body { overflow-x: clip; }
+    img, svg { display: block; }
     a { color: inherit; }
-    a:focus-visible, button:focus-visible { outline: 2px solid var(--esm-clara); outline-offset: 3px; border-radius: 8px; }
-    .pular { position: absolute; left: -999px; top: 8px; background: var(--esm-clara); color: var(--noite); padding: 8px 14px; border-radius: 10px; font-weight: 500; z-index: 10; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--esm-clara); outline-offset: 3px; border-radius: 10px; }
+    .pular { position: absolute; left: -999px; top: 8px; background: var(--esm-clara); color: var(--noite); padding: 8px 14px; border-radius: 10px; font-weight: 500; z-index: 50; }
     .pular:focus { left: 12px; }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 max(5vw, 20px); }
+    .wrap { max-width: var(--largura); margin: 0 auto; padding: 0 max(5vw, 20px); }
+
+    h1, h2, h3 { font-family: var(--titulo); font-weight: 600; letter-spacing: -.02em; line-height: 1.06; margin: 0; text-wrap: balance; }
+    .rotulo { display: block; font: 600 13px/1.2 var(--titulo); letter-spacing: .22em; text-transform: uppercase; color: var(--esm-clara); margin: 0 0 18px; }
+    h2 { font-size: clamp(32px, 5vw, 56px); }
+    .sub { color: var(--salvia); font-size: clamp(17px, 1.9vw, 19px); max-width: 38em; margin: 18px 0 0; }
+
+    /* Botões */
+    .botoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+    .botao { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 500 15.5px var(--titulo); letter-spacing: .02em; padding: 14px 24px; border-radius: 999px; transition: transform .2s ease, background .2s ease, border-color .2s ease; }
+    .botao.cheio { background: var(--esm-clara); color: var(--noite); }
+    .botao.cheio:hover { background: #5ee0ae; }
+    .botao.vazio { border: 1px solid var(--linha); color: var(--nevoa); background: rgba(14,32,25,.6); }
+    .botao.vazio:hover { border-color: var(--esm); }
+    .botao:hover { transform: translateY(-2px); }
+    .botao .seta { transition: transform .2s ease; }
+    .botao:hover .seta { transform: translateX(3px); }
+
+    /* A faísca: Dourado, uma por tela. Marca o novo. */
+    .faisca { display: inline-block; color: var(--dourado); flex: none; }
+    .faisca svg { width: 100%; height: 100%; }
 
     /* Topo */
-    .topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: calc(20px + env(safe-area-inset-top)); }
-    .topo img { height: 40px; width: auto; display: block; }
-    .topo nav { display: flex; gap: 4px; }
-    .topo nav a { text-decoration: none; color: var(--salvia); font-size: 14.5px; padding: 6px 10px; border-radius: 10px; }
+    .topo { position: sticky; top: 0; z-index: 20; background: rgba(7,17,14,.72); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); border-bottom: 1px solid transparent; transition: border-color .3s ease; padding-top: env(safe-area-inset-top); }
+    .topo.rolou { border-bottom-color: var(--linha); }
+    .topo .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 72px; }
+    .topo .logo img { height: 34px; width: auto; }
+    .topo nav { display: flex; align-items: center; gap: 2px; }
+    .topo nav a { text-decoration: none; color: var(--salvia); font: 500 14.5px var(--titulo); letter-spacing: .02em; padding: 8px 12px; border-radius: 999px; transition: color .2s ease, background .2s ease; }
     .topo nav a:hover { color: var(--nevoa); background: var(--mata); }
+    .topo nav a.contato { color: var(--noite); background: var(--esm-clara); margin-left: 8px; padding: 8px 16px; }
+    .topo nav a.contato:hover { background: #5ee0ae; }
 
-    /* Abertura, sobre a grade isométrica de 60° do monograma */
-    .abertura { position: relative; isolation: isolate; }
-    .abertura::before {
-      content: ""; position: absolute; inset: -120px 0 -40px; z-index: -1; pointer-events: none;
-      background:
-        radial-gradient(60% 55% at 72% 40%, rgba(16,185,129,.16), transparent 70%),
-        repeating-linear-gradient(30deg, transparent 0 46px, rgba(29,58,48,.5) 46px 47px),
-        repeating-linear-gradient(-30deg, transparent 0 46px, rgba(29,58,48,.5) 46px 47px);
-      -webkit-mask-image: radial-gradient(70% 70% at 60% 40%, #000 30%, transparent 75%);
-      mask-image: radial-gradient(70% 70% at 60% 40%, #000 30%, transparent 75%);
-    }
-    .abertura .wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 40px; align-items: center; padding-top: clamp(48px, 9vw, 104px); padding-bottom: clamp(32px, 6vw, 72px); }
-    .chapeu { display: inline-block; font: 600 13px var(--titulo); letter-spacing: .2em; text-transform: uppercase; color: var(--esm-clara); margin-bottom: 18px; }
-    h1, h2, h3 { font-family: var(--titulo); font-weight: 600; letter-spacing: -.02em; line-height: 1.08; margin: 0; }
-    h1 { font-size: clamp(38px, 7vw, 66px); text-wrap: balance; }
+    /* Abertura: a grade de 60° e o corte (o monograma grande demais para caber) */
+    .abertura { position: relative; isolation: isolate; overflow: hidden; min-height: min(86vh, 760px); display: grid; align-items: center; margin-top: -72px; padding-top: 72px; }
+    .abertura::before { content: ""; position: absolute; inset: 0; z-index: -2; background: radial-gradient(55% 60% at 78% 45%, rgba(16,185,129,.2), transparent 70%), radial-gradient(40% 50% at 10% 90%, rgba(16,185,129,.07), transparent 70%); }
+    .abertura .grade { position: absolute; inset: 0; z-index: -2; background: url(marca/grade-60.svg) center / cover no-repeat; opacity: .7; -webkit-mask-image: radial-gradient(75% 80% at 65% 45%, #000 25%, transparent 78%); mask-image: radial-gradient(75% 80% at 65% 45%, #000 25%, transparent 78%); }
+    .abertura .corte { position: absolute; z-index: -1; right: max(-14vw, -190px); top: 50%; width: min(56vw, 700px); transform: translateY(-46%); pointer-events: none; }
+    .abertura .corte img { width: 100%; height: auto; filter: drop-shadow(0 40px 80px rgba(16,185,129,.22)); animation: entrar 1.1s cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes entrar { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
+    .abertura .conteudo { padding: clamp(56px, 10vw, 120px) 0 clamp(64px, 9vw, 112px); max-width: 640px; }
+    h1 { font-size: clamp(44px, 7.4vw, 88px); }
     h1 .verde { color: var(--esm-clara); }
-    .lead { color: var(--salvia); font-size: clamp(17px, 2.2vw, 19px); margin: 20px 0 0; max-width: 32em; }
-    .botoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
-    .botao { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font: 500 15px var(--titulo); letter-spacing: .02em; padding: 12px 20px; border-radius: 14px; transition: transform .2s ease, background .2s ease; }
-    .botao.cheio { background: var(--esm-clara); color: var(--noite); }
-    .botao.vazio { border: 1px solid var(--linha); color: var(--nevoa); }
-    .botao:hover { transform: translateY(-2px); }
-    .botao.vazio:hover { background: var(--mata); }
-
-    /* A faísca: o momento em que a palavra nasceu. Dourado só aqui e na história, nunca no logo. */
-    .faisca { display: inline-block; width: .5em; height: .5em; vertical-align: .55em; margin-left: .08em; color: var(--dourado); background: none; border: 0; padding: 0; cursor: pointer; position: relative; font-size: inherit; }
-    .faisca > svg { width: 100%; height: 100%; display: block; animation: piscar 3.6s ease-in-out infinite; transform-origin: 50% 50%; }
-    @keyframes piscar { 0%, 70%, 100% { transform: scale(1) rotate(0); opacity: 1; } 80% { transform: scale(1.35) rotate(20deg); opacity: .85; } 90% { transform: scale(.9) rotate(0); } }
+    h1 .faisca { width: .42em; height: .42em; vertical-align: .62em; margin-left: .08em; background: none; border: 0; padding: 0; cursor: pointer; position: relative; }
+    h1 .faisca svg { animation: piscar 4s ease-in-out infinite; }
+    @keyframes piscar { 0%, 72%, 100% { transform: scale(1) rotate(0); } 82% { transform: scale(1.3) rotate(18deg); } 91% { transform: scale(.92) rotate(0); } }
+    .brilho svg { animation: none !important; }
     .brilho { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; color: var(--dourado); pointer-events: none; animation: voar .8s ease-out forwards; }
-    .brilho svg { width: 100%; height: 100%; display: block; }
     @keyframes voar { from { transform: translate(0, 0) scale(1); opacity: 1; } to { transform: translate(var(--x), var(--y)) scale(.3); opacity: 0; } }
+    .abertura .lead { color: var(--salvia); font-size: clamp(17px, 2vw, 20px); margin: 24px 0 0; max-width: 31em; }
 
-    .marca { display: grid; place-items: center; }
-    .marca img { width: min(100%, 300px); height: auto; display: block; animation: flutuar 6s ease-in-out infinite; filter: drop-shadow(0 24px 48px rgba(16,185,129,.18)); }
-    @keyframes flutuar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    /* Assinatura: a frase da marca são as próprias letras */
+    .assinatura { border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); background: var(--mata); }
+    .assinatura .wrap { display: flex; justify-content: center; align-items: center; gap: clamp(10px, 2.4vw, 28px); flex-wrap: wrap; padding-top: 26px; padding-bottom: 26px; }
+    .assinatura span { font: 500 clamp(14px, 1.8vw, 18px) var(--titulo); letter-spacing: .22em; text-transform: uppercase; color: var(--nevoa); }
+    .assinatura i { width: 6px; height: 6px; background: var(--esm); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
 
     /* Seções */
-    section { padding: clamp(40px, 7vw, 80px) 0 0; scroll-margin-top: 12px; }
-    .rotulo { font: 600 13px var(--titulo); letter-spacing: .2em; text-transform: uppercase; color: var(--salvia); margin: 0 0 14px; }
-    h2 { font-size: clamp(26px, 4vw, 36px); margin-bottom: 20px; text-wrap: balance; }
+    section { padding: clamp(72px, 11vw, 140px) 0 0; }
+    .cabeca { max-width: 760px; margin-bottom: clamp(32px, 5vw, 56px); }
 
-    /* De onde veio */
-    .historia { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 32px; align-items: start; }
-    .historia .texto p { margin: 0 0 16px; font-size: 17.5px; max-width: 36em; }
-    .historia .texto p.momento { font: 500 clamp(20px, 2.6vw, 24px)/1.35 var(--titulo); color: var(--nevoa); border-left: 3px solid var(--dourado); padding: 4px 0 4px 18px; margin: 6px 0 22px; }
-    .historia .texto p.momento svg { width: .7em; height: .7em; color: var(--dourado); vertical-align: .1em; margin-left: .2em; }
+    /* Apps: uma casa, vários apps */
+    .apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .app { position: relative; display: flex; flex-direction: column; gap: 18px; background: var(--mata); border: 1px solid var(--linha); border-radius: var(--raio); padding: 28px; text-decoration: none; min-height: 300px; transition: transform .25s ease, border-color .25s ease, background .25s ease; overflow: hidden; }
+    a.app:hover { transform: translateY(-4px); border-color: var(--esm); background: var(--mata2); }
+    .app .icone { width: 64px; height: 64px; }
+    .app .icone img, .app .icone svg { width: 100%; height: 100%; }
+    .app h3 { font-size: 26px; }
+    .app p { color: var(--salvia); font-size: 15.5px; line-height: 1.55; margin: 8px 0 0; }
+    .app .pe { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .app .selo { font: 600 11.5px var(--titulo); letter-spacing: .22em; text-transform: uppercase; color: var(--esm-clara); }
+    .app .ir { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--esm-clara); color: var(--noite); font-size: 19px; line-height: 1; transition: transform .25s ease; }
+    a.app:hover .ir { transform: rotate(-45deg); }
+    .app.quintal { background: transparent; border-style: dashed; }
+    .app.quintal .icone { display: grid; place-items: center; border: 1px dashed var(--linha); border-radius: 18px; }
+    .app.quintal .icone .faisca { width: 26px; height: 26px; }
+    .app.quintal .icone .faisca svg { animation: piscar 4s ease-in-out infinite; }
+    .letras-miudas { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 18px; font-size: 14px; color: var(--salvia); }
+    .letras-miudas a { text-decoration-color: var(--linha); text-underline-offset: 3px; }
+    .letras-miudas a:hover { color: var(--nevoa); }
 
-    /* S.U.B.L.U. */
-    .sigla { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-    .sigla li { background: var(--mata); border: 1px solid var(--linha); border-radius: 18px; padding: 18px 16px 16px; transition: transform .25s ease, border-color .25s ease; }
-    .sigla li:hover { transform: translateY(-4px) rotate(-1deg); border-color: var(--esm); }
-    .sigla li:nth-child(even):hover { transform: translateY(-4px) rotate(1deg); }
-    .sigla b { display: block; font: 600 40px/1 var(--titulo); color: var(--esm); }
-    .sigla strong { display: block; margin-top: 10px; font: 500 17px var(--titulo); }
-    .sigla span { color: var(--salvia); font-size: 14px; line-height: 1.45; display: block; margin-top: 2px; }
+    /* História: um corredor de escola */
+    .historia { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+    .historia .texto p { margin: 0 0 18px; font-size: 18px; color: var(--salvia); max-width: 34em; }
+    .historia .texto p.momento { font: 500 clamp(22px, 2.8vw, 28px)/1.3 var(--titulo); color: var(--nevoa); margin: 28px 0; letter-spacing: -.01em; }
+    .linha-tempo { list-style: none; margin: 8px 0 0; padding: 0; position: relative; }
+    .linha-tempo::before { content: ""; position: absolute; left: 17px; top: 18px; bottom: 18px; width: 2px; background: var(--linha); }
+    .linha-tempo li { position: relative; padding: 0 0 34px 60px; }
+    .linha-tempo li:last-child { padding-bottom: 0; }
+    .linha-tempo .hex { position: absolute; left: 2px; top: 2px; width: 32px; height: 36px; }
+    .linha-tempo strong { display: block; font: 600 22px/1.2 var(--titulo); }
+    .linha-tempo span { color: var(--salvia); font-size: 15.5px; }
 
-    /* Apps e ferramentas */
-    .lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .app { display: flex; gap: 16px; align-items: center; background: var(--mata); border: 1px solid var(--linha); border-radius: 20px; padding: 16px; text-decoration: none; transition: transform .2s ease, border-color .2s ease; }
-    .app:hover { transform: translateY(-3px); border-color: var(--esm); }
-    .app img, .app > svg { width: 68px; height: 68px; flex: none; display: block; }
-    .app .meio { flex: 1; min-width: 0; }
-    .app .tipo { display: block; font: 600 11.5px var(--titulo); letter-spacing: .18em; text-transform: uppercase; color: var(--esm-clara); }
-    .app strong { font: 600 19px/1.25 var(--titulo); display: block; margin-top: 2px; }
-    .app .sobre { color: var(--salvia); font-size: 14.5px; display: block; line-height: 1.45; margin-top: 4px; }
-    .app .ir { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--esm-clara); color: var(--noite); font-size: 20px; line-height: 1; }
-    .links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 14px; color: var(--salvia); }
-    .quintal { margin-top: 16px; border: 1px dashed var(--linha); border-radius: 20px; padding: 20px; text-align: center; }
-    .quintal p { margin: 0; }
-    .quintal p:first-child { font: 500 18px var(--titulo); }
-    .quintal p + p { color: var(--salvia); font-size: 14.5px; margin-top: 4px; }
+    /* Propósito: faixa Esmeralda com a colmeia */
+    .proposito { margin-top: clamp(72px, 11vw, 140px); padding: 0; background: var(--esm); color: var(--tinta); position: relative; overflow: hidden; isolation: isolate; }
+    .proposito::after { content: ""; position: absolute; inset: 0 0 0 48%; z-index: -1; background: url(marca/hexagonos.svg) center / cover no-repeat; -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%); }
+    .proposito .wrap { padding-top: clamp(64px, 10vw, 128px); padding-bottom: clamp(64px, 10vw, 128px); }
+    .proposito .rotulo { color: var(--tinta); }
+    .proposito h2 { font-size: clamp(40px, 6.6vw, 80px); max-width: 11em; }
+    .proposito p { font-size: clamp(18px, 2vw, 21px); max-width: 30em; margin: 26px 0 0; }
+
+    /* S.U.B.L.U.: a regra da casa */
+    .sigla { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+    .sigla li { background: var(--mata); border: 1px solid var(--linha); border-radius: var(--raio); padding: 26px 22px 24px; transition: transform .25s ease, border-color .25s ease; }
+    .sigla li:hover { transform: translateY(-4px); border-color: var(--esm); }
+    .sigla b { display: block; font: 600 clamp(56px, 6vw, 80px)/1 var(--titulo); color: var(--esm); }
+    .sigla strong { display: block; margin-top: 20px; font: 600 22px var(--titulo); }
+    .sigla span { color: var(--salvia); font-size: 15px; line-height: 1.45; display: block; margin-top: 4px; }
+
+    /* O coelho é o S que gerou a marca */
+    .coelho { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+    .palco { position: relative; aspect-ratio: 1; border-radius: 32px; background: radial-gradient(60% 60% at 50% 45%, rgba(16,185,129,.14), transparent 70%), var(--mata); border: 1px solid var(--linha); display: grid; place-items: center; overflow: hidden; }
+    .palco::before { content: ""; position: absolute; inset: 0; background: url(marca/grade-60.svg) center / cover no-repeat; opacity: .5; }
+    .palco svg { position: relative; width: 62%; height: auto; }
+    .palco .letras { fill: var(--esm); transition: fill-opacity .6s ease; }
+    .palco .vazio { fill: var(--nevoa); opacity: 0; transform: scale(.96); transform-box: fill-box; transform-origin: 50% 50%; transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+    .palco.mostra .letras { fill-opacity: .28; }
+    .palco.mostra .vazio { opacity: 1; transform: none; }
+    .coelho .texto p { color: var(--salvia); font-size: 18px; max-width: 32em; margin: 18px 0 0; }
+    .coelho .botao { margin-top: 30px; cursor: pointer; }
+    .coelho .botao[aria-pressed="true"] { border-color: var(--esm); }
+
+    /* Fechamento: o próximo app ainda está no quintal */
+    .fecho { position: relative; isolation: isolate; text-align: center; overflow: hidden; margin-top: clamp(72px, 11vw, 140px); padding: clamp(80px, 12vw, 150px) 0; border-top: 1px solid var(--linha); }
+    .fecho::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(50% 60% at 50% 40%, rgba(16,185,129,.16), transparent 70%), url(marca/grade-60.svg) center / cover no-repeat; opacity: .9; -webkit-mask-image: radial-gradient(70% 80% at 50% 45%, #000 30%, transparent 80%); mask-image: radial-gradient(70% 80% at 50% 45%, #000 30%, transparent 80%); }
+    .fecho .mono { width: 92px; height: auto; margin: 0 auto 34px; }
+    .fecho h2 { font-size: clamp(30px, 4.6vw, 52px); }
+    .fecho p { color: var(--salvia); font-size: clamp(17px, 2vw, 19px); margin: 14px auto 0; }
+    .fecho .faisca { width: 18px; height: 18px; margin: 26px auto 0; display: block; }
+    .fecho .botoes { justify-content: center; margin-top: 30px; }
 
     /* Rodapé */
-    footer { margin-top: clamp(56px, 9vw, 96px); border-top: 1px solid var(--linha); padding: 24px 0 calc(28px + env(safe-area-inset-bottom)); color: var(--salvia); font-size: 14px; }
-    footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
-    footer .assina { display: flex; align-items: center; gap: 12px; }
-    footer .assina img { width: 28px; height: auto; display: block; }
-    footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    footer { border-top: 1px solid var(--linha); color: var(--salvia); font-size: 14.5px; padding: 44px 0 calc(32px + env(safe-area-inset-bottom)); }
+    footer .grade-rodape { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, .7fr)); gap: 32px; }
+    footer .logo img { height: 32px; width: auto; }
+    footer .lema { font: 500 12.5px var(--titulo); letter-spacing: .22em; text-transform: uppercase; color: var(--nevoa); margin: 18px 0 0; }
+    footer h3 { font: 600 12.5px var(--titulo); letter-spacing: .22em; text-transform: uppercase; color: var(--nevoa); margin: 6px 0 14px; }
+    footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    footer a { text-decoration: none; }
+    footer a:hover { color: var(--nevoa); }
+    footer .fim { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; border-top: 1px solid var(--linha); margin-top: 40px; padding-top: 22px; font-size: 13.5px; }
 
-    @media (max-width: 860px) {
-      .sigla { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-      .historia { grid-template-columns: 1fr; gap: 8px; }
-      .lista { grid-template-columns: 1fr; }
+    /* Revelar ao rolar (só quando o JavaScript liga) */
+    .js .surge { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+    .js .surge.visto { opacity: 1; transform: none; }
+
+    @media (max-width: 980px) {
+      .apps { grid-template-columns: 1fr; }
+      .app { min-height: 0; }
+      .sigla { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+      .historia, .coelho { grid-template-columns: 1fr; }
+      .palco { max-width: 480px; }
+      footer .grade-rodape { grid-template-columns: 1fr 1fr; }
+      footer .grade-rodape > :first-child { grid-column: 1 / -1; }
     }
-    @media (max-width: 640px) {
-      .abertura .wrap { grid-template-columns: 1fr; gap: 8px; padding-top: 36px; }
-      .marca { display: none; }
-      .topo img { height: 34px; }
+    @media (max-width: 720px) {
       .topo nav a.opcional { display: none; }
+      .topo .logo img { height: 30px; }
+      .abertura { min-height: 0; }
+      .abertura .corte { right: -34vw; top: 86px; width: 92vw; transform: none; opacity: .32; }
+      .abertura .conteudo { padding-top: 64px; }
+      .proposito::after { inset: 45% 0 0 0; -webkit-mask-image: linear-gradient(180deg, transparent, #000 50%); mask-image: linear-gradient(180deg, transparent, #000 50%); }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
+      .js .surge { opacity: 1; transform: none; }
     }
   </style>
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
-  <header class="wrap topo">
-    <a href="./" aria-label="Sublu, página inicial"><img src="marca/sublu-logo-horizontal.svg" alt="Sublu" width="509" height="202" /></a>
-    <nav aria-label="Atalhos">
-      <a class="opcional" href="#historia">De onde veio</a>
-      <a href="#apps">Apps</a>
-      <a href="mailto:contato@sublu.com.br">Contato</a>
-    </nav>
+  <header class="topo">
+    <div class="wrap">
+      <a class="logo" href="./" aria-label="Sublu, página inicial"><img src="marca/sublu-logo-horizontal.svg" alt="Sublu" width="509" height="202" /></a>
+      <nav aria-label="Principal">
+        <a href="#apps">Apps</a>
+        <a class="opcional" href="#historia">De onde veio</a>
+        <a class="opcional" href="#regra">S.U.B.L.U.</a>
+        <a class="contato" href="#contato">Contato</a>
+      </nav>
+    </div>
   </header>
 
   <main id="conteudo">
     <div class="abertura">
+      <div class="grade" aria-hidden="true"></div>
+      <div class="corte" aria-hidden="true"><img src="marca/sublu-monograma.svg" alt="" width="201" height="228" /></div>
       <div class="wrap">
-        <div>
-          <span class="chapeu">Nasceu do nada. E ficou.</span>
-          <h1>Apps simples, <span class="verde">úteis</span> e bonitos.<button class="faisca" type="button" aria-label="Faísca"><svg viewBox="-24 -24 48 48" aria-hidden="true"><path fill="currentColor" d="M0,-22 C2,-6 6,-2 22,0 C6,2 2,6 0,22 C-2,6 -6,2 -22,0 C-6,-2 -2,-6 0,-22 Z"/></svg></button></h1>
+        <div class="conteudo">
+          <span class="rotulo">Nasceu do nada. E ficou.</span>
+          <h1>Apps simples, <span class="verde">úteis</span> e bonitos.<button class="faisca" type="button" aria-label="Soltar uma faísca"><svg viewBox="-24 -24 48 48" aria-hidden="true"><path fill="currentColor" d="M0,-22 Q5,-5 22,0 Q5,5 0,22 Q-5,5 -22,0 Q-5,-5 0,-22 Z"/></svg></button></h1>
           <p class="lead">Feitos em casa, para resolver coisas reais do dia a dia. Se for útil para a gente, talvez seja para você também.</p>
           <div class="botoes">
-            <a class="botao cheio" href="#apps">Ver os apps</a>
+            <a class="botao cheio" href="#apps">Ver os apps <span class="seta" aria-hidden="true">→</span></a>
             <a class="botao vazio" href="#historia">De onde veio a Sublu</a>
           </div>
-        </div>
-        <div class="marca">
-          <img src="marca/sublu-monograma.svg" alt="" width="201" height="228" />
         </div>
       </div>
     </div>
 
-    <section id="historia" class="wrap" aria-labelledby="t-historia">
-      <div class="historia">
-        <div>
-          <p class="rotulo">De onde veio</p>
+    <div class="assinatura" aria-label="Simples, Útil, Bonito, Leve, Único">
+      <div class="wrap" aria-hidden="true">
+        <span>Simples</span><i></i><span>Útil</span><i></i><span>Bonito</span><i></i><span>Leve</span><i></i><span>Único</span>
+      </div>
+    </div>
+
+    <section id="apps" aria-labelledby="t-apps">
+      <div class="wrap">
+        <div class="cabeca surge">
+          <span class="rotulo">Feitos aqui</span>
+          <h2 id="t-apps">Uma casa, vários apps.</h2>
+          <p class="sub">A Sublu é a casa. Cada app tem nome e cara próprios, e todos passam pela mesma regra antes de sair.</p>
+        </div>
+        <div class="apps">
+          <a class="app surge" href="https://poscredito.sublu.com.br/">
+            <span class="icone"><img src="poscredito.svg" alt="" width="64" height="64" /></span>
+            <div>
+              <h3>Pós-Crédito</h3>
+              <p>Seus filmes, séries e animes, episódio por episódio. Estatísticas, retrospectiva do ano e assistir junto.</p>
+            </div>
+            <div class="pe"><span class="selo">Um app Sublu</span><span class="ir" aria-hidden="true">→</span></div>
+          </a>
+          <a class="app surge" href="calculadora/">
+            <span class="icone"><svg viewBox="0 0 72 72" aria-hidden="true"><rect x=".5" y=".5" width="71" height="71" rx="18" fill="#13291f" stroke="#1b3a2e"/><circle cx="36" cy="36" r="22" fill="none" stroke="#1b3a2e" stroke-width="7"/><circle cx="36" cy="36" r="22" fill="none" stroke="#34d399" stroke-width="7" stroke-linecap="round" stroke-dasharray="104 139" transform="rotate(-90 36 36)"/><text x="36" y="42" text-anchor="middle" font-size="17" font-weight="600" fill="#eef5f1" font-family="Outfit,system-ui,sans-serif">78</text></svg></span>
+            <div>
+              <h3>Calculadora de prompt</h3>
+              <p>Cole seu pedido para o Claude e veja a nota, o que falta e qual modelo e esforço usar para gastar menos.</p>
+            </div>
+            <div class="pe"><span class="selo">Um app Sublu</span><span class="ir" aria-hidden="true">→</span></div>
+          </a>
+          <div class="app quintal surge">
+            <span class="icone"><span class="faisca"><svg viewBox="-24 -24 48 48" aria-hidden="true"><path fill="currentColor" d="M0,-22 Q5,-5 22,0 Q5,5 0,22 Q-5,5 -22,0 Q-5,-5 0,-22 Z"/></svg></span></span>
+            <div>
+              <h3>Próximo app</h3>
+              <p>O próximo app ainda está no quintal. 🌱 Pode aparecer a qualquer momento, do nada, igual à palavra.</p>
+            </div>
+            <div class="pe"><span class="selo">Em breve</span></div>
+          </div>
+        </div>
+        <div class="letras-miudas">
+          <a href="https://poscredito.sublu.com.br/#/privacidade">Privacidade do Pós-Crédito</a>
+          <a href="https://poscredito.sublu.com.br/#/termos">Termos de uso do Pós-Crédito</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="historia" aria-labelledby="t-historia">
+      <div class="wrap historia">
+        <div class="texto surge">
+          <span class="rotulo">De onde veio</span>
           <h2 id="t-historia">Sublu nasceu num corredor de escola.</h2>
-        </div>
-        <div class="texto">
-          <p>Ninguém sabe direito de onde veio.</p>
-          <p class="momento">Um dia alguém falou, todo mundo riu, e a palavra ficou.<svg viewBox="-24 -24 48 48" aria-hidden="true"><path fill="currentColor" d="M0,-22 C2,-6 6,-2 22,0 C6,2 2,6 0,22 C-2,6 -6,2 -22,0 C-6,-2 -2,-6 0,-22 Z"/></svg></p>
+          <p style="margin-top:28px">Ninguém sabe direito de onde veio, nem como a escrita saiu.</p>
+          <p class="momento">Um dia alguém falou, todo mundo riu, e a palavra ficou.</p>
           <p>Passaram os anos, mudaram as turmas, e a Sublu continuou ali, sem dono e sem dicionário, mas cheia de significado para quem estava lá.</p>
-          <p>É assim que queremos fazer apps: coisas que surgem sem pretensão, de uma ideia boa entre amigos, e que ficam porque fazem sentido no dia a dia.</p>
+          <p>Anos depois, virou marca do mesmo jeito: de forma espontânea. É assim que queremos fazer apps: coisas que surgem sem pretensão, de uma ideia boa, e que ficam porque fazem sentido no dia a dia.</p>
+        </div>
+        <ol class="linha-tempo surge" aria-label="Linha do tempo da Sublu">
+          <li><svg class="hex" viewBox="-50 -58 100 116" aria-hidden="true"><polygon points="0,-55 47.6,-27.5 47.6,27.5 0,55 -47.6,27.5 -47.6,-27.5" fill="#13291f" stroke="#10b981" stroke-width="7"/></svg><strong>Escola</strong><span>A palavra nasce no corredor.</span></li>
+          <li><svg class="hex" viewBox="-50 -58 100 116" aria-hidden="true"><polygon points="0,-55 47.6,-27.5 47.6,27.5 0,55 -47.6,27.5 -47.6,-27.5" fill="#13291f" stroke="#10b981" stroke-width="7"/></svg><strong>Os anos</strong><span>A Sublu fica com a turma.</span></li>
+          <li><svg class="hex" viewBox="-50 -58 100 116" aria-hidden="true"><polygon points="0,-55 47.6,-27.5 47.6,27.5 0,55 -47.6,27.5 -47.6,-27.5" fill="#13291f" stroke="#10b981" stroke-width="7"/></svg><strong>2026</strong><span>Vira marca de apps.</span></li>
+          <li><svg class="hex" viewBox="-50 -58 100 116" aria-hidden="true"><polygon points="0,-55 47.6,-27.5 47.6,27.5 0,55 -47.6,27.5 -47.6,-27.5" fill="#10b981" stroke="#10b981" stroke-width="7"/></svg><strong>Hoje</strong><span>Pós-Crédito e Calculadora no ar.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="proposito" aria-labelledby="t-proposito">
+      <div class="wrap surge">
+        <span class="rotulo">Propósito</span>
+        <h2 id="t-proposito">Facilitar o dia a dia de alguém.</h2>
+        <p>A Sublu existe para criar coisas incríveis que tiram uma dor real do caminho, começando pelas dores que a gente sempre teve. Se for útil para nós, talvez seja para você também.</p>
+      </div>
+    </section>
+
+    <section id="regra" aria-labelledby="t-regra">
+      <div class="wrap">
+        <div class="cabeca surge">
+          <span class="rotulo">A regra da casa</span>
+          <h2 id="t-regra">S.U.B.L.U.</h2>
+          <p class="sub">Sublu é também a regra de tudo o que fazemos. Antes de sair, cada app, tela ou texto passa pelas cinco letras.</p>
+        </div>
+        <ul class="sigla">
+          <li class="surge"><b>S</b><strong>Simples</strong><span>Abre e você já entende.</span></li>
+          <li class="surge"><b>U</b><strong>Útil</strong><span>Resolve algo de verdade.</span></li>
+          <li class="surge"><b>B</b><strong>Bonito</strong><span>Dá vontade de usar.</span></li>
+          <li class="surge"><b>L</b><strong>Leve</strong><span>Rápido, sem excesso.</span></li>
+          <li class="surge"><b>U</b><strong>Único</strong><span>Tem um jeito próprio.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="coelho" aria-labelledby="t-coelho">
+      <div class="wrap coelho">
+        <div class="palco surge" id="palco">
+          <svg viewBox="-14 -14 201.205 228" role="img" aria-label="O monograma da Sublu. No espaço vazio entre as letras aparece a cabeça de um coelho.">
+            <g transform="translate(86.603,100)">
+              <path class="letras" fill-rule="evenodd" d="M-0.24,-64.58 L0.24,-64.58 L0.71,-64.53 L1.18,-64.44 L1.64,-64.31 L2.08,-64.13 L2.50,-63.92 L3.15,-63.54 L3.59,-63.26 L4.00,-62.92 L4.37,-62.55 L4.70,-62.14 L4.98,-61.70 L5.22,-61.23 L17.15,-34.19 L17.17,-34.14 L17.20,-34.08 L17.25,-33.98 L17.31,-33.87 L17.37,-33.77 L17.40,-33.73 L17.46,-33.62 L17.54,-33.53 L17.55,-33.52 L17.57,-33.49 L17.65,-33.39 L17.73,-33.30 L17.76,-33.27 L17.77,-33.27 L17.85,-33.18 L17.94,-33.10 L17.97,-33.07 L17.98,-33.06 L18.07,-32.98 L18.17,-32.91 L18.21,-32.88 L18.32,-32.81 L18.42,-32.75 L18.45,-32.73 L18.46,-32.73 L18.57,-32.67 L18.68,-32.62 L18.73,-32.60 L18.84,-32.55 L18.96,-32.51 L18.96,-32.51 L19.01,-32.49 L19.12,-32.46 L19.24,-32.43 L19.29,-32.42 L19.41,-32.39 L19.53,-32.38 L19.58,-32.37 L19.58,-32.37 L19.70,-32.36 L19.83,-32.35 L19.88,-32.35 L20.00,-32.35 L20.12,-32.36 L20.16,-32.36 L20.17,-32.36 L20.29,-32.37 L20.42,-32.39 L20.46,-32.40 L20.59,-32.42 L20.70,-32.46 L20.75,-32.47 L20.87,-32.50 L20.98,-32.55 L21.03,-32.57 L21.14,-32.61 L21.25,-32.67 L21.27,-32.68 L21.30,-32.69 L21.41,-32.74 L21.51,-32.81 L21.53,-32.82 L21.55,-32.84 L21.66,-32.90 L21.75,-32.98 L21.78,-33.00 L21.79,-33.01 L21.89,-33.09 L21.98,-33.17 L22.05,-33.24 L22.06,-33.25 L22.10,-33.29 L22.14,-33.34 L34.46,-46.39 L34.90,-46.87 L35.27,-47.22 L35.68,-47.54 L36.11,-47.81 L36.13,-47.82 L36.33,-47.93 L36.43,-47.99 L36.53,-48.06 L36.82,-48.25 L36.92,-48.32 L37.01,-48.40 L37.27,-48.62 L37.37,-48.70 L37.45,-48.79 L37.69,-49.04 L37.78,-49.13 L37.85,-49.22 L38.07,-49.49 L38.14,-49.59 L38.21,-49.69 L38.24,-49.73 L38.43,-50.03 L38.46,-50.08 L38.49,-50.13 L40.00,-52.75 L47.46,-65.67 L47.73,-66.19 L47.95,-66.74 L48.11,-67.31 L48.21,-67.89 L48.26,-68.47 L48.25,-69.06 L48.19,-69.65 L48.06,-70.22 L47.88,-70.78 L47.65,-71.32 L47.36,-71.84 L47.03,-72.32 L46.64,-72.77 L46.22,-73.18 L45.76,-73.55 L45.27,-73.87 L3.00,-98.27 L2.49,-98.53 L1.96,-98.74 L1.41,-98.90 L0.85,-99.01 L0.29,-99.07 L-0.29,-99.07 L-0.85,-99.01 L-1.41,-98.90 L-1.96,-98.74 L-2.49,-98.53 L-3.00,-98.27 L-74.10,-57.22 L-83.60,-51.73 L-84.08,-51.42 L-84.53,-51.07 L-84.94,-50.68 L-85.32,-50.24 L-85.65,-49.78 L-85.94,-49.29 L-86.17,-48.77 L-86.36,-48.23 L-86.49,-47.67 L-86.58,-47.11 L-86.60,-46.54 L-86.60,-36.14 L-86.58,-35.57 L-86.49,-35.01 L-86.36,-34.45 L-86.17,-33.91 L-85.94,-33.39 L-85.65,-32.90 L-85.32,-32.43 L-84.94,-32.00 L-84.53,-31.61 L-84.08,-31.26 L-83.60,-30.95 L-64.00,-19.63 L-63.26,-19.20 L-15.12,8.59 L-15.01,8.66 L-15.00,8.80 L-15.00,56.70 L-15.00,87.88 L-14.97,88.45 L-14.89,89.01 L-14.76,89.57 L-14.57,90.11 L-14.33,90.63 L-14.05,91.12 L-13.72,91.58 L-13.34,92.02 L-12.93,92.41 L-12.48,92.76 L-12.00,93.07 L-3.00,98.27 L-2.49,98.53 L-1.96,98.74 L-1.41,98.90 L-0.85,99.01 L-0.29,99.07 L0.29,99.07 L0.85,99.01 L1.41,98.90 L1.96,98.74 L2.49,98.53 L3.00,98.27 L67.23,61.18 L67.40,61.08 L69.11,60.02 L69.43,59.80 L71.19,58.54 L71.50,58.31 L73.17,56.94 L73.47,56.68 L75.04,55.20 L75.32,54.92 L76.80,53.35 L77.05,53.05 L78.43,51.38 L78.66,51.07 L79.92,49.31 L80.14,48.99 L81.28,47.15 L81.48,46.81 L82.50,44.91 L82.67,44.56 L83.56,42.59 L83.71,42.23 L84.47,40.21 L84.60,39.83 L85.22,37.77 L85.33,37.39 L85.82,35.28 L85.89,34.90 L86.24,32.77 L86.30,32.38 L86.51,30.23 L86.53,29.84 L86.60,27.83 L86.60,27.63 L86.60,-46.54 L86.58,-47.11 L86.49,-47.67 L86.36,-48.23 L86.17,-48.77 L85.94,-49.29 L85.65,-49.78 L85.32,-50.24 L84.94,-50.68 L84.53,-51.07 L84.08,-51.42 L83.60,-51.73 L65.60,-62.12 L65.07,-62.40 L64.51,-62.62 L63.94,-62.78 L63.35,-62.88 L62.75,-62.93 L62.15,-62.91 L61.56,-62.84 L60.98,-62.70 L60.41,-62.51 L59.87,-62.27 L59.35,-61.97 L58.86,-61.62 L58.41,-61.22 L58.01,-60.78 L57.65,-60.31 L57.33,-59.80 L57.07,-59.26 L56.87,-58.70 L56.72,-58.12 L56.63,-57.53 L56.60,-56.93 L56.60,27.19 L56.60,27.29 L56.58,27.97 L56.57,28.17 L56.53,28.56 L56.50,28.75 L56.44,29.14 L56.40,29.33 L56.31,29.72 L56.26,29.90 L56.15,30.28 L56.08,30.47 L55.94,30.83 L55.87,31.01 L55.71,31.37 L55.62,31.55 L55.44,31.89 L55.34,32.06 L55.13,32.40 L55.02,32.56 L54.79,32.88 L54.67,33.03 L54.43,33.34 L54.30,33.48 L54.03,33.77 L53.89,33.91 L53.60,34.18 L53.46,34.31 L53.15,34.55 L53.00,34.67 L52.68,34.90 L52.51,35.01 L51.93,35.37 L51.85,35.42 L15.13,56.62 L15.01,56.69 L15.00,56.55 L15.00,-0.00 L15.00,-5.20 L14.97,-5.77 L14.89,-6.33 L14.76,-6.89 L14.57,-7.43 L14.33,-7.95 L14.05,-8.44 L13.72,-8.91 L13.34,-9.34 L12.93,-9.73 L12.48,-10.08 L12.00,-10.39 L-20.00,-28.87 L-28.10,-33.55 L-28.86,-34.03 L-29.56,-34.59 L-30.20,-35.22 L-30.78,-35.91 L-31.28,-36.65 L-31.71,-37.43 L-32.06,-38.26 L-32.32,-39.12 L-32.50,-40.00 L-32.59,-40.89 L-32.59,-41.79 L-32.50,-42.68 L-32.32,-43.56 L-32.06,-44.42 L-31.71,-45.24 L-31.28,-46.03 L-30.78,-46.77 L-30.20,-47.46 L-29.56,-48.09 L-28.86,-48.65 L-28.10,-49.13 L-2.00,-64.20 L-2.00,-64.16 L-1.64,-64.31 L-1.18,-64.44 L-0.71,-64.53ZM30.58,9.55 L30.55,9.33 L30.51,9.10 L30.46,8.88 L30.40,8.66 L30.33,8.45 L30.25,8.24 L30.16,8.03 L30.06,7.83 L29.95,7.64 L29.82,7.44 L29.69,7.26 L29.56,7.08 L29.41,6.91 L29.25,6.75 L29.09,6.59 L28.92,6.44 L28.74,6.31 L28.56,6.18 L28.36,6.05 L28.17,5.94 L27.97,5.84 L27.76,5.75 L27.55,5.67 L27.34,5.60 L27.12,5.54 L26.90,5.49 L26.67,5.45 L26.45,5.42 L26.23,5.41 L26.00,5.40 L25.77,5.41 L25.55,5.42 L25.33,5.45 L25.10,5.49 L24.88,5.54 L24.66,5.60 L24.45,5.67 L24.24,5.75 L24.03,5.84 L23.83,5.94 L23.64,6.05 L23.44,6.18 L23.26,6.31 L23.08,6.44 L22.91,6.59 L22.75,6.75 L22.59,6.91 L22.44,7.08 L22.31,7.26 L22.18,7.44 L22.05,7.64 L21.94,7.83 L21.84,8.03 L21.75,8.24 L21.67,8.45 L21.60,8.66 L21.54,8.88 L21.49,9.10 L21.45,9.33 L21.42,9.55 L21.41,9.77 L21.40,10.00 L21.41,10.23 L21.42,10.45 L21.45,10.67 L21.49,10.90 L21.54,11.12 L21.60,11.34 L21.67,11.55 L21.75,11.76 L21.84,11.97 L21.94,12.17 L22.05,12.36 L22.18,12.56 L22.31,12.74 L22.44,12.92 L22.59,13.09 L22.75,13.25 L22.91,13.41 L23.08,13.56 L23.26,13.69 L23.44,13.82 L23.64,13.95 L23.83,14.06 L24.03,14.16 L24.24,14.25 L24.45,14.33 L24.66,14.40 L24.88,14.46 L25.10,14.51 L25.33,14.55 L25.55,14.58 L25.77,14.59 L26.00,14.60 L26.23,14.59 L26.45,14.58 L26.67,14.55 L26.90,14.51 L27.12,14.46 L27.34,14.40 L27.55,14.33 L27.76,14.25 L27.97,14.16 L28.17,14.06 L28.36,13.95 L28.56,13.82 L28.74,13.69 L28.92,13.56 L29.09,13.41 L29.25,13.25 L29.41,13.09 L29.56,12.92 L29.69,12.74 L29.82,12.56 L29.95,12.36 L30.06,12.17 L30.16,11.97 L30.25,11.76 L30.33,11.55 L30.40,11.34 L30.46,11.12 L30.51,10.90 L30.55,10.67 L30.58,10.45 L30.59,10.23 L30.60,10.00 L30.59,9.77ZM50.58,9.55 L50.55,9.33 L50.51,9.10 L50.46,8.88 L50.40,8.66 L50.33,8.45 L50.25,8.24 L50.16,8.03 L50.06,7.83 L49.95,7.64 L49.82,7.44 L49.69,7.26 L49.56,7.08 L49.41,6.91 L49.25,6.75 L49.09,6.59 L48.92,6.44 L48.74,6.31 L48.56,6.18 L48.36,6.05 L48.17,5.94 L47.97,5.84 L47.76,5.75 L47.55,5.67 L47.34,5.60 L47.12,5.54 L46.90,5.49 L46.67,5.45 L46.45,5.42 L46.23,5.41 L46.00,5.40 L45.77,5.41 L45.55,5.42 L45.33,5.45 L45.10,5.49 L44.88,5.54 L44.66,5.60 L44.45,5.67 L44.24,5.75 L44.03,5.84 L43.83,5.94 L43.64,6.05 L43.44,6.18 L43.26,6.31 L43.08,6.44 L42.91,6.59 L42.75,6.75 L42.59,6.91 L42.44,7.08 L42.31,7.26 L42.18,7.44 L42.05,7.64 L41.94,7.83 L41.84,8.03 L41.75,8.24 L41.67,8.45 L41.60,8.66 L41.54,8.88 L41.49,9.10 L41.45,9.33 L41.42,9.55 L41.41,9.77 L41.40,10.00 L41.41,10.23 L41.42,10.45 L41.45,10.67 L41.49,10.90 L41.54,11.12 L41.60,11.34 L41.67,11.55 L41.75,11.76 L41.84,11.97 L41.94,12.17 L42.05,12.36 L42.18,12.56 L42.31,12.74 L42.44,12.92 L42.59,13.09 L42.75,13.25 L42.91,13.41 L43.08,13.56 L43.26,13.69 L43.44,13.82 L43.64,13.95 L43.83,14.06 L44.03,14.16 L44.24,14.25 L44.45,14.33 L44.66,14.40 L44.88,14.46 L45.10,14.51 L45.33,14.55 L45.55,14.58 L45.77,14.59 L46.00,14.60 L46.23,14.59 L46.45,14.58 L46.67,14.55 L46.90,14.51 L47.12,14.46 L47.34,14.40 L47.55,14.33 L47.76,14.25 L47.97,14.16 L48.17,14.06 L48.36,13.95 L48.56,13.82 L48.74,13.69 L48.92,13.56 L49.09,13.41 L49.25,13.25 L49.41,13.09 L49.56,12.92 L49.69,12.74 L49.82,12.56 L49.95,12.36 L50.06,12.17 L50.16,11.97 L50.25,11.76 L50.33,11.55 L50.40,11.34 L50.46,11.12 L50.51,10.90 L50.55,10.67 L50.58,10.45 L50.59,10.23 L50.60,10.00 L50.59,9.77ZM34.30,21.59 L34.11,21.66 L33.93,21.74 L33.76,21.85 L33.60,21.97 L33.46,22.10 L33.32,22.25 L33.21,22.41 L33.11,22.58 L33.03,22.77 L32.96,22.95 L32.92,23.15 L32.89,23.35 L32.89,23.55 L32.90,23.74 L32.94,23.94 L32.99,24.13 L33.06,24.32 L33.15,24.49 L33.26,24.66 L34.37,26.22 L34.50,26.38 L34.64,26.52 L34.79,26.65 L34.95,26.76 L35.13,26.86 L35.31,26.94 L35.50,27.00 L35.70,27.04 L35.90,27.06 L36.10,27.06 L36.30,27.04 L36.50,27.00 L36.69,26.94 L36.87,26.86 L37.05,26.76 L37.21,26.65 L37.36,26.52 L37.50,26.38 L37.63,26.22 L38.74,24.66 L38.85,24.49 L38.94,24.32 L39.01,24.13 L39.06,23.94 L39.10,23.74 L39.11,23.55 L39.11,23.35 L39.08,23.15 L39.04,22.95 L38.97,22.77 L38.89,22.58 L38.79,22.41 L38.68,22.25 L38.54,22.10 L38.40,21.97 L38.24,21.85 L38.07,21.74 L37.89,21.66 L37.70,21.59 L37.51,21.54 L37.31,21.51 L37.11,21.50 L34.89,21.50 L34.69,21.51 L34.49,21.54ZM-86.12,17.89 L-86.33,18.46 L-86.48,19.05 L-86.57,19.65 L-86.60,20.25 L-86.60,46.54 L-86.58,47.11 L-86.49,47.67 L-86.36,48.23 L-86.17,48.77 L-85.94,49.29 L-85.65,49.78 L-85.32,50.24 L-84.94,50.68 L-84.53,51.07 L-84.08,51.42 L-83.60,51.73 L-28.00,83.83 L-27.47,84.11 L-26.91,84.33 L-26.34,84.49 L-25.75,84.59 L-25.15,84.64 L-24.55,84.62 L-23.96,84.55 L-23.37,84.41 L-22.81,84.22 L-22.26,83.98 L-21.74,83.68 L-21.26,83.33 L-20.81,82.93 L-20.40,82.49 L-20.04,82.02 L-19.73,81.51 L-19.47,80.97 L-19.27,80.41 L-19.12,79.83 L-19.03,79.24 L-19.00,78.64 L-19.00,56.24 L-19.03,55.63 L-19.12,55.03 L-19.28,54.44 L-19.41,54.03 L-24.13,35.99 L-24.31,35.42 L-24.55,34.86 L-24.84,34.34 L-25.18,33.85 L-25.57,33.39 L-26.01,32.97 L-26.48,32.60 L-26.99,32.28 L-27.52,32.01 L-28.09,31.80 L-28.67,31.64 L-29.26,31.55 L-29.86,31.51 L-30.46,31.53 L-31.05,31.61 L-31.64,31.75 L-49.06,36.90 L-49.21,36.94 L-49.34,36.87 L-49.88,36.56 L-50.00,36.49 L-50.00,36.34 L-49.99,35.91 L-50.06,35.24 L-50.21,34.57 L-56.01,13.70 L-56.20,13.15 L-56.43,12.61 L-56.72,12.10 L-57.06,11.63 L-57.44,11.18 L-57.86,10.78 L-58.32,10.42 L-58.81,10.10 L-59.33,9.84 L-59.87,9.62 L-60.43,9.46 L-61.01,9.36 L-61.59,9.31 L-62.17,9.32 L-62.75,9.38 L-63.32,9.50 L-82.13,14.45 L-82.71,14.63 L-83.26,14.87 L-83.79,15.17 L-84.29,15.52 L-84.75,15.91 L-85.16,16.35 L-85.53,16.83 L-85.85,17.35Z"/>
+              <path class="vazio" fill-rule="evenodd" d="M-2.03,-64.16 L-2.16,-64.10 L-2.29,-64.04 L-28.07,-49.15 L-28.13,-49.11 L-28.79,-48.69 L-28.91,-48.60 L-29.50,-48.13 L-29.61,-48.04 L-30.15,-47.51 L-30.25,-47.40 L-30.73,-46.83 L-30.82,-46.71 L-31.24,-46.09 L-31.32,-45.97 L-31.68,-45.31 L-31.74,-45.18 L-32.03,-44.49 L-32.08,-44.35 L-32.30,-43.63 L-32.34,-43.49 L-32.49,-42.75 L-32.51,-42.61 L-32.58,-41.86 L-32.59,-41.71 L-32.59,-40.97 L-32.58,-40.82 L-32.51,-40.07 L-32.49,-39.92 L-32.34,-39.19 L-32.30,-39.05 L-32.08,-38.33 L-32.03,-38.19 L-31.74,-37.50 L-31.68,-37.37 L-31.32,-36.71 L-31.24,-36.58 L-30.82,-35.97 L-30.73,-35.85 L-30.25,-35.28 L-30.15,-35.17 L-29.61,-34.64 L-29.50,-34.55 L-28.91,-34.08 L-28.79,-33.99 L-28.13,-33.57 L-28.07,-33.53 L-20.00,-28.87 L11.98,-10.40 L12.02,-10.38 L12.45,-10.10 L12.51,-10.06 L12.90,-9.75 L12.96,-9.71 L13.32,-9.36 L13.37,-9.31 L13.69,-8.93 L13.74,-8.88 L14.03,-8.47 L14.07,-8.41 L14.32,-7.98 L14.35,-7.91 L14.56,-7.46 L14.58,-7.39 L14.75,-6.92 L14.77,-6.85 L14.88,-6.37 L14.90,-6.30 L14.97,-5.80 L14.97,-5.73 L15.00,-5.21 L15.00,-5.18 L15.00,-0.00 L15.00,54.10 L15.01,54.25 L15.03,54.40 L15.07,54.54 L15.12,54.68 L15.18,54.82 L15.26,54.95 L15.35,55.06 L15.45,55.17 L15.56,55.27 L15.69,55.36 L15.82,55.44 L15.95,55.50 L16.09,55.54 L16.24,55.58 L16.39,55.60 L16.54,55.60 L16.69,55.59 L16.83,55.56 L16.98,55.52 L17.12,55.47 L17.25,55.40 L51.84,35.43 L51.86,35.42 L51.92,35.38 L51.94,35.37 L52.49,35.02 L52.54,35.00 L52.66,34.92 L52.70,34.89 L52.98,34.69 L53.02,34.66 L53.13,34.57 L53.17,34.54 L53.44,34.32 L53.47,34.29 L53.58,34.19 L53.62,34.16 L53.87,33.93 L53.91,33.89 L54.01,33.79 L54.04,33.75 L54.28,33.50 L54.31,33.47 L54.41,33.35 L54.44,33.32 L54.66,33.05 L54.69,33.01 L54.78,32.90 L54.81,32.86 L55.01,32.58 L55.04,32.54 L55.12,32.42 L55.14,32.37 L55.33,32.08 L55.35,32.04 L55.42,31.91 L55.45,31.87 L55.61,31.57 L55.63,31.52 L55.70,31.39 L55.72,31.35 L55.86,31.04 L55.88,30.99 L55.94,30.86 L55.95,30.81 L56.07,30.49 L56.09,30.44 L56.14,30.30 L56.15,30.26 L56.25,29.93 L56.27,29.88 L56.30,29.74 L56.32,29.69 L56.39,29.36 L56.40,29.31 L56.43,29.16 L56.44,29.12 L56.50,28.78 L56.50,28.73 L56.52,28.58 L56.53,28.53 L56.56,28.19 L56.57,28.14 L56.58,28.00 L56.58,27.95 L56.60,27.30 L56.60,27.27 L56.60,27.20 L56.60,27.18 L56.60,-56.91 L56.60,-56.95 L56.63,-57.49 L56.64,-57.56 L56.72,-58.08 L56.73,-58.15 L56.86,-58.66 L56.88,-58.73 L57.06,-59.22 L57.09,-59.29 L57.32,-59.76 L57.35,-59.83 L57.63,-60.28 L57.67,-60.34 L57.98,-60.76 L58.03,-60.81 L58.39,-61.20 L58.44,-61.25 L58.83,-61.59 L58.89,-61.64 L59.32,-61.95 L59.38,-61.99 L59.83,-62.25 L59.90,-62.28 L60.28,-62.45 L60.41,-62.52 L60.54,-62.60 L60.66,-62.70 L60.76,-62.80 L60.86,-62.92 L60.94,-63.04 L61.01,-63.17 L61.07,-63.31 L61.12,-63.45 L61.15,-63.60 L61.16,-63.75 L61.16,-63.90 L61.15,-64.05 L61.12,-64.19 L61.07,-64.33 L61.01,-64.47 L60.94,-64.60 L60.86,-64.73 L60.76,-64.84 L60.66,-64.95 L60.54,-65.04 L60.41,-65.12 L50.45,-70.87 L50.32,-70.94 L50.18,-70.99 L50.03,-71.03 L49.89,-71.06 L49.74,-71.07 L49.59,-71.07 L49.44,-71.05 L49.29,-71.01 L49.15,-70.96 L49.01,-70.90 L48.88,-70.83 L48.76,-70.74 L48.65,-70.64 L48.55,-70.52 L48.46,-70.40 L48.38,-70.27 L48.32,-70.14 L48.27,-70.00 L48.23,-69.85 L48.21,-69.70 L48.20,-69.55 L48.21,-69.40 L48.25,-69.10 L48.25,-69.03 L48.26,-68.51 L48.26,-68.44 L48.22,-67.92 L48.21,-67.85 L48.12,-67.34 L48.10,-67.27 L47.96,-66.78 L47.93,-66.71 L47.74,-66.23 L47.71,-66.16 L47.47,-65.69 L47.45,-65.65 L40.00,-52.75 L38.49,-50.13 L38.47,-50.10 L38.45,-50.07 L38.43,-50.03 L38.24,-49.73 L38.21,-49.69 L38.16,-49.62 L38.12,-49.56 L38.07,-49.49 L37.85,-49.22 L37.80,-49.15 L37.75,-49.10 L37.69,-49.04 L37.45,-48.79 L37.39,-48.73 L37.34,-48.68 L37.27,-48.62 L37.01,-48.40 L36.95,-48.35 L36.89,-48.30 L36.82,-48.25 L36.53,-48.06 L36.46,-48.01 L36.40,-47.97 L36.33,-47.93 L36.15,-47.83 L36.08,-47.79 L35.74,-47.58 L35.62,-47.49 L35.33,-47.27 L35.22,-47.17 L34.93,-46.89 L34.88,-46.84 L34.46,-46.39 L22.14,-33.34 L22.11,-33.30 L22.09,-33.28 L22.06,-33.25 L22.05,-33.24 L21.98,-33.17 L21.92,-33.11 L21.86,-33.06 L21.79,-33.01 L21.75,-32.98 L21.69,-32.93 L21.63,-32.88 L21.55,-32.84 L21.53,-32.82 L21.51,-32.81 L21.44,-32.76 L21.38,-32.73 L21.30,-32.69 L21.27,-32.68 L21.25,-32.67 L21.18,-32.63 L21.11,-32.60 L21.03,-32.57 L20.98,-32.55 L20.90,-32.52 L20.83,-32.49 L20.75,-32.47 L20.70,-32.46 L20.62,-32.43 L20.55,-32.42 L20.46,-32.40 L20.42,-32.39 L20.33,-32.38 L20.26,-32.37 L20.17,-32.36 L20.12,-32.36 L20.04,-32.35 L19.96,-32.35 L19.88,-32.35 L19.83,-32.35 L19.74,-32.36 L19.67,-32.36 L19.58,-32.37 L19.53,-32.38 L19.45,-32.39 L19.38,-32.40 L19.29,-32.42 L19.24,-32.43 L19.16,-32.45 L19.09,-32.47 L19.01,-32.49 L18.96,-32.51 L18.88,-32.54 L18.81,-32.56 L18.73,-32.60 L18.68,-32.62 L18.61,-32.65 L18.54,-32.69 L18.46,-32.73 L18.42,-32.75 L18.35,-32.80 L18.28,-32.83 L18.21,-32.88 L18.17,-32.91 L18.10,-32.96 L18.05,-33.01 L17.98,-33.06 L17.94,-33.10 L17.88,-33.15 L17.82,-33.20 L17.77,-33.27 L17.73,-33.30 L17.67,-33.36 L17.62,-33.42 L17.57,-33.49 L17.55,-33.52 L17.49,-33.59 L17.45,-33.65 L17.40,-33.73 L17.37,-33.77 L17.33,-33.84 L17.29,-33.91 L17.25,-33.98 L17.20,-34.08 L17.18,-34.12 L17.17,-34.15 L17.15,-34.19 L5.24,-61.19 L5.20,-61.27 L5.02,-61.63 L4.94,-61.77 L4.74,-62.08 L4.65,-62.20 L4.42,-62.49 L4.31,-62.61 L4.05,-62.87 L3.94,-62.97 L3.65,-63.21 L3.52,-63.30 L3.18,-63.52 L3.11,-63.56 L2.53,-63.90 L2.47,-63.93 L2.14,-64.10 L2.01,-64.16 L1.70,-64.28 L1.57,-64.33 L1.25,-64.42 L1.11,-64.46 L0.78,-64.52 L0.64,-64.54 L0.31,-64.57 L0.17,-64.58 L-0.17,-64.58 L-0.31,-64.57 L-0.64,-64.54 L-0.78,-64.52 L-1.11,-64.46 L-1.25,-64.42 L-1.57,-64.33 L-1.70,-64.28 L-1.97,-64.18ZM50.59,9.76 L50.59,9.79 L50.60,9.98 L50.60,10.02 L50.59,10.21 L50.59,10.24 L50.58,10.43 L50.58,10.47 L50.55,10.66 L50.55,10.69 L50.51,10.88 L50.51,10.92 L50.47,11.10 L50.46,11.14 L50.41,11.32 L50.40,11.35 L50.34,11.53 L50.32,11.57 L50.26,11.74 L50.24,11.78 L50.17,11.95 L50.15,11.98 L50.07,12.15 L50.05,12.18 L49.95,12.35 L49.94,12.38 L49.83,12.54 L49.81,12.57 L49.71,12.73 L49.68,12.75 L49.57,12.90 L49.54,12.93 L49.42,13.08 L49.40,13.10 L49.27,13.24 L49.24,13.27 L49.10,13.40 L49.08,13.42 L48.93,13.54 L48.90,13.57 L48.75,13.68 L48.73,13.71 L48.57,13.81 L48.54,13.83 L48.38,13.94 L48.35,13.95 L48.18,14.05 L48.15,14.07 L47.98,14.15 L47.95,14.17 L47.78,14.24 L47.74,14.26 L47.57,14.32 L47.53,14.34 L47.35,14.40 L47.32,14.41 L47.14,14.46 L47.10,14.47 L46.92,14.51 L46.88,14.51 L46.69,14.55 L46.66,14.55 L46.47,14.58 L46.43,14.58 L46.24,14.59 L46.21,14.59 L46.02,14.60 L45.98,14.60 L45.79,14.59 L45.76,14.59 L45.57,14.58 L45.53,14.58 L45.34,14.55 L45.31,14.55 L45.12,14.51 L45.08,14.51 L44.90,14.47 L44.86,14.46 L44.68,14.41 L44.65,14.40 L44.47,14.34 L44.43,14.32 L44.26,14.26 L44.22,14.24 L44.05,14.17 L44.02,14.15 L43.85,14.07 L43.82,14.05 L43.65,13.95 L43.62,13.94 L43.46,13.83 L43.43,13.81 L43.27,13.71 L43.25,13.68 L43.10,13.57 L43.07,13.54 L42.92,13.42 L42.90,13.40 L42.76,13.27 L42.73,13.24 L42.60,13.10 L42.58,13.08 L42.46,12.93 L42.43,12.90 L42.32,12.75 L42.29,12.73 L42.19,12.57 L42.17,12.54 L42.06,12.38 L42.05,12.35 L41.95,12.18 L41.93,12.15 L41.85,11.98 L41.83,11.95 L41.76,11.78 L41.74,11.74 L41.68,11.57 L41.66,11.53 L41.60,11.35 L41.59,11.32 L41.54,11.14 L41.53,11.10 L41.49,10.92 L41.49,10.88 L41.45,10.69 L41.45,10.66 L41.42,10.47 L41.42,10.43 L41.41,10.24 L41.41,10.21 L41.40,10.02 L41.40,9.98 L41.41,9.79 L41.41,9.76 L41.42,9.57 L41.42,9.53 L41.45,9.34 L41.45,9.31 L41.49,9.12 L41.49,9.08 L41.53,8.90 L41.54,8.86 L41.59,8.68 L41.60,8.65 L41.66,8.47 L41.68,8.43 L41.74,8.26 L41.76,8.22 L41.83,8.05 L41.85,8.02 L41.93,7.85 L41.95,7.82 L42.05,7.65 L42.06,7.62 L42.17,7.46 L42.19,7.43 L42.29,7.27 L42.32,7.25 L42.43,7.10 L42.46,7.07 L42.58,6.92 L42.60,6.90 L42.73,6.76 L42.76,6.73 L42.90,6.60 L42.92,6.58 L43.07,6.46 L43.10,6.43 L43.25,6.32 L43.27,6.29 L43.43,6.19 L43.46,6.17 L43.62,6.06 L43.65,6.05 L43.82,5.95 L43.85,5.93 L44.02,5.85 L44.05,5.83 L44.22,5.76 L44.26,5.74 L44.43,5.68 L44.47,5.66 L44.65,5.60 L44.68,5.59 L44.86,5.54 L44.90,5.53 L45.08,5.49 L45.12,5.49 L45.31,5.45 L45.34,5.45 L45.53,5.42 L45.57,5.42 L45.76,5.41 L45.79,5.41 L45.98,5.40 L46.02,5.40 L46.21,5.41 L46.24,5.41 L46.43,5.42 L46.47,5.42 L46.66,5.45 L46.69,5.45 L46.88,5.49 L46.92,5.49 L47.10,5.53 L47.14,5.54 L47.32,5.59 L47.35,5.60 L47.53,5.66 L47.57,5.68 L47.74,5.74 L47.78,5.76 L47.95,5.83 L47.98,5.85 L48.15,5.93 L48.18,5.95 L48.35,6.05 L48.38,6.06 L48.54,6.17 L48.57,6.19 L48.73,6.29 L48.75,6.32 L48.90,6.43 L48.93,6.46 L49.08,6.58 L49.10,6.60 L49.24,6.73 L49.27,6.76 L49.40,6.90 L49.42,6.92 L49.54,7.07 L49.57,7.10 L49.68,7.25 L49.71,7.27 L49.81,7.43 L49.83,7.46 L49.94,7.62 L49.95,7.65 L50.05,7.82 L50.07,7.85 L50.15,8.02 L50.17,8.05 L50.24,8.22 L50.26,8.26 L50.32,8.43 L50.34,8.47 L50.40,8.65 L50.41,8.68 L50.46,8.86 L50.47,8.90 L50.51,9.08 L50.51,9.12 L50.55,9.31 L50.55,9.34 L50.58,9.53 L50.58,9.57ZM34.45,21.55 L34.53,21.53 L34.65,21.52 L34.72,21.51 L34.87,21.50 L34.91,21.50 L37.09,21.50 L37.13,21.50 L37.28,21.51 L37.35,21.52 L37.47,21.53 L37.55,21.55 L37.67,21.58 L37.74,21.60 L37.85,21.64 L37.92,21.67 L38.04,21.73 L38.10,21.76 L38.21,21.83 L38.27,21.87 L38.37,21.94 L38.43,21.99 L38.52,22.08 L38.57,22.13 L38.65,22.22 L38.70,22.28 L38.77,22.38 L38.81,22.44 L38.87,22.55 L38.91,22.62 L38.96,22.73 L38.99,22.80 L39.03,22.92 L39.05,22.99 L39.07,23.11 L39.09,23.19 L39.10,23.31 L39.11,23.38 L39.11,23.51 L39.11,23.58 L39.10,23.71 L39.09,23.78 L39.07,23.90 L39.05,23.98 L39.02,24.10 L39.00,24.17 L38.95,24.28 L38.92,24.35 L38.87,24.46 L38.83,24.53 L38.75,24.65 L38.73,24.68 L37.64,26.21 L37.62,26.24 L37.53,26.35 L37.48,26.41 L37.39,26.49 L37.34,26.55 L37.24,26.63 L37.18,26.67 L37.08,26.74 L37.01,26.78 L36.90,26.84 L36.84,26.87 L36.72,26.92 L36.65,26.95 L36.53,26.99 L36.46,27.00 L36.34,27.03 L36.26,27.04 L36.14,27.05 L36.06,27.06 L35.94,27.06 L35.86,27.05 L35.74,27.04 L35.66,27.03 L35.54,27.00 L35.47,26.99 L35.35,26.95 L35.28,26.92 L35.16,26.87 L35.10,26.84 L34.99,26.78 L34.92,26.74 L34.82,26.67 L34.76,26.63 L34.66,26.55 L34.61,26.49 L34.52,26.41 L34.47,26.35 L34.38,26.24 L34.36,26.21 L33.27,24.68 L33.25,24.65 L33.17,24.53 L33.13,24.46 L33.08,24.35 L33.05,24.28 L33.00,24.17 L32.98,24.10 L32.95,23.98 L32.93,23.90 L32.91,23.78 L32.90,23.71 L32.89,23.58 L32.89,23.51 L32.89,23.38 L32.90,23.31 L32.91,23.19 L32.93,23.11 L32.95,22.99 L32.97,22.92 L33.01,22.80 L33.04,22.73 L33.09,22.62 L33.13,22.55 L33.19,22.44 L33.23,22.38 L33.30,22.28 L33.35,22.22 L33.43,22.13 L33.48,22.08 L33.57,21.99 L33.63,21.94 L33.73,21.87 L33.79,21.83 L33.90,21.76 L33.96,21.73 L34.08,21.67 L34.15,21.64 L34.26,21.60 L34.33,21.58ZM30.59,9.76 L30.59,9.79 L30.60,9.98 L30.60,10.02 L30.59,10.21 L30.59,10.24 L30.58,10.43 L30.58,10.47 L30.55,10.66 L30.55,10.69 L30.51,10.88 L30.51,10.92 L30.47,11.10 L30.46,11.14 L30.41,11.32 L30.40,11.35 L30.34,11.53 L30.32,11.57 L30.26,11.74 L30.24,11.78 L30.17,11.95 L30.15,11.98 L30.07,12.15 L30.05,12.18 L29.95,12.35 L29.94,12.38 L29.83,12.54 L29.81,12.57 L29.71,12.73 L29.68,12.75 L29.57,12.90 L29.54,12.93 L29.42,13.08 L29.40,13.10 L29.27,13.24 L29.24,13.27 L29.10,13.40 L29.08,13.42 L28.93,13.54 L28.90,13.57 L28.75,13.68 L28.73,13.71 L28.57,13.81 L28.54,13.83 L28.38,13.94 L28.35,13.95 L28.18,14.05 L28.15,14.07 L27.98,14.15 L27.95,14.17 L27.78,14.24 L27.74,14.26 L27.57,14.32 L27.53,14.34 L27.35,14.40 L27.32,14.41 L27.14,14.46 L27.10,14.47 L26.92,14.51 L26.88,14.51 L26.69,14.55 L26.66,14.55 L26.47,14.58 L26.43,14.58 L26.24,14.59 L26.21,14.59 L26.02,14.60 L25.98,14.60 L25.79,14.59 L25.76,14.59 L25.57,14.58 L25.53,14.58 L25.34,14.55 L25.31,14.55 L25.12,14.51 L25.08,14.51 L24.90,14.47 L24.86,14.46 L24.68,14.41 L24.65,14.40 L24.47,14.34 L24.43,14.32 L24.26,14.26 L24.22,14.24 L24.05,14.17 L24.02,14.15 L23.85,14.07 L23.82,14.05 L23.65,13.95 L23.62,13.94 L23.46,13.83 L23.43,13.81 L23.27,13.71 L23.25,13.68 L23.10,13.57 L23.07,13.54 L22.92,13.42 L22.90,13.40 L22.76,13.27 L22.73,13.24 L22.60,13.10 L22.58,13.08 L22.46,12.93 L22.43,12.90 L22.32,12.75 L22.29,12.73 L22.19,12.57 L22.17,12.54 L22.06,12.38 L22.05,12.35 L21.95,12.18 L21.93,12.15 L21.85,11.98 L21.83,11.95 L21.76,11.78 L21.74,11.74 L21.68,11.57 L21.66,11.53 L21.60,11.35 L21.59,11.32 L21.54,11.14 L21.53,11.10 L21.49,10.92 L21.49,10.88 L21.45,10.69 L21.45,10.66 L21.42,10.47 L21.42,10.43 L21.41,10.24 L21.41,10.21 L21.40,10.02 L21.40,9.98 L21.41,9.79 L21.41,9.76 L21.42,9.57 L21.42,9.53 L21.45,9.34 L21.45,9.31 L21.49,9.12 L21.49,9.08 L21.53,8.90 L21.54,8.86 L21.59,8.68 L21.60,8.65 L21.66,8.47 L21.68,8.43 L21.74,8.26 L21.76,8.22 L21.83,8.05 L21.85,8.02 L21.93,7.85 L21.95,7.82 L22.05,7.65 L22.06,7.62 L22.17,7.46 L22.19,7.43 L22.29,7.27 L22.32,7.25 L22.43,7.10 L22.46,7.07 L22.58,6.92 L22.60,6.90 L22.73,6.76 L22.76,6.73 L22.90,6.60 L22.92,6.58 L23.07,6.46 L23.10,6.43 L23.25,6.32 L23.27,6.29 L23.43,6.19 L23.46,6.17 L23.62,6.06 L23.65,6.05 L23.82,5.95 L23.85,5.93 L24.02,5.85 L24.05,5.83 L24.22,5.76 L24.26,5.74 L24.43,5.68 L24.47,5.66 L24.65,5.60 L24.68,5.59 L24.86,5.54 L24.90,5.53 L25.08,5.49 L25.12,5.49 L25.31,5.45 L25.34,5.45 L25.53,5.42 L25.57,5.42 L25.76,5.41 L25.79,5.41 L25.98,5.40 L26.02,5.40 L26.21,5.41 L26.24,5.41 L26.43,5.42 L26.47,5.42 L26.66,5.45 L26.69,5.45 L26.88,5.49 L26.92,5.49 L27.10,5.53 L27.14,5.54 L27.32,5.59 L27.35,5.60 L27.53,5.66 L27.57,5.68 L27.74,5.74 L27.78,5.76 L27.95,5.83 L27.98,5.85 L28.15,5.93 L28.18,5.95 L28.35,6.05 L28.38,6.06 L28.54,6.17 L28.57,6.19 L28.73,6.29 L28.75,6.32 L28.90,6.43 L28.93,6.46 L29.08,6.58 L29.10,6.60 L29.24,6.73 L29.27,6.76 L29.40,6.90 L29.42,6.92 L29.54,7.07 L29.57,7.10 L29.68,7.25 L29.71,7.27 L29.81,7.43 L29.83,7.46 L29.94,7.62 L29.95,7.65 L30.05,7.82 L30.07,7.85 L30.15,8.02 L30.17,8.05 L30.24,8.22 L30.26,8.26 L30.32,8.43 L30.34,8.47 L30.40,8.65 L30.41,8.68 L30.46,8.86 L30.47,8.90 L30.51,9.08 L30.51,9.12 L30.55,9.31 L30.55,9.34 L30.58,9.53 L30.58,9.57Z"/>
+            </g>
+          </svg>
+        </div>
+        <div class="texto surge">
+          <span class="rotulo">Achou o coelho?</span>
+          <h2 id="t-coelho">O coelho é o S que gerou a marca.</h2>
+          <p>A palavra inteira cabe no hexágono: S, U, B, L e U, cada letra dividindo traços com a outra, numa grade de 60°.</p>
+          <p>Tudo começou pelo S, ainda na escola. No vazio entre as letras mora um coelho: as duas orelhas no alto, os olhos e o nariz dentro do U. Quem vê uma vez não deixa de ver.</p>
+          <button class="botao vazio" type="button" id="mostrar-coelho" aria-pressed="false" aria-controls="palco">Mostrar o coelho</button>
         </div>
       </div>
     </section>
 
-    <section class="wrap" aria-labelledby="t-sigla">
-      <p class="rotulo">A regra da casa</p>
-      <h2 id="t-sigla">O que é S.U.B.L.U.</h2>
-      <ul class="sigla">
-        <li><b>S</b><strong>Simples</strong><span>Abre e você já entende.</span></li>
-        <li><b>U</b><strong>Útil</strong><span>Resolve algo de verdade.</span></li>
-        <li><b>B</b><strong>Bonito</strong><span>Dá vontade de usar.</span></li>
-        <li><b>L</b><strong>Leve</strong><span>Rápido, sem excesso.</span></li>
-        <li><b>U</b><strong>Único</strong><span>Tem um jeito próprio.</span></li>
-      </ul>
-    </section>
-
-    <section id="apps" class="wrap" aria-labelledby="t-apps">
-      <p class="rotulo">Feitos aqui</p>
-      <h2 id="t-apps">Nossos apps e ferramentas</h2>
-      <div class="lista">
-        <a class="app" href="https://poscredito.sublu.com.br/">
-          <img src="poscredito.svg" alt="" width="68" height="68" />
-          <span class="meio">
-            <span class="tipo">App</span>
-            <strong>Pós-Crédito</strong>
-            <span class="sobre">Seus filmes, séries e animes, episódio por episódio. Estatísticas, retrospectiva do ano e assistir junto.</span>
-          </span>
-          <span class="ir" aria-hidden="true">→</span>
-        </a>
-        <a class="app" href="calculadora/">
-          <svg viewBox="0 0 72 72" aria-hidden="true"><rect x=".5" y=".5" width="71" height="71" rx="18" fill="#0e2019" stroke="#1d3a30"/><circle cx="36" cy="36" r="22" fill="none" stroke="#1d3a30" stroke-width="7"/><circle cx="36" cy="36" r="22" fill="none" stroke="#34d399" stroke-width="7" stroke-linecap="round" stroke-dasharray="104 139" transform="rotate(-90 36 36)"/><text x="36" y="42" text-anchor="middle" font-size="17" font-weight="600" fill="#eef5f1" font-family="Outfit,system-ui,sans-serif">78</text></svg>
-          <span class="meio">
-            <span class="tipo">Ferramenta</span>
-            <strong>Calculadora de prompt</strong>
-            <span class="sobre">Cole seu pedido para o Claude e veja a nota, o que falta e qual modelo e esforço usar para gastar menos.</span>
-          </span>
-          <span class="ir" aria-hidden="true">→</span>
-        </a>
-      </div>
-      <div class="links">
-        <a href="https://poscredito.sublu.com.br/#/privacidade">Privacidade do Pós-Crédito</a>
-        <a href="https://poscredito.sublu.com.br/#/termos">Termos de uso</a>
-      </div>
-      <div class="quintal">
-        <p>O próximo app ainda está no quintal. 🌱</p>
-        <p>Pode aparecer a qualquer momento, do nada, igual à palavra.</p>
+    <section class="fecho" id="contato" aria-labelledby="t-contato">
+      <div class="wrap surge">
+        <img class="mono" src="marca/sublu-monograma.svg" alt="" width="201" height="228" />
+        <h2 id="t-contato">O próximo app ainda está no quintal. 🌱</h2>
+        <p>Pode aparecer a qualquer momento, do nada, igual à palavra. Tem uma ideia ou uma dor do dia a dia? Conta pra gente.</p>
+        <div class="botoes">
+          <a class="botao cheio" href="mailto:contato@sublu.com.br">contato@sublu.com.br <span class="seta" aria-hidden="true">→</span></a>
+        </div>
+        <span class="faisca" aria-hidden="true"><svg viewBox="-24 -24 48 48"><path fill="currentColor" d="M0,-22 Q5,-5 22,0 Q5,5 0,22 Q-5,5 -22,0 Q-5,-5 0,-22 Z"/></svg></span>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
-      <div class="assina">
-        <img src="marca/sublu-monograma.svg" alt="" width="201" height="228" />
-        <span>© <span id="ano">2026</span> Sublu · Apps simples, úteis e bonitos</span>
+      <div class="grade-rodape">
+        <div>
+          <a class="logo" href="./" aria-label="Sublu, página inicial"><img src="marca/sublu-logo-horizontal.svg" alt="Sublu" width="509" height="202" /></a>
+          <p class="lema">Simples · Útil · Bonito · Leve · Único</p>
+        </div>
+        <div>
+          <h3>Apps</h3>
+          <ul>
+            <li><a href="https://poscredito.sublu.com.br/">Pós-Crédito</a></li>
+            <li><a href="calculadora/">Calculadora de prompt</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Sublu</h3>
+          <ul>
+            <li><a href="#historia">De onde veio</a></li>
+            <li><a href="#regra">A regra S.U.B.L.U.</a></li>
+            <li><a href="mailto:contato@sublu.com.br">contato@sublu.com.br</a></li>
+          </ul>
+        </div>
       </div>
-      <nav aria-label="Rodapé">
-        <a href="calculadora/">Calculadora de prompt</a>
-        <a href="mailto:contato@sublu.com.br">contato@sublu.com.br</a>
-      </nav>
+      <div class="fim">
+        <span>© <span id="ano">2026</span> Sublu. Feito em casa.</span>
+        <span><a href="https://poscredito.sublu.com.br/#/privacidade">Privacidade</a> · <a href="https://poscredito.sublu.com.br/#/termos">Termos</a></span>
+      </div>
     </div>
   </footer>
 
   <script>
-    document.getElementById('ano').textContent = new Date().getFullYear();
-    // A faísca: um toque solta brilhos dourados, do nada, como a palavra.
     (function () {
-      var f = document.querySelector('.faisca');
+      var doc = document.documentElement;
       var calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById('ano').textContent = new Date().getFullYear();
+
+      // Topo ganha uma linha quando a página rola
+      var topo = document.querySelector('.topo');
+      var marcar = function () { topo.classList.toggle('rolou', window.scrollY > 8); };
+      marcar(); window.addEventListener('scroll', marcar, { passive: true });
+
+      // Revelar as seções ao rolar
+      if (!calmo && 'IntersectionObserver' in window) {
+        doc.classList.add('js');
+        var io = new IntersectionObserver(function (es) {
+          es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); } });
+        }, { rootMargin: '0px 0px -8% 0px' });
+        document.querySelectorAll('.surge').forEach(function (el) { io.observe(el); });
+      }
+
+      // Achou o coelho? O botão acende o vazio do monograma.
+      var b = document.getElementById('mostrar-coelho'), palco = document.getElementById('palco');
+      b.addEventListener('click', function () {
+        var on = palco.classList.toggle('mostra');
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.textContent = on ? 'Esconder o coelho' : 'Mostrar o coelho';
+      });
+
+      // A faísca: um toque solta brilhos dourados, do nada, como a palavra.
+      var f = document.querySelector('h1 .faisca');
       if (!f || calmo) return;
       var forma = f.querySelector('svg').outerHTML;
       f.addEventListener('click', function () {
         for (var i = 0; i < 7; i++) {
-          var b = document.createElement('span');
-          var a = Math.PI * 2 * i / 7 + Math.random() * .6;
-          var d = 26 + Math.random() * 22;
-          b.className = 'brilho';
-          b.style.setProperty('--x', Math.cos(a) * d + 'px');
-          b.style.setProperty('--y', Math.sin(a) * d + 'px');
-          b.innerHTML = forma;
-          f.appendChild(b);
-          setTimeout(b.remove.bind(b), 900);
+          var s = document.createElement('span');
+          var a = Math.PI * 2 * i / 7 + Math.random() * .6, d = 26 + Math.random() * 22;
+          s.className = 'brilho';
+          s.style.setProperty('--x', Math.cos(a) * d + 'px');
+          s.style.setProperty('--y', Math.sin(a) * d + 'px');
+          s.innerHTML = forma;
+          f.appendChild(s);
+          setTimeout(s.remove.bind(s), 900);
         }
       });
     })();
