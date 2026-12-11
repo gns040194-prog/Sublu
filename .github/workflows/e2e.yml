@@ -1,0 +1,27 @@
+name: Testes e2e do site
+on:
+  pull_request:
+    paths: ['index.html', 'marca/**', 'tests/e2e/**', 'playwright.config.js', 'package.json', 'package-lock.json', '.github/workflows/e2e.yml']
+  push:
+    branches: [main]
+    paths: ['index.html', 'marca/**', 'tests/e2e/**', 'playwright.config.js', 'package.json', 'package-lock.json']
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-fotos-e-relatorio
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 14
