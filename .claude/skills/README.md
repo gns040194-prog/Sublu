@@ -14,10 +14,15 @@ A identidade Sublu continua mandando: quando uma skill disser outra coisa sobre 
 | `interface-review` | Revisa uma mudança (branch, PR ou arquivos alterados) atrás de problemas de interface. Só roda quando você chama `/interface-review` | Jakub Krehel | github.com/jakubkrehel/skills, `skills/interface-review` (db4bc36) |
 | `better-interface` | Junta a revisão num relatório só; o `interface-review` depende dela | Jakub Krehel | github.com/jakubkrehel/skills, `skills/better-interface` (db4bc36) |
 | `better-layout` | Agrupamento, alinhamento e layout que aguenta tela pequena e textos maiores | Jakub Krehel | github.com/jakubkrehel/skills, `skills/better-layout` (db4bc36) |
+| `better-accessibility` | Teclado, foco, leitor de tela, formulários e zoom, pelas regras WCAG 2.2 | Jakub Krehel | github.com/jakubkrehel/skills, `skills/better-accessibility` (db4bc36) |
+| `better-writing` | Textos da interface: botões, erros, telas vazias e confirmações | Jakub Krehel | github.com/jakubkrehel/skills, `skills/better-writing` (db4bc36) |
+| `better-typography` | Como o texto aparece: escala de tamanhos, entrelinha, quebra e pontuação | Jakub Krehel | github.com/jakubkrehel/skills, `skills/better-typography` (db4bc36) |
+| `better-colors` | Paleta, nomes de cores e contraste medido | Jakub Krehel | github.com/jakubkrehel/skills, `skills/better-colors` (db4bc36) |
+| `better-ui` | Acabamento de cantos, sombras, alinhamento visual e ícones | Jakub Krehel | github.com/jakubkrehel/skills, `skills/better-ui` (db4bc36) |
+| `better-motion` | Quando animar e com quais valores: duração, curva, entrada e saída | Jakub Krehel | github.com/jakubkrehel/skills, `skills/better-motion` (db4bc36) |
 
 Ficaram de fora de propósito:
 - As 25 receitas de estilo do `web-design-engineer` (`references/style-recipes/`). A skill só lê quando alguém pede um estilo de marca famosa ("estilo Linear").
-- As outras skills de revisão do Jakub (`better-accessibility`, `better-writing`, `better-typography`, `better-colors`, `better-ui`, `better-motion`). Sem elas, a revisão marca essas áreas como "Not reviewed".
 - As skills `choreograph` e `pick-ui-library` do Emil, que `animate` e `emil-design-eng` citam de passagem.
 - Os arquivos `agents/openai.yaml`, que são do Codex e não do Claude.
 
