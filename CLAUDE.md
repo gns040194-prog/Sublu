@@ -16,6 +16,7 @@ Valor central: a Sublu é **espontânea**. O nome nasceu num corredor de escola,
 - Painel e calculadora usam `marca/sublu-monograma.svg` + `marca/sublu-wordmark.svg` no topo e `marca/favicon.svg`. Os arquivos antigos da raiz (`sublu-icon*.svg`, `sublu-wordmark*.svg`, `sublu-icon.png`) não são mais usados pelas páginas, mas ficam porque links de fora podem apontar para eles.
 - Skills de design de terceiros ficam em `.claude/skills/` (lista e origem no `README.md` de lá). Elas ajudam no processo, mas não mudam a marca: se uma delas pedir outra fonte, outra cor, fundo sem brilho ou mexer no logo, vale esta seção e o guia.
 - Toda mudança na página inicial roda `node testes/site.js` (também roda no GitHub em todo PR): confere arquivos, textos da história, que o desenho do coelho usa o mesmo monograma de `marca/` e que o Dourado não entra no logo.
+- O que só aparece na tela (texto sobre o monograma, tamanho de toque, leitor de tela) fica nos testes e2e em `tests/e2e/` (Playwright, roda no GitHub em todo PR que mexe na home). Para rodar no computador: `npm ci && npx playwright install chromium && npm run e2e`. Toda correção ou recurso novo da home ganha um teste lá.
 
 ## Painel (`/painel`)
 Página estática que lê os números de cada app da Sublu (seletor de projeto). Projetos ficam em `painel/projetos.js`
