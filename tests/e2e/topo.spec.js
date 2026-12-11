@@ -45,7 +45,8 @@ test.describe('texto do topo não fica em cima do monograma verde', () => {
       await page.screenshot({ path: info.outputPath(`topo-${largura}.png`) });
       // Pode encostar só se o monograma estiver apagado (32%, como no celular): aí o texto segue legível.
       if (corte.opacidade > 0.32) {
-        expect(emCima.map(c => c.quem), `texto sobre o monograma em ${largura}px`).toEqual([]);
+        const r = c => `${c.quem} x${Math.round(c.x)}-${Math.round(c.x + c.w)} y${Math.round(c.y)}-${Math.round(c.y + c.h)}`;
+        expect(emCima.map(r), `texto sobre o monograma em ${largura}px (monograma: ${r({ quem: 'corte', ...corte })})`).toEqual([]);
       }
       // E nenhuma linha passa da largura da tela.
       for (const c of caixas) expect(c.x + c.w, `${c.quem} sai da tela`).toBeLessThanOrEqual(largura);
