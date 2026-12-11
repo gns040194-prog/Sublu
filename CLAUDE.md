@@ -14,6 +14,7 @@ Valor central: a Sublu é **espontânea**. O nome nasceu num corredor de escola,
 - Grafismos do guia usados no site: grade de 60° (`marca/grade-60.svg`), colmeia de hexágonos (`marca/hexagonos.svg`), o coelho (`marca/coelho.svg`, o vazio do monograma, para selo), a faísca dourada e "o corte" (monograma gigante saindo da tela, mostrando pelo menos dois terços dele).
 - Arquivos oficiais em `marca/` (cópia da identidade v3 com coelho): `sublu-logo-horizontal.svg` (topo e rodapé), `sublu-monograma.svg`, `sublu-wordmark.svg`, `favicon.svg`, `icone-180.png` (atalho no iPhone), `og-sublu.png` (prévia de link, 1200x630). `favicon.ico` fica na raiz.
 - Painel e calculadora usam `marca/sublu-monograma.svg` + `marca/sublu-wordmark.svg` no topo e `marca/favicon.svg`. Os arquivos antigos da raiz (`sublu-icon*.svg`, `sublu-wordmark*.svg`, `sublu-icon.png`) não são mais usados pelas páginas, mas ficam porque links de fora podem apontar para eles.
+- Skills de design de terceiros ficam em `.claude/skills/` (lista e origem no `README.md` de lá). Elas ajudam no processo, mas não mudam a marca: se uma delas pedir outra fonte, outra cor, fundo sem brilho ou mexer no logo, vale esta seção e o guia.
 - Toda mudança na página inicial roda `node testes/site.js` (também roda no GitHub em todo PR): confere arquivos, textos da história, que o desenho do coelho usa o mesmo monograma de `marca/` e que o Dourado não entra no logo.
 
 ## Painel (`/painel`)
