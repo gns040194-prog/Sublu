@@ -49,7 +49,7 @@
     a:focus-visible, button:focus-visible { outline: 2px solid var(--esm-clara); outline-offset: 3px; border-radius: 10px; }
     .pular { position: absolute; left: -999px; top: 8px; background: var(--esm-clara); color: var(--noite); padding: 8px 14px; border-radius: 10px; font-weight: 500; z-index: 50; }
     .pular:focus { left: 12px; }
-    .wrap { max-width: var(--largura); margin: 0 auto; padding: 0 max(5vw, 20px); }
+    .wrap { max-width: var(--largura); margin: 0 auto; padding: 0 max(5vw, 20px, env(safe-area-inset-right)) 0 max(5vw, 20px, env(safe-area-inset-left)); }
 
     h1, h2, h3 { font-family: var(--titulo); font-weight: 600; letter-spacing: -.02em; line-height: 1.06; margin: 0; text-wrap: balance; }
     .rotulo { display: block; font: 600 13px/1.2 var(--titulo); letter-spacing: .22em; text-transform: uppercase; color: var(--esm-clara); margin: 0 0 18px; }
@@ -92,8 +92,11 @@
     .abertura .conteudo { padding: clamp(56px, 10vw, 120px) 0 clamp(64px, 9vw, 112px); max-width: 640px; }
     h1 { font-size: clamp(44px, 7.4vw, 88px); }
     h1 .verde { color: var(--esm-clara); }
-    h1 .faisca { width: .42em; height: .42em; vertical-align: .62em; margin-left: .08em; background: none; border: 0; padding: 0; cursor: pointer; position: relative; }
-    h1 .faisca svg { animation: piscar 4s ease-in-out infinite; }
+    /* O título e a faísca andam juntos, mas o botão fica fora do h1: o leitor de tela lê só o título. */
+    .abertura .titulo { font: 600 clamp(44px, 7.4vw, 88px)/1.06 var(--titulo); letter-spacing: -.02em; text-wrap: balance; }
+    .abertura .titulo h1 { display: inline; font: inherit; letter-spacing: inherit; }
+    .abertura .faisca { font: inherit; display: inline-grid; place-items: center; width: max(24px, .5em); height: max(24px, .5em); vertical-align: .58em; margin-left: .02em; background: none; border: 0; padding: 0; cursor: pointer; position: relative; }
+    .abertura .faisca svg { width: .42em; height: .42em; animation: piscar 4s ease-in-out 1 both; }
     @keyframes piscar { 0%, 72%, 100% { transform: scale(1) rotate(0); } 82% { transform: scale(1.3) rotate(18deg); } 91% { transform: scale(.92) rotate(0); } }
     .brilho svg { animation: none !important; }
     .brilho { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; color: var(--dourado); pointer-events: none; animation: voar .8s ease-out forwards; }
@@ -125,7 +128,8 @@
     .app.quintal { background: transparent; border-style: dashed; }
     .app.quintal .icone { display: grid; place-items: center; border: 1px dashed var(--linha); border-radius: 18px; }
     .app.quintal .icone .faisca { width: 26px; height: 26px; }
-    .app.quintal .icone .faisca svg { animation: piscar 4s ease-in-out infinite; }
+    .app.quintal .icone .faisca svg { animation: piscar 4s ease-in-out 1 both; }
+    .js .app.quintal:not(.visto) .icone .faisca svg { animation: none; }
     .letras-miudas { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 18px; font-size: 14px; color: var(--salvia); }
     .letras-miudas a { text-decoration-color: var(--linha); text-underline-offset: 3px; }
     .letras-miudas a:hover { color: var(--nevoa); }
@@ -195,6 +199,14 @@
     .js .surge { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
     .js .surge.visto { opacity: 1; transform: none; }
 
+    /* O texto do topo termina antes do monograma: Sálvia sobre o verde não se lê (1,14:1). */
+    @media (min-width: 1000px) {
+      .abertura .conteudo { max-width: min(640px, calc(100vw - min(56vw, 700px) + min(14vw, 190px) - max(0px, (100vw - var(--largura)) / 2) - max(5vw, 20px) - 32px)); }
+    }
+    /* No tablet não sobra espaço ao lado: o monograma fica apagado como no celular. */
+    @media (min-width: 721px) and (max-width: 999px) {
+      .abertura .corte { opacity: .32; }
+    }
     @media (max-width: 980px) {
       .apps { grid-template-columns: 1fr; }
       .app { min-height: 0; }
@@ -216,6 +228,7 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
       .js .surge { opacity: 1; transform: none; }
+      .brilho { transform: translate(var(--x), var(--y)) scale(.6); }
     }
   </style>
 </head>
@@ -241,7 +254,7 @@
       <div class="wrap">
         <div class="conteudo">
           <span class="rotulo">Nasceu do nada. E ficou.</span>
-          <h1>Apps simples, <span class="verde">úteis</span> e bonitos.<button class="faisca" type="button" aria-label="Soltar uma faísca"><svg viewBox="-24 -24 48 48" aria-hidden="true"><path fill="currentColor" d="M0,-22 Q5,-5 22,0 Q5,5 0,22 Q-5,5 -22,0 Q-5,-5 0,-22 Z"/></svg></button></h1>
+          <div class="titulo"><h1>Apps simples, <span class="verde">úteis</span> e bonitos.</h1><button class="faisca" type="button" aria-label="Soltar uma faísca"><svg viewBox="-24 -24 48 48" aria-hidden="true"><path fill="currentColor" d="M0,-22 Q5,-5 22,0 Q5,5 0,22 Q-5,5 -22,0 Q-5,-5 0,-22 Z"/></svg></button></div>
           <p class="lead">Feitos em casa, para resolver coisas reais do dia a dia. Se for útil para a gente, talvez seja para você também.</p>
           <div class="botoes">
             <a class="botao cheio" href="#apps">Ver os apps <span class="seta" aria-hidden="true">→</span></a>
@@ -433,8 +446,9 @@
       });
 
       // A faísca: um toque solta brilhos dourados, do nada, como a palavra.
-      var f = document.querySelector('h1 .faisca');
-      if (!f || calmo) return;
+      // Com "reduzir movimento" os brilhos aparecem parados e somem, sem voar.
+      var f = document.querySelector('.abertura .faisca');
+      if (!f) return;
       var forma = f.querySelector('svg').outerHTML;
       f.addEventListener('click', function () {
         for (var i = 0; i < 7; i++) {
