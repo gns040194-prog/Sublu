@@ -42,7 +42,7 @@ test.describe('texto do topo não fica em cima do monograma verde', () => {
       });
       const caixas = await caixasDoTexto(page);
       const emCima = caixas.filter(c => cruza(c, corte));
-      await page.screenshot({ path: info.outputPath(`topo-${largura}.png`) });
+      await page.screenshot({ path: info.outputPath(`topo-${largura}.jpg`), type: 'jpeg', quality: 70 });
       // Pode encostar só se o monograma estiver apagado (32%, como no celular): aí o texto segue legível.
       if (corte.opacidade > 0.32) {
         const r = c => `${c.quem} x${Math.round(c.x)}-${Math.round(c.x + c.w)} y${Math.round(c.y)}-${Math.round(c.y + c.h)}`;
