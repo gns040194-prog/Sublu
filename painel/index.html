@@ -84,7 +84,7 @@
         <a class="brand" href="../"><img class="i" src="../marca/sublu-monograma.svg" alt=""><img class="w" src="../marca/sublu-wordmark.svg" alt="Sublu"></a>
         <span class="tag">Painel</span>
         <span class="grow"></span>
-        <label class="proj"><img src="${esc(proj.icone)}" alt=""><select id="sel" aria-label="Projeto">${PROJETOS.map((p) => `<option value="${p.id}" ${p.id === proj.id ? 'selected' : ''}>${esc(p.nome)}</option>`).join('')}</select></label>
+        <label class="proj"><img src="${esc(proj.iconePequeno || proj.icone)}" alt=""><select id="sel" aria-label="Projeto">${PROJETOS.map((p) => `<option value="${p.id}" ${p.id === proj.id ? 'selected' : ''}>${esc(p.nome)}</option>`).join('')}</select></label>
         ${user ? `<button class="link" id="sair">Sair</button>` : ''}
       </header>`
     function bindHeader() {
