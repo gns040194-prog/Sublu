@@ -6,6 +6,7 @@ export const PROJETOS = [
     id: 'poscredito',
     nome: 'Pós-Crédito',
     icone: '../poscredito.svg',
+    iconePequeno: '../poscredito-pequeno.svg', // até 48 px
     app: 'https://poscredito.sublu.com.br',
     supabaseUrl: 'https://nkbhczojcednyzczbbkv.supabase.co',
     anon: 'sb_publishable_QzTc3OGt7LP0RhhESrdq9Q_jItgEj9o',
