@@ -58,6 +58,9 @@
     .login { max-width: 380px; margin: 10vh auto; display: flex; flex-direction: column; gap: 10px; text-align: center; }
     .login input { width: 100%; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); padding: 11px 12px; }
     .err { color: var(--bad); }
+    .caminho .rows li > span { flex: 1; }
+    .trilho { display: block; height: 4px; margin-top: 6px; border-radius: 99px; background: var(--surface2); overflow: hidden; }
+    .trilho i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
     .hint { margin-top: 18px; padding: 12px 14px; border-radius: 14px; border: 1px dashed var(--line); color: var(--muted); font-size: 13.5px; }
   </style>
 </head>
@@ -66,6 +69,7 @@
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm'
     import { PROJETOS } from './projetos.js'
+    import { resumoCaminho, caminhoHtml } from './caminho.js'
 
     const $ = (s) => document.querySelector(s)
     const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
@@ -161,6 +165,7 @@
         <div id="entrada"></div>
         <div id="divulgacao"></div>
         <div id="visitante"></div>
+        <div id="caminho"></div>
         <div class="two">
           <div class="card"><b>Pessoas ativas por dia</b> <span class="muted xs">· últimos 60 dias</span>${bars(d, 'ativos', (x) => fmtD(x.dia))}<div class="axis"><span>${d[0] ? fmtD(d[0].dia) : ''}</span><span>hoje</span></div></div>
           <div class="card"><b>Contas novas por semana</b> <span class="muted xs">· 12 semanas</span>${bars(s.novos_semanas || [], 'novos', (x) => 'semana de ' + fmtD(x.semana))}<div class="axis"><span>12 sem. atrás</span><span>esta semana</span></div></div>
@@ -197,6 +202,7 @@
       loadEntrada()
       loadDivulgacao()
       loadVisitante()
+      loadCaminho()
       document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { fbStatus = b.dataset.st; dashboard(user) }))
       loadFeedback()
     }
@@ -271,6 +277,16 @@
           ${c.motivos ? `<p class="muted xs">Contas criadas por motivo: ${Object.entries(c.motivos).map(([k, v]) => `${esc(MOTIVO[k] || k)} ${n(v)}`).join(' · ')}</p>` : ''}
         </div>
         <p class="muted xs">Visita conta uma vez por aba; pedido de conta conta uma vez por motivo em cada aba. Nada identifica quem visitou. Se as contas a cada 100 visitas não passarem de 18, vale desligar o modo visitante.</p>`
+    }
+
+    // Caminho até a conta (opcional): toques de quem está sem conta em "Criar conta grátis" e "Entrar", por botão e por dia.
+    // Só totais, sem saber quem tocou. Some se o app não tiver a função admin_visitor_path.
+    async function loadCaminho() {
+      const { data: s, error } = await sb.rpc('admin_visitor_path')
+      const box = $('#caminho')
+      if (error || !box || !s) return
+      const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
+      box.innerHTML = caminhoHtml(resumoCaminho(s, hoje), { n, esc, bars, fmtD })
     }
 
     async function loadFeedback() {

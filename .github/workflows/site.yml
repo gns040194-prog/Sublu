@@ -1,7 +1,7 @@
 name: Testes do site
 on:
   pull_request:
-    paths: ['index.html', 'marca/**', 'favicon.ico', 'testes/**', 'painel/index.html', 'calculadora/index.html']
+    paths: ['index.html', 'marca/**', 'favicon.ico', 'testes/**', 'painel/**', 'calculadora/index.html']
   push:
     branches: [main]
     paths: ['index.html', 'marca/**', 'favicon.ico', 'testes/**']
@@ -14,3 +14,4 @@ jobs:
         with:
           node-version: 20
       - run: node testes/site.js
+      - run: node testes/painel.mjs
