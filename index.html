@@ -111,7 +111,7 @@
     .cabeca { max-width: 760px; margin-bottom: clamp(32px, 5vw, 56px); }
 
     /* Apps: uma casa, vários apps */
-    .apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .app { position: relative; display: flex; flex-direction: column; gap: 18px; background: var(--mata); border: 1px solid var(--linha); border-radius: var(--raio); padding: 28px; text-decoration: none; min-height: 300px; transition: transform .25s ease, border-color .25s ease, background .25s ease; overflow: hidden; }
     a.app:hover { transform: translateY(-4px); border-color: var(--esm); background: var(--mata2); }
     .app .icone { width: 64px; height: 64px; }
@@ -281,6 +281,14 @@
             </div>
             <div class="pe"><span class="selo">Um app Sublu</span><span class="ir" aria-hidden="true">→</span></div>
           </a>
+          <div class="app surge">
+            <span class="icone"><img src="marcapagina/simbolo.svg" alt="" width="64" height="64" /></span>
+            <div>
+              <h3>Marcapágina</h3>
+              <p>Seus livros, página por página. Leia antes da estreia: o livro antes do filme ou da série chegar.</p>
+            </div>
+            <div class="pe"><span class="selo">Em construção</span></div>
+          </div>
           <div class="app quintal surge">
             <span class="icone"><span class="faisca"><svg viewBox="-24 -24 48 48" aria-hidden="true"><path fill="currentColor" d="M0,-22 Q5,-5 22,0 Q5,5 0,22 Q-5,5 -22,0 Q-5,-5 0,-22 Z"/></svg></span></span>
             <div>
