@@ -10,5 +10,13 @@ export const PROJETOS = [
     app: 'https://poscredito.sublu.com.br',
     supabaseUrl: 'https://nkbhczojcednyzczbbkv.supabase.co',
     anon: 'sb_publishable_QzTc3OGt7LP0RhhESrdq9Q_jItgEj9o',
+    // Links de divulgação (página Divulgação): um por rede. id = o que vai no ?de= do link (minúsculas, números e hífen).
+    // Para pôr ou tirar uma rede, mude só esta lista. Não troque o id de uma rede já usada (a contagem é pelo id).
+    redes: [
+      { id: 'instagram', nome: 'Instagram' },
+      { id: 'facebook', nome: 'Facebook' },
+      { id: 'tiktok', nome: 'TikTok' },
+      { id: 'whatsapp', nome: 'WhatsApp' },
+    ],
   },
 ]

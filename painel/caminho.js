@@ -34,6 +34,7 @@ export function caminhoHtml(r, ui) {
   const max = Math.max(1, ...r.passos.map((x) => x.n))
   return `
         <h2>Caminho até a conta · 30 dias</h2>
+        <p class="ajuda">Para que serve: ver em qual botão as pessoas tocam antes de criar a conta. Muitos toques e poucas contas mostram que elas desistem na tela de entrar.</p>
         <div class="grid">
           <div class="card kpi"><b>${n(r.total)}</b><span>toques sem conta nos botões de criar conta ou entrar</span></div>
           <div class="card kpi"><b>${n(r.contas)}</b><span>contas criadas vindo do uso sem conta</span></div>
@@ -42,5 +43,5 @@ export function caminhoHtml(r, ui) {
           <ul class="rows">${r.passos.map((x) => `<li><span>${esc(x.rotulo)}<span class="trilho"><i style="width:${Math.round((100 * x.n) / max)}%"></i></span></span><b>${n(x.n)}</b></li>`).join('')}</ul>
         </div>
         ${r.dias.length ? `<div class="card" style="margin-top:10px"><b>Toques por dia</b> <span class="muted xs">· toque ou passe o mouse numa barra para ver o dia</span>${bars(r.dias, 'n', (x) => `${fmtD(x.dia)} · toques`)}<div class="axis"><span>${fmtD(r.dias[0].dia)}</span><span>hoje</span></div></div>` : ''}
-        <p class="muted xs">Cada botão conta uma vez por aba, só de quem está sem conta, e nada identifica quem tocou. Muitos toques e poucas contas mostram que a pessoa desiste na tela de entrar.</p>`
+        <p class="muted xs">Cada botão conta uma vez por aba, só de quem está sem conta, e nada identifica quem tocou.</p>`
 }
