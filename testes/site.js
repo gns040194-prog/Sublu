@@ -51,5 +51,13 @@ for (const p of ['painel/index.html', 'calculadora/index.html']) {
     ok(fs.existsSync(path.join(raiz, m[1])), p + ' acha ../' + m[1]);
 }
 
+// 6. Topo da home (lote 1 do plano de correções). O que só aparece na tela fica em tests/e2e/topo.spec.js.
+const h1 = (html.match(/<h1[\s\S]*?<\/h1>/) || [''])[0];
+ok(h1 && !/<button/.test(h1), 'o título (h1) não tem botão dentro');
+ok(/<\/h1><button class="faisca"[^>]*aria-label="Soltar uma faísca"/.test(html), 'a faísca é um botão logo depois do título, com nome');
+ok(!/piscar[^;]*infinite/.test(html), 'nenhuma faísca pisca para sempre');
+ok(/\.wrap \{[^}]*env\(safe-area-inset-left\)[^}]*\}/.test(html) && /\.wrap \{[^}]*env\(safe-area-inset-right\)[^}]*\}/.test(html), 'as margens respeitam o entalhe do iPhone deitado');
+ok(!/if \(!f \|\| calmo\) return/.test(html), 'a faísca responde também com "reduzir movimento"');
+
 console.log(falhas ? `\n${falhas} problema(s).` : '\nTudo certo.');
 process.exit(falhas ? 1 : 0);
