@@ -51,5 +51,18 @@ for (const p of ['painel/index.html', 'calculadora/index.html']) {
     ok(fs.existsSync(path.join(raiz, m[1])), p + ' acha ../' + m[1]);
 }
 
+// 6. Chamada de testadores do Pós-Crédito (temporária): os dois links, a frase oficial e a assinatura "por Sublu" em arquivo.
+const faixa = (html.match(/<section class="testadores"[\s\S]*?<\/section>/) || [''])[0];
+ok(faixa !== '', 'faixa de testadores presente no topo');
+ok(html.indexOf('class="testadores"') < html.indexOf('class="abertura"'), 'faixa de testadores vem antes da abertura');
+ok(faixa.includes('href="https://groups.google.com/g/testadores-poscredito"'), 'passo 1 leva ao grupo de testadores');
+ok(faixa.includes('href="https://play.google.com/apps/testing/br.com.sublu.poscredito"'), 'passo 2 leva ao teste na Google Play');
+ok(faixa.indexOf('testadores-poscredito') < faixa.indexOf('apps/testing'), 'o grupo vem antes do teste');
+ok(faixa.includes('100% gratuito, estamos em fase de testes'), 'frase oficial de gratuidade');
+ok(faixa.includes('14 dias'), 'avisa que é preciso ficar 14 dias');
+ok(/<img src="marca\/por-sublu\.svg" alt="por Sublu"/.test(faixa), 'assinatura por Sublu é o arquivo oficial, não texto');
+ok(!/teste grátis|assista grátis/i.test(html), 'nunca "teste grátis" nem "assista grátis"');
+ok(!faixa.toLowerCase().includes('#fbbf24'), 'faixa sem Dourado (o da abertura fica sendo o único)');
+
 console.log(falhas ? `\n${falhas} problema(s).` : '\nTudo certo.');
 process.exit(falhas ? 1 : 0);
