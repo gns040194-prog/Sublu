@@ -32,6 +32,12 @@ export const PAGINAS = [
     pergunta: 'Qual rede traz gente?',
     ajuda: 'Um link para cada rede. Use sempre o link da rede onde vai postar, para saber de onde vieram as contas.',
   },
+  {
+    id: 'redes',
+    titulo: 'Redes',
+    pergunta: 'As redes estão trazendo gente?',
+    ajuda: 'Instagram, Facebook, Threads e Kwai num lugar só. Cada número mostra quando foi coletado e de onde veio, para número velho nunca parecer de hoje.',
+  },
 ]
 
 /** Página do endereço (#chegada, #divulgacao…). Sem nada ou desconhecido: Resumo. */

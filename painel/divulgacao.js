@@ -61,5 +61,5 @@ export function divulgacaoHtml(r, ui) {
           <li><span>Nos últimos 30 dias</span><b>${n(r.titulos.mes)}</b></li>
           <li><span>Voltaram (2+ dias)</span><b>${r.titulos.voltaram == null ? '—' : n(r.titulos.voltaram)}</b></li>
         </ul></div>` : ''}
-        <p class="muted xs">Conta quem abriu o link e criou a conta em até 7 dias, no mesmo celular e navegador. Quem abre o link dentro do Instagram ou do TikTok e cria a conta em outro navegador não entra na conta. Nada identifica quem abriu o link; "voltaram" só aparece com 3 ou mais contas.</p>`
+        <p class="muted xs">Conta quem abriu o link e criou a conta em até 7 dias, no mesmo celular e navegador. Quem abre o link dentro do Instagram ou do Kwai e cria a conta em outro navegador não entra na conta. Nada identifica quem abriu o link; "voltaram" só aparece com 3 ou mais contas.</p>`
 }

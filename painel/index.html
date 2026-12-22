@@ -84,6 +84,70 @@
     .links code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 12.5px; color: var(--muted); }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .hint { margin-top: 18px; padding: 12px 14px; border-radius: 14px; border: 1px dashed var(--line); color: var(--muted); font-size: 13.5px; }
+    /* ---------- Página Redes (22/12/2026) ---------- */
+    .ponto { display: inline-block; flex: none; border-radius: 99px; }
+    .grow { flex: 1; min-width: 0; }
+    .seletor { display: inline-flex; gap: 4px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 3px; }
+    .seletor button { border: 0; background: none; border-radius: 99px; padding: 5px 12px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .seletor button.on { background: rgba(16,185,129,.16); color: var(--accent); }
+    .seletor button:focus-visible, .mais:focus-visible, .link:focus-visible { outline: 2px solid var(--ok); outline-offset: 2px; }
+    .seletor.periodo { margin: 4px 0 12px; }
+    .alertas { display: grid; gap: 8px; margin-bottom: 12px; }
+    .alerta { display: flex; align-items: flex-start; gap: 10px; border-radius: 12px; padding: 10px 12px; margin: 0; font-size: 14px; border: 1px solid var(--line); }
+    .alerta .ic { flex: none; width: 22px; height: 22px; border-radius: 99px; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+    .alerta > div { flex: 1; } .alerta span { color: var(--muted); }
+    .alerta.falha { border-color: rgba(248,113,113,.55); background: rgba(248,113,113,.08); } .alerta.falha .ic { background: var(--bad); color: #1a0606; }
+    .alerta.aviso { border-color: rgba(251,191,36,.5); background: rgba(251,191,36,.07); } .alerta.aviso .ic { background: var(--gold); color: #1a1204; }
+    .redes-grid { display: grid; gap: 10px; grid-template-columns: 1fr; }
+    @media (min-width: 620px) { .redes-grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1060px) { .redes-grid { grid-template-columns: repeat(4, 1fr); } }
+    .rede { display: flex; flex-direction: column; gap: 12px; }
+    .rede-topo { display: flex; align-items: center; gap: 8px; }
+    .rede-topo .grow { display: flex; flex-direction: column; }
+    .origem { font-size: 11px; font-weight: 700; border: 1px solid; border-radius: 99px; padding: 1px 8px; white-space: nowrap; }
+    .seg { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; } .seg b { font-size: 28px; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .seg span { font-size: 13px; font-weight: 600; }
+    .rede-dois { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .rede-dois > div { display: flex; flex-direction: column; } .rede-dois b { font-size: 18px; font-variant-numeric: tabular-nums; }
+    .selo-coleta { font-size: 12.5px; font-weight: 600; border-radius: 9px; padding: 5px 9px; background: var(--surface2); color: var(--muted); }
+    .selo-coleta.ok { color: var(--ok); background: rgba(52,211,153,.1); }
+    .selo-coleta.velho { color: var(--gold); background: rgba(251,191,36,.1); }
+    .selo-coleta.falha { color: var(--bad); background: rgba(248,113,113,.1); }
+    .linha-titulo { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+    h2.sem-margem { margin: 0 0 4px; }
+    .legenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 6px 0 4px; }
+    .legenda span, .post { display: inline-flex; align-items: center; gap: 6px; }
+    .post { align-items: flex-start; } .post .ponto { margin-top: 7px; }
+    .pilha-area { position: relative; }
+    .pilha { display: flex; align-items: flex-end; gap: 2px; height: 160px; margin-top: 8px; }
+    .pilha .dia { flex: 1; height: 100%; display: flex; flex-direction: column-reverse; gap: 1px; border-radius: 3px 3px 0 0; overflow: hidden; }
+    .pilha .dia i { display: block; min-height: 2px; }
+    .pilha .dia:hover { outline: 1px solid var(--line); }
+    .marco { position: absolute; top: 0; bottom: 18px; border-left: 1px dashed var(--gold); pointer-events: none; }
+    .marco span { position: absolute; top: -2px; left: 4px; font-size: 11px; font-weight: 700; color: var(--gold); white-space: nowrap; }
+    .lado { display: grid; gap: 12px; grid-template-columns: 1fr; }
+    @media (min-width: 980px) { .lado { grid-template-columns: 2fr 1fr; } }
+    .rolar { overflow-x: auto; }
+    table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.t th, table.t td { padding: 8px 8px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+    table.t thead th { border-top: 0; font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    table.t th[scope="row"] { font-weight: 500; min-width: 180px; }
+    table.t a { color: var(--text); }
+    .num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; } .forte { font-weight: 700; }
+    .kwai { display: flex; flex-direction: column; gap: 10px; border-color: rgba(251,146,60,.4); }
+    .kwai label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+    .inp { width: 100%; border-radius: 10px; border: 1px solid var(--line); background: var(--surface2); padding: 9px 10px; color: var(--text); font-variant-numeric: tabular-nums; }
+    .inp:focus-visible { outline: 2px solid #fb923c; outline-offset: 1px; } .inp.pequeno { font-size: 13px; }
+    .sub { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+    .video { border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+    .mais { align-self: flex-start; border: 1px dashed var(--line); background: none; border-radius: 9px; padding: 6px 10px; color: var(--muted); cursor: pointer; font-size: 13px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .funis { display: grid; gap: 12px; grid-template-columns: 1fr; margin-top: 8px; }
+    @media (min-width: 720px) { .funis { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1100px) { .funis { grid-template-columns: repeat(4, 1fr); } }
+    .funil { display: flex; flex-direction: column; gap: 4px; background: var(--surface2); border-radius: 12px; padding: 12px; }
+    .etapa { display: flex; justify-content: space-between; font-size: 13.5px; margin-top: 4px; } .etapa b { font-variant-numeric: tabular-nums; }
+    .taxa { font-size: 12px; font-weight: 700; color: var(--muted); } .taxa.ok { color: var(--ok); }
+    .origens { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
   </style>
 </head>
 <body>
@@ -94,8 +158,9 @@
     import { PAGINAS, paginaDoEndereco, sinal } from './paginas.js'
     import { resumoCaminho, caminhoHtml } from './caminho.js'
     import { resumoDivulgacao, divulgacaoHtml } from './divulgacao.js'
+    import { resumoRedes, redesHtml, dadosDoKwai, emSP } from './redes.js'
 
-    // Painel em páginas (16/12/2026): Resumo, Chegada, Uso, Opinião e Divulgação (lista em paginas.js).
+    // Painel em páginas (16/12/2026): Resumo, Chegada, Uso, Opinião, Divulgação e Redes (lista em paginas.js).
     // Cada página só busca os números dela quando é aberta (leve). Só números agregados (LGPD).
     const $ = (s) => document.querySelector(s)
     const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
@@ -163,6 +228,7 @@
     async function dashboard(u) {
       user = u
       for (const k in cache) delete cache[k] // números novos a cada entrada
+      for (const k in statsRedes) delete statsRedes[k]
       const { data: s, error } = await sb.rpc('admin_stats')
       if (error) {
         $('#root').innerHTML = header(user) + `<div class="hint">${/sem acesso/.test(error.message) ? `A conta <b>${esc(user.email)}</b> não é administradora do ${esc(proj.nome)}.` : `Não consegui carregar os números (${esc(error.message)}). O "contrato do painel" (painel.sql) já foi rodado neste projeto?`}</div>`
@@ -404,7 +470,63 @@
       }))
     }
 
-    const PAGINA = { resumo, chegada, uso, opiniao, divulgacao }
+    // ---------- Redes ----------
+    // Instagram, Facebook, Threads e Kwai (admin_social_stats). Visitas e contas por link de rede
+    // (admin_link_views, admin_link_signups). O Kwai é digitado aqui (admin_social_save, só administrador).
+    // Sem o script redes-sociais.sql, a página mostra um aviso no lugar dos números (nunca zeros).
+    const redesUi = { metrica: 'views', dias: 30, videos: 1, salvo: '' }
+    const statsRedes = {}
+    const lerRedes = (dias) => (statsRedes[dias] ??= sb.rpc('admin_social_stats', { p_dias: dias }).then((r) => r, (e) => ({ error: e })))
+    async function redes() {
+      const box = $('#conteudo')
+      box.innerHTML = '<p class="muted sm">Carregando…</p>'
+      const dias = redesUi.dias
+      const [s, v, c] = await Promise.all([lerRedes(dias), ler('admin_link_views'), ler('admin_link_signups')])
+      if (!$('#conteudo') || paginaDoEndereco(location.hash) !== 'redes' || dias !== redesUi.dias) return
+      const r = resumoRedes(s.error ? null : s.data, v.error ? null : v.data || {}, c.error ? null : c.data || {}, { dias, contasDoProjeto: proj.contasNasRedes || {}, marcos: proj.marcos || [] })
+      desenharRedes(r)
+    }
+    function desenharRedes(r) {
+      // guarda o que já foi digitado no Kwai antes de redesenhar
+      const digitado = lerKwai()
+      $('#conteudo').innerHTML = redesHtml(r, { n, esc }, redesUi)
+      if (digitado) preencherKwai(digitado)
+      document.querySelectorAll('[data-periodo]').forEach((b) => (b.onclick = () => { redesUi.dias = Number(b.dataset.periodo); redes() }))
+      document.querySelectorAll('[data-metrica]').forEach((b) => (b.onclick = () => { redesUi.metrica = b.dataset.metrica; desenharRedes(r) }))
+      document.querySelectorAll('.irKwai').forEach((b) => (b.onclick = () => { const f = $('#kwai'); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.querySelector('input').focus({ preventScroll: true }) }))
+      const mais = $('#maisVideo'); if (mais) mais.onclick = () => { redesUi.videos++; desenharRedes(r) }
+      $('#kwai').onsubmit = async (e) => {
+        e.preventDefault()
+        const erro = $('#kwaiErro'), bt = $('#salvarKwai')
+        erro.textContent = ''
+        const { dados, erro: msg } = dadosDoKwai(lerKwai())
+        if (msg) { erro.textContent = msg; return }
+        bt.disabled = true; bt.textContent = 'Salvando…'
+        const { error } = await sb.rpc('admin_social_save', { p_rede: 'kwai', p_dados: dados })
+        bt.disabled = false
+        if (error) { bt.textContent = 'Salvar números do Kwai'; erro.textContent = /sem acesso/.test(error.message) ? 'Só administrador do app consegue salvar.' : `Não salvou: ${error.message}`; return }
+        const hoje = emSP(new Date()).dia
+        redesUi.salvo = `Salvo hoje, ${hoje.slice(8, 10)}/${hoje.slice(5, 7)} ✓`
+        redesUi.videos = 1
+        for (const k in statsRedes) delete statsRedes[k] // números novos
+        $('#kwai').reset()
+        await redes()
+        setTimeout(() => { redesUi.salvo = ''; const b = $('#salvarKwai'); if (b) b.textContent = 'Salvar números do Kwai' }, 4000)
+      }
+    }
+    function lerKwai() {
+      const f = $('#kwai')
+      if (!f) return null
+      const val = (el) => el.value
+      return { seguidores: val(f.elements.seguidores), videos: [...f.querySelectorAll('.video')].map((v) => ({ link: val(v.querySelector('[name=link]')), views: val(v.querySelector('[name=views]')), likes: val(v.querySelector('[name=likes]')) })) }
+    }
+    function preencherKwai(d) {
+      const f = $('#kwai')
+      f.elements.seguidores.value = d.seguidores
+      f.querySelectorAll('.video').forEach((v, i) => { const x = d.videos[i]; if (!x) return; v.querySelector('[name=link]').value = x.link; v.querySelector('[name=views]').value = x.views; v.querySelector('[name=likes]').value = x.likes })
+    }
+
+    const PAGINA = { resumo, chegada, uso, opiniao, divulgacao, redes }
 
     async function start() {
       sb = client()
