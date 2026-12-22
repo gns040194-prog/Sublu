@@ -111,7 +111,7 @@
     .cabeca { max-width: 760px; margin-bottom: clamp(32px, 5vw, 56px); }
 
     /* Apps: uma casa, vários apps */
-    .apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .app { position: relative; display: flex; flex-direction: column; gap: 18px; background: var(--mata); border: 1px solid var(--linha); border-radius: var(--raio); padding: 28px; text-decoration: none; min-height: 300px; transition: transform .25s ease, border-color .25s ease, background .25s ease; overflow: hidden; }
     a.app:hover { transform: translateY(-4px); border-color: var(--esm); background: var(--mata2); }
     .app .icone { width: 64px; height: 64px; }
@@ -195,11 +195,36 @@
     .js .surge { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
     .js .surge.visto { opacity: 1; transform: none; }
 
+
+    /* Chamada de testadores do Pós-Crédito (temporária: na produção vira "baixe na Play Store") */
+    .testadores { padding-top: 24px; }
+    .testadores + .abertura { margin-top: 0; padding-top: 0; }
+    .testadores .faixa { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 44px); align-items: center; padding: clamp(24px, 3.4vw, 40px); background: linear-gradient(135deg, var(--mata) 0%, #10211b 55%, #1c1418 100%); border: 1px solid var(--linha); border-radius: var(--raio); }
+    .testadores .faixa::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(45% 70% at 100% 100%, rgba(229,40,77,.16), transparent 70%), radial-gradient(40% 60% at 0% 0%, rgba(16,185,129,.1), transparent 70%); }
+    .testadores .faixa > * { position: relative; }
+    .testadores .texto { display: flex; flex-direction: column; gap: 16px; }
+    .testadores .cabeca { display: flex; align-items: center; gap: 12px; }
+    .testadores .cabeca img { border-radius: 11px; }
+    .testadores .rotulo { margin: 0; }
+    .testadores h2 { margin: 0; font: 600 clamp(27px, 3.4vw, 38px)/1.1 var(--titulo); letter-spacing: -.02em; text-wrap: balance; }
+    .testadores p { margin: 0; color: var(--salvia); font-size: 16px; line-height: 1.6; max-width: 32em; }
+    .testadores .selo { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(238,245,241,.28); color: var(--nevoa); border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+    .testadores .selo::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--esm-clara); }
+    .testadores ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+    .testadores li { display: flex; gap: 14px; align-items: flex-start; background: rgba(7,17,14,.55); border: 1px solid var(--linha); border-radius: 18px; padding: 16px 18px; }
+    .testadores .num { flex: 0 0 32px; height: 32px; border-radius: 50%; background: var(--mata2); border: 1px solid var(--linha); display: grid; place-items: center; font: 600 15px var(--titulo); color: var(--esm-clara); }
+    .testadores h3 { margin: 0; font: 600 17px/1.25 var(--titulo); }
+    .testadores li p { font-size: 14px; line-height: 1.5; margin: 4px 0 12px; }
+    .testadores .botao { padding: 10px 18px; font-size: 15px; }
+    .testadores .rodape { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 4px 0; color: var(--salvia); font-size: 13.5px; }
+    .testadores .rodape img { height: 26px; width: auto; }
+
     @media (max-width: 980px) {
       .apps { grid-template-columns: 1fr; }
       .app { min-height: 0; }
       .sigla { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
       .historia, .coelho { grid-template-columns: 1fr; }
+      .testadores .faixa { grid-template-columns: 1fr; }
       .palco { max-width: 480px; }
       footer .grade-rodape { grid-template-columns: 1fr 1fr; }
       footer .grade-rodape > :first-child { grid-column: 1 / -1; }
@@ -235,6 +260,27 @@
   </header>
 
   <main id="conteudo">
+    <!-- Chamada de testadores do Pós-Crédito: temporária. Quando o app for para a produção, vira o anúncio de baixar na Play Store. -->
+    <section class="testadores" aria-labelledby="testadores-titulo">
+      <div class="wrap">
+        <div class="faixa">
+          <div class="texto">
+            <div class="cabeca"><img src="poscredito.svg" alt="" width="44" height="44" /><span class="rotulo">Teste fechado na Google Play</span></div>
+            <h2 id="testadores-titulo">Seja testador do Pós-Crédito no Android.</h2>
+            <p>O app está em teste fechado na Google Play. Para entrar, use a mesma conta Google da Play Store nos dois passos e fique no teste por 14 dias. É o que a Google pede antes de liberar o app para todo mundo.</p>
+            <span class="selo">100% gratuito, estamos em fase de testes</span>
+          </div>
+          <div>
+            <ol>
+              <li><span class="num" aria-hidden="true">1</span><div><h3>Entre no grupo de testadores</h3><p>Grupo Testadores Pós-Crédito, com a conta Google da sua Play Store.</p><a class="botao cheio" href="https://groups.google.com/g/testadores-poscredito" target="_blank" rel="noopener">Entrar no grupo <span class="seta" aria-hidden="true">→</span></a></div></li>
+              <li><span class="num" aria-hidden="true">2</span><div><h3>Aceite o teste na Google Play</h3><p>Aceite o convite na página da Google Play e instale o app por lá.</p><a class="botao cheio" href="https://play.google.com/apps/testing/br.com.sublu.poscredito" target="_blank" rel="noopener">Aceitar o teste <span class="seta" aria-hidden="true">→</span></a></div></li>
+            </ol>
+            <div class="rodape"><span>Só para Android, por enquanto.</span><img src="marca/por-sublu.svg" alt="por Sublu" width="649" height="156" /></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div class="abertura">
       <div class="grade" aria-hidden="true"></div>
       <div class="corte" aria-hidden="true"><img src="marca/sublu-monograma.svg" alt="" width="201" height="228" /></div>
@@ -281,6 +327,14 @@
             </div>
             <div class="pe"><span class="selo">Um app Sublu</span><span class="ir" aria-hidden="true">→</span></div>
           </a>
+          <div class="app surge">
+            <span class="icone"><img src="marcapagina/simbolo.svg" alt="" width="64" height="64" /></span>
+            <div>
+              <h3>Marcapágina</h3>
+              <p>Seus livros, página por página. Leia antes da estreia: o livro antes do filme ou da série chegar.</p>
+            </div>
+            <div class="pe"><span class="selo">Em construção</span></div>
+          </div>
           <div class="app quintal surge">
             <span class="icone"><span class="faisca"><svg viewBox="-24 -24 48 48" aria-hidden="true"><path fill="currentColor" d="M0,-22 Q5,-5 22,0 Q5,5 0,22 Q-5,5 -22,0 Q-5,-5 0,-22 Z"/></svg></span></span>
             <div>
