@@ -61,7 +61,93 @@
     .caminho .rows li > span { flex: 1; }
     .trilho { display: block; height: 4px; margin-top: 6px; border-radius: 99px; background: var(--surface2); overflow: hidden; }
     .trilho i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+    .paginas { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 6px; padding: 8px 16px; background: rgba(7,17,14,.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    .paginas::-webkit-scrollbar { display: none; }
+    .paginas a { flex: none; text-decoration: none; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 7px 14px; font-size: 14px; font-weight: 600; }
+    .paginas a[aria-current="page"] { color: var(--accent); border-color: var(--accent); background: rgba(16,185,129,.14); }
+    .paginas a:focus-visible, .btn:focus-visible, .tabs button:focus-visible { outline: 2px solid var(--ok); outline-offset: 2px; }
+    h1 { font-size: 22px; line-height: 1.25; margin: 18px 0 2px; letter-spacing: -.01em; }
+    h3 { font-size: 15px; margin: 22px 0 6px; }
+    .pergunta { margin: 0 0 4px; font-size: 16px; }
+    .ajuda { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; max-width: 70ch; }
+    .aviso { border: 1px solid var(--gold); color: var(--text); background: rgba(251,191,36,.08); border-radius: 12px; padding: 10px 12px; margin: 10px 0 0; }
+    .sinal { display: inline-block; margin-top: 6px; font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--surface2); color: var(--muted); }
+    .sinal.ok { color: var(--ok); background: rgba(52,211,153,.12); }
+    .sinal.abaixo { color: var(--bad); background: rgba(248,113,113,.12); }
+    .kpi small { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .links { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    @media (min-width: 860px) { .links { grid-template-columns: 1fr 1fr; } }
+    .links li { display: flex; flex-direction: column; gap: 8px; }
+    .links .topo { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .links .conta { color: var(--muted); font-size: 13px; } .links .conta b { color: var(--text); font-size: 20px; font-variant-numeric: tabular-nums; }
+    .links .url { display: flex; align-items: center; gap: 8px; background: var(--surface2); border-radius: 10px; padding: 6px 6px 6px 10px; }
+    .links code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 12.5px; color: var(--muted); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .hint { margin-top: 18px; padding: 12px 14px; border-radius: 14px; border: 1px dashed var(--line); color: var(--muted); font-size: 13.5px; }
+    /* ---------- Página Redes (22/12/2026) ---------- */
+    .ponto { display: inline-block; flex: none; border-radius: 99px; }
+    .grow { flex: 1; min-width: 0; }
+    .seletor { display: inline-flex; gap: 4px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 3px; }
+    .seletor button { border: 0; background: none; border-radius: 99px; padding: 5px 12px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .seletor button.on { background: rgba(16,185,129,.16); color: var(--accent); }
+    .seletor button:focus-visible, .mais:focus-visible, .link:focus-visible { outline: 2px solid var(--ok); outline-offset: 2px; }
+    .seletor.periodo { margin: 4px 0 12px; }
+    .alertas { display: grid; gap: 8px; margin-bottom: 12px; }
+    .alerta { display: flex; align-items: flex-start; gap: 10px; border-radius: 12px; padding: 10px 12px; margin: 0; font-size: 14px; border: 1px solid var(--line); }
+    .alerta .ic { flex: none; width: 22px; height: 22px; border-radius: 99px; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+    .alerta > div { flex: 1; } .alerta span { color: var(--muted); }
+    .alerta.falha { border-color: rgba(248,113,113,.55); background: rgba(248,113,113,.08); } .alerta.falha .ic { background: var(--bad); color: #1a0606; }
+    .alerta.aviso { border-color: rgba(251,191,36,.5); background: rgba(251,191,36,.07); } .alerta.aviso .ic { background: var(--gold); color: #1a1204; }
+    .redes-grid { display: grid; gap: 10px; grid-template-columns: 1fr; }
+    @media (min-width: 620px) { .redes-grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1060px) { .redes-grid { grid-template-columns: repeat(4, 1fr); } }
+    .rede { display: flex; flex-direction: column; gap: 12px; }
+    .rede-topo { display: flex; align-items: center; gap: 8px; }
+    .rede-topo .grow { display: flex; flex-direction: column; }
+    .origem { font-size: 11px; font-weight: 700; border: 1px solid; border-radius: 99px; padding: 1px 8px; white-space: nowrap; }
+    .seg { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; } .seg b { font-size: 28px; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .seg span { font-size: 13px; font-weight: 600; }
+    .rede-dois { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .rede-dois > div { display: flex; flex-direction: column; } .rede-dois b { font-size: 18px; font-variant-numeric: tabular-nums; }
+    .selo-coleta { font-size: 12.5px; font-weight: 600; border-radius: 9px; padding: 5px 9px; background: var(--surface2); color: var(--muted); }
+    .selo-coleta.ok { color: var(--ok); background: rgba(52,211,153,.1); }
+    .selo-coleta.velho { color: var(--gold); background: rgba(251,191,36,.1); }
+    .selo-coleta.falha { color: var(--bad); background: rgba(248,113,113,.1); }
+    .linha-titulo { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+    h2.sem-margem { margin: 0 0 4px; }
+    .legenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 6px 0 4px; }
+    .legenda span, .post { display: inline-flex; align-items: center; gap: 6px; }
+    .post { align-items: flex-start; } .post .ponto { margin-top: 7px; }
+    .pilha-area { position: relative; }
+    .pilha { display: flex; align-items: flex-end; gap: 2px; height: 160px; margin-top: 8px; }
+    .pilha .dia { flex: 1; height: 100%; display: flex; flex-direction: column-reverse; gap: 1px; border-radius: 3px 3px 0 0; overflow: hidden; }
+    .pilha .dia i { display: block; min-height: 2px; }
+    .pilha .dia:hover { outline: 1px solid var(--line); }
+    .marco { position: absolute; top: 0; bottom: 18px; border-left: 1px dashed var(--gold); pointer-events: none; }
+    .marco span { position: absolute; top: -2px; left: 4px; font-size: 11px; font-weight: 700; color: var(--gold); white-space: nowrap; }
+    .lado { display: grid; gap: 12px; grid-template-columns: 1fr; }
+    @media (min-width: 980px) { .lado { grid-template-columns: 2fr 1fr; } }
+    .rolar { overflow-x: auto; }
+    table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.t th, table.t td { padding: 8px 8px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+    table.t thead th { border-top: 0; font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    table.t th[scope="row"] { font-weight: 500; min-width: 180px; }
+    table.t a { color: var(--text); }
+    .num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; } .forte { font-weight: 700; }
+    .kwai { display: flex; flex-direction: column; gap: 10px; border-color: rgba(251,146,60,.4); }
+    .kwai label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+    .inp { width: 100%; border-radius: 10px; border: 1px solid var(--line); background: var(--surface2); padding: 9px 10px; color: var(--text); font-variant-numeric: tabular-nums; }
+    .inp:focus-visible { outline: 2px solid #fb923c; outline-offset: 1px; } .inp.pequeno { font-size: 13px; }
+    .sub { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+    .video { border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+    .mais { align-self: flex-start; border: 1px dashed var(--line); background: none; border-radius: 9px; padding: 6px 10px; color: var(--muted); cursor: pointer; font-size: 13px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .funis { display: grid; gap: 12px; grid-template-columns: 1fr; margin-top: 8px; }
+    @media (min-width: 720px) { .funis { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1100px) { .funis { grid-template-columns: repeat(4, 1fr); } }
+    .funil { display: flex; flex-direction: column; gap: 4px; background: var(--surface2); border-radius: 12px; padding: 12px; }
+    .etapa { display: flex; justify-content: space-between; font-size: 13.5px; margin-top: 4px; } .etapa b { font-variant-numeric: tabular-nums; }
+    .taxa { font-size: 12px; font-weight: 700; color: var(--muted); } .taxa.ok { color: var(--ok); }
+    .origens { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
   </style>
 </head>
 <body>
@@ -69,27 +155,37 @@
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm'
     import { PROJETOS } from './projetos.js'
+    import { PAGINAS, paginaDoEndereco, sinal } from './paginas.js'
     import { resumoCaminho, caminhoHtml } from './caminho.js'
+    import { resumoDivulgacao, divulgacaoHtml } from './divulgacao.js'
+    import { resumoRedes, redesHtml, dadosDoKwai, emSP } from './redes.js'
 
+    // Painel em páginas (16/12/2026): Resumo, Chegada, Uso, Opinião, Divulgação e Redes (lista em paginas.js).
+    // Cada página só busca os números dela quando é aberta (leve). Só números agregados (LGPD).
     const $ = (s) => document.querySelector(s)
     const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
     const n = (v) => Number(v || 0).toLocaleString('pt-BR')
     const K = 'sublu-painel-projeto'
     let proj = PROJETOS.find((p) => p.id === localStorage.getItem(K)) || PROJETOS[0]
     let sb = null
+    let user = null
+    let stats = null
     let fbStatus = 'nova'
+    const cache = {}
+    // Cada função do banco é lida uma vez por visita ao painel (trocar de página não busca de novo)
+    const ler = (fn) => (cache[fn] ??= sb.rpc(fn).then((r) => r, (e) => ({ error: e })))
 
     function client() {
       if (!proj.anon || proj.anon.startsWith('COLE_')) return null
       return createClient(proj.supabaseUrl, proj.anon, { auth: { storageKey: `sublu-painel-${proj.id}`, flowType: 'pkce', detectSessionInUrl: true, persistSession: true } })
     }
-    const header = (user) => `
+    const header = (u) => `
       <header>
         <a class="brand" href="../"><img class="i" src="../marca/sublu-monograma.svg" alt=""><img class="w" src="../marca/sublu-wordmark.svg" alt="Sublu"></a>
         <span class="tag">Painel</span>
         <span class="grow"></span>
         <label class="proj"><img src="${esc(proj.iconePequeno || proj.icone)}" alt=""><select id="sel" aria-label="Projeto">${PROJETOS.map((p) => `<option value="${p.id}" ${p.id === proj.id ? 'selected' : ''}>${esc(p.nome)}</option>`).join('')}</select></label>
-        ${user ? `<button class="link" id="sair">Sair</button>` : ''}
+        ${u ? `<button class="link" id="sair">Sair</button>` : ''}
       </header>`
     function bindHeader() {
       $('#sel').onchange = (e) => { localStorage.setItem(K, e.target.value); location.reload() }
@@ -123,136 +219,91 @@
     }
     const fmtD = (iso) => new Date(iso + 'T12:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
     const trend = (a, b) => (b ? Math.round(((a - b) / b) * 100) : null)
+    const pctDe = (x, total) => (total ? Math.round((100 * Number(x || 0)) / total) : null)
+    const SINAL = { ok: 'na meta', abaixo: 'abaixo da meta', poucos: 'poucos dados ainda' }
+    const selo = (st) => `<span class="sinal ${st}">${SINAL[st]}</span>`
+    const bloco = (id) => `<div id="${id}"></div>`
 
-    async function dashboard(user) {
+    // ---------- estrutura: cabeçalho, atalhos das páginas e a página aberta ----------
+    async function dashboard(u) {
+      user = u
+      for (const k in cache) delete cache[k] // números novos a cada entrada
+      for (const k in statsRedes) delete statsRedes[k]
       const { data: s, error } = await sb.rpc('admin_stats')
       if (error) {
         $('#root').innerHTML = header(user) + `<div class="hint">${/sem acesso/.test(error.message) ? `A conta <b>${esc(user.email)}</b> não é administradora do ${esc(proj.nome)}.` : `Não consegui carregar os números (${esc(error.message)}). O "contrato do painel" (painel.sql) já foi rodado neste projeto?`}</div>`
         return bindHeader()
       }
-      const d = s.diario || [], last7 = d.slice(-7).reduce((a, x) => a + x.ativos, 0), prev7 = d.slice(-14, -7).reduce((a, x) => a + x.ativos, 0)
-      const t = trend(last7, prev7)
-      // Contas novas (30 dias, sem você): médias e % só com 3+ contas (com menos, revelaria a lista de alguém)
-      const novas = (c) => {
-        if (!c) return ''
-        if (!c.n) return `<h2>Contas novas · 30 dias</h2><p class="muted sm">Nenhuma conta nova nos últimos 30 dias.</p>`
-        if (c.media == null) return `<h2>Contas novas · 30 dias</h2><p class="muted sm">${n(c.n)} conta${c.n > 1 ? 's' : ''} nova${c.n > 1 ? 's' : ''}. Médias aparecem a partir de 3 contas (para não expor a lista de ninguém).</p>`
-        const pc = (x) => `${Math.round((100 * x) / c.n)}%`
-        return `<h2>Contas novas · 30 dias</h2>
-        <div class="grid">
-          <div class="card kpi"><b>${n(c.n)}</b><span>contas novas</span></div>
-          <div class="card kpi"><b>${String(c.media).replace('.', ',')}</b><span>títulos em média (mediana ${String(c.mediana).replace('.', ',')})</span></div>
-          <div class="card kpi"><b>${pc(c.com1)}</b><span>marcaram pelo menos 1 título</span></div>
-          <div class="card kpi"><b>${pc(c.com5)}</b><span>marcaram 5 ou mais</span></div>
-          <div class="card kpi"><b>${pc(c.com20)}</b><span>marcaram 20 ou mais</span></div>
-        </div>
-        <p class="muted xs">No começo, usaram: “Já vi” ${pc(c.ja_vi)} · “Quero assistir” ${pc(c.quero)} · episódios de série ${pc(c.episodios)}. Quem não marcou nada criou a conta e não usou.</p>`
-      }
-      const r = s.recursos || {}, sat = s.satisfacao || {}, sug = s.sugestoes || {}
-      const plat = Object.entries(s.plataformas || {}).map(([k, v]) => `${{ android: 'Android', ios: 'iPhone/iPad', desktop: 'Computador' }[k] || k}: ${v}`).join(' · ') || '—'
+      stats = s
       $('#root').innerHTML = header(user) + `
-        <h2>Visão geral · ${esc(proj.nome)}</h2>
+        <nav class="paginas" aria-label="Páginas do painel">${PAGINAS.map((p) => `<a href="#${p.id}" data-p="${p.id}">${esc(p.titulo)}</a>`).join('')}</nav>
+        <div id="pagina"></div>`
+      bindHeader()
+      mostrar()
+    }
+    window.addEventListener('hashchange', () => { if (stats) { mostrar(); window.scrollTo(0, 0) } })
+
+    function mostrar() {
+      const id = paginaDoEndereco(location.hash), pg = PAGINAS.find((p) => p.id === id)
+      document.querySelectorAll('.paginas a').forEach((a) => (a.dataset.p === id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')))
+      document.title = `${pg.titulo} · Painel Sublu`
+      $('#pagina').innerHTML = `
+        <h1>${esc(pg.titulo)} · ${esc(proj.nome)}</h1>
+        <p class="pergunta">${esc(pg.pergunta)}</p>
+        <p class="ajuda">${esc(pg.ajuda)}</p>
+        <div id="conteudo"></div>`
+      PAGINA[id]()
+    }
+
+    // ---------- Resumo ----------
+    // Os 4 sinais: uso na semana (crescendo?), volta (útil?), primeiro uso (entendem o app?) e conversão (quem olha vira conta?).
+    function resumo() {
+      const s = stats, d = s.diario || []
+      const last7 = d.slice(-7).reduce((a, x) => a + x.ativos, 0), prev7 = d.slice(-14, -7).reduce((a, x) => a + x.ativos, 0)
+      const t = trend(last7, prev7)
+      const voltaPct = pctDe(s.voltaram_mes, s.ativos_mes)
+      const c = s.contas_novas, com1 = c && c.n && c.com1 != null ? pctDe(c.com1, c.n) : null
+      $('#conteudo').innerHTML = `
+        <div class="grid">
+          <div class="card kpi"><b>${n(s.ativos_semana)}</b><span>usaram nos últimos 7 dias</span> ${t == null ? '' : `<i class="${t >= 0 ? 'up' : 'down'}">${t >= 0 ? '▲' : '▼'} ${Math.abs(t)}%</i>`}<small>Comparado com os 7 dias anteriores. Se sobe, o app está entrando na rotina de mais gente.</small></div>
+          <div class="card kpi"><b>${voltaPct == null ? '—' : voltaPct + '%'}</b><span>voltaram em 2+ dias no mês (${n(s.voltaram_mes)} de ${n(s.ativos_mes)})</span><small>O número que mais importa: quem volta achou o app útil.</small></div>
+          <div class="card kpi"><b>${com1 == null ? '—' : com1 + '%'}</b><span>contas novas que marcaram 1+ título · meta 60%</span>${selo(sinal(com1, 60, c && c.n))}<small>Mede se quem cria a conta entende o app logo no começo.</small></div>
+          <div class="card kpi" id="conversao"><b>—</b><span>contas a cada 100 visitas sem conta · meta 18</span>${selo('poucos')}<small>Mede se quem olha o app sem conta decide ficar.</small></div>
+        </div>
+        <h2>Tamanho do app</h2>
         <div class="grid">
           <div class="card kpi"><b>${n(s.usuarios)}</b><span>pessoas com conta</span></div>
           <div class="card kpi"><b>${n(s.ativos_dia)}</b><span>usaram hoje</span></div>
-          <div class="card kpi"><b>${n(s.ativos_semana)}</b><span>usaram nos últimos 7 dias</span> ${t == null ? '' : `<i class="${t >= 0 ? 'up' : 'down'}">${t >= 0 ? '▲' : '▼'} ${Math.abs(t)}%</i>`}</div>
           <div class="card kpi"><b>${n(s.ativos_mes)}</b><span>usaram nos últimos 30 dias</span></div>
-          <div class="card kpi"><b>${n(s.voltaram_mes)}</b><span>voltaram (2+ dias no mês)</span></div>
-          <div class="card kpi"><b>${s.instalado_pct ?? '—'}${s.instalado_pct != null ? '%' : ''}</b><span>usam o app instalado</span></div>
         </div>
-        <p class="muted xs">Aparelhos (30 dias): ${esc(plat)}${s.ativos_estimados ? ` · Pelo que marcaram (títulos/episódios): ${n(s.ativos_estimados.semana)} na semana, ${n(s.ativos_estimados.mes)} no mês` : ''}</p>
-        ${novas(s.contas_novas)}
-        <div id="entrada"></div>
-        <div id="divulgacao"></div>
-        <div id="visitante"></div>
-        <div id="caminho"></div>
-        <div class="two">
+        <div class="two" style="margin-top:10px">
           <div class="card"><b>Pessoas ativas por dia</b> <span class="muted xs">· últimos 60 dias</span>${bars(d, 'ativos', (x) => fmtD(x.dia))}<div class="axis"><span>${d[0] ? fmtD(d[0].dia) : ''}</span><span>hoje</span></div></div>
           <div class="card"><b>Contas novas por semana</b> <span class="muted xs">· 12 semanas</span>${bars(s.novos_semanas || [], 'novos', (x) => 'semana de ' + fmtD(x.semana))}<div class="axis"><span>12 sem. atrás</span><span>esta semana</span></div></div>
         </div>
-        <div class="two">
-          <div>
-            <h2>Uso dos recursos</h2>
-            <div class="card"><ul class="rows">
-              <li><span>Títulos salvos (de ${n(r.pessoas_com_titulos)} pessoas)</span><b>${n(r.titulos)}</b></li>
-              <li><span>Episódios marcados (30 dias)</span><b>${n(r.episodios_mes)}</b></li>
-              <li><span>Listas personalizadas</span><b>${n(r.listas)}</b></li>
-              <li><span>Escolher juntos (30 dias) · matches</span><b>${n(r.escolher_juntos_mes)} · ${n(r.matches_mes)}</b></li>
-              <li><span>Assistindo junto (grupos)</span><b>${n(r.assistindo_junto)}</b></li>
-              <li><span>Indicações enviadas</span><b>${n(r.indicacoes)}</b></li>
-              <li><span>Com notificações ativadas</span><b>${n(r.notificacoes_ativas)}</b></li>
-            </ul></div>
-          </div>
-          <div>
-            <h2>Satisfação · 6 meses</h2>
-            <div class="card">
-              <div class="grid">
-                <div class="kpi nps"><b>${sat.nps ?? '—'}</b><span>NPS (−100 a 100)</span></div>
-                <div class="kpi"><b>${sat.media ?? '—'}</b><span>nota média · ${n(sat.respostas)} respostas</span></div>
-              </div>
-              ${(sat.comentarios || []).slice(0, 6).map((c) => `<div class="quote"><b>${c.nota}</b> · ${esc(c.texto)}</div>`).join('') || '<p class="muted sm">Ainda sem comentários.</p>'}
-            </div>
-          </div>
-        </div>
-        <h2>Sugestões e problemas</h2>
-        <div class="tabs">${[['nova', 'Novas'], ['planejada', 'Planejadas'], ['feita', 'Feitas'], ['nao', 'Não vamos fazer']].map(([k, l]) => `<button data-st="${k}" class="${fbStatus === k ? 'on' : ''}">${l} (${n(sug[k])})</button>`).join('')}</div>
-        <div class="card" id="fb"><p class="muted sm">Carregando…</p></div>
-        <div class="hint">Decidir é mais fácil olhando a tendência: se "usaram nos últimos 7 dias" e "voltaram" crescem, vale investir; se caem por meses e a satisfação é baixa, é hora de repensar. 💡</div>`
-      bindHeader()
-      loadEntrada()
-      loadDivulgacao()
+        <div class="hint">Como decidir: se "usaram nos últimos 7 dias" e "voltaram" crescem, vale divulgar mais. Se caem por meses e a nota em Opinião é baixa, é hora de repensar antes de trazer mais gente. Com poucas contas, olhe a tendência de várias semanas, não um dia só.</div>`
+      ler('admin_visitor_stats').then(({ data: v, error }) => {
+        const box = $('#conversao')
+        if (!box) return
+        if (error || !v) { box.remove(); return }
+        const mes = (v.contas && v.contas.mes) || 0, por100 = v.visitas_30d ? Math.round((100 * mes) / v.visitas_30d) : null
+        box.querySelector('b').textContent = por100 == null ? '—' : por100
+        box.querySelector('.sinal').outerHTML = selo(sinal(por100, 18, v.visitas_30d, 30))
+      })
+    }
+
+    // ---------- Chegada ----------
+    function chegada() {
+      $('#conteudo').innerHTML = bloco('visitante') + bloco('caminho') + bloco('entrada')
       loadVisitante()
       loadCaminho()
-      document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { fbStatus = b.dataset.st; dashboard(user) }))
-      loadFeedback()
-    }
-
-    // Tela de entrada (opcional): quantas vezes a tela de login foi aberta por dia, ao lado das contas novas.
-    // Só o total do dia, sem saber quem abriu. Some se o app não tiver a função admin_login_views.
-    async function loadEntrada() {
-      const { data, error } = await sb.rpc('admin_login_views')
-      const box = $('#entrada')
-      if (error || !box || !data?.length) return
-      // começa no 1º dia com aberturas (o contador começou em 03/12/2026), para não misturar contas de antes dele
-      const all = [...data].reverse(), i = all.findIndex((x) => x.aberturas > 0)
-      if (i < 0) { box.innerHTML = `<h2>Tela de entrada</h2><p class="muted sm">Ninguém abriu a tela de entrar/criar conta desde que o contador começou (03/12/2026).</p>`; return }
-      const d = all.slice(i)
-      const ab = d.reduce((a, x) => a + x.aberturas, 0), nv = d.reduce((a, x) => a + Number(x.contas_novas), 0)
-      const hoje = d[d.length - 1]
-      box.innerHTML = `
-        <h2>Tela de entrada · ${d.length === 30 ? '30 dias' : `desde ${fmtD(d[0].dia)}`}</h2>
-        <div class="grid">
-          <div class="card kpi"><b>${n(ab)}</b><span>aberturas da tela de entrar/criar conta</span></div>
-          <div class="card kpi"><b>${n(nv)}</b><span>contas criadas</span></div>
-          <div class="card kpi"><b>${ab ? Math.round((100 * nv) / ab) + '%' : '—'}</b><span>viraram conta (aproximado)</span></div>
-          <div class="card kpi"><b>${n(hoje.aberturas)}</b><span>aberturas hoje · ${n(hoje.contas_novas)} conta${Number(hoje.contas_novas) === 1 ? '' : 's'} nova${Number(hoje.contas_novas) === 1 ? '' : 's'}</span></div>
-        </div>
-        <div class="card" style="margin-top:10px"><b>Aberturas da tela de entrada por dia</b> <span class="muted xs">· toque ou passe o mouse numa barra para ver o dia</span>${bars(d, 'aberturas', (x) => `${fmtD(x.dia)} · ${x.contas_novas} conta(s) nova(s) · aberturas`)}<div class="axis"><span>${fmtD(d[0].dia)}</span><span>hoje</span></div></div>
-        <p class="muted xs">Cada abertura conta uma vez por aba, sem guardar quem abriu. "Viraram conta" é só uma ideia: quem entra com Google ou por convite também conta.</p>`
-    }
-
-    // Links de divulgação (opcional): quantas contas novas vieram de um link de divulgação (sem bolha, sem nome).
-    // Só totais. "Voltaram" só aparece com 3+ contas. Some se o app não tiver a função admin_promo_signups.
-    async function loadDivulgacao() {
-      const { data: s, error } = await sb.rpc('admin_promo_signups')
-      const box = $('#divulgacao')
-      if (error || !box || !s) return
-      box.innerHTML = `
-        <h2>Links de divulgação</h2>
-        ${s.total ? `<div class="grid">
-          <div class="card kpi"><b>${n(s.total)}</b><span>contas criadas por links de divulgação</span></div>
-          <div class="card kpi"><b>${n(s.mes)}</b><span>nos últimos 30 dias</span></div>
-          <div class="card kpi"><b>${n(s.semana)}</b><span>nos últimos 7 dias</span></div>
-          <div class="card kpi"><b>${s.voltaram == null ? '—' : n(s.voltaram)}</b><span>voltaram (2+ dias)${s.voltaram == null ? ' · aparece com 3+ contas' : ''}</span></div>
-        </div>` : '<p class="muted sm">Nenhuma conta nova veio de um link de divulgação ainda.</p>'}
-        <p class="muted xs">Conta quem viu a prévia do link e criou a conta em até 24 h. Essas contas não entram na bolha de ninguém.</p>`
+      loadEntrada()
     }
 
     // Uso sem conta (opcional): visitas sem conta por dia, pedidos de conta por motivo e contas criadas a partir dele.
     // Só totais, sem saber quem é. "Com título", "voltaram" e motivos das contas só aparecem com 3+ contas. Some sem admin_visitor_stats.
     const MOTIVO = { quero: 'Quero assistir', javi: 'Já vi', episodio: 'Marcar episódio', favorito: 'Favoritar pessoa', lista: 'Listas', naocurto: 'Não curto', cena: 'Avisar cena pós-créditos', juntos: 'Juntos', minhalista: 'Minha lista', perfil: 'Perfil', entrar: 'Botão Entrar' }
     async function loadVisitante() {
-      const { data: s, error } = await sb.rpc('admin_visitor_stats')
+      const { data: s, error } = await ler('admin_visitor_stats')
       const box = $('#visitante')
       if (error || !box || !s) return
       const all = [...(s.visitas || [])].reverse(), i = all.findIndex((x) => x.n > 0)
@@ -260,10 +311,10 @@
       const ped = Object.entries(s.pedidos || {}).sort((a, b) => b[1] - a[1])
       const por100 = s.visitas_30d ? Math.round((100 * (c.mes || 0)) / s.visitas_30d) : null
       const pct = (x) => (x == null ? '—' : c.total ? Math.round((100 * x) / c.total) + '%' : '—')
-      if (i < 0 && !c.total) { box.innerHTML = '<h2>Uso sem conta</h2><p class="muted sm">Ninguém usou o app sem conta ainda (ou o modo visitante ainda não está ligado).</p>'; return }
+      const titulo = '<h2>Uso sem conta · 30 dias</h2><p class="ajuda">Para que serve: saber quantas pessoas olham o app sem conta e quantas decidem criar uma. Se as contas a cada 100 visitas ficarem abaixo de 18, vale desligar o uso sem conta.</p>'
+      if (i < 0 && !c.total) { box.innerHTML = titulo + '<p class="muted sm">Ninguém usou o app sem conta ainda (ou o modo visitante ainda não está ligado).</p>'; return }
       const d = i < 0 ? [] : all.slice(i)
-      box.innerHTML = `
-        <h2>Uso sem conta · 30 dias</h2>
+      box.innerHTML = titulo + `
         <div class="grid">
           <div class="card kpi"><b>${n(s.visitas_30d)}</b><span>visitas sem conta (uma por aba)</span></div>
           <div class="card kpi"><b>${n(c.mes)}</b><span>contas criadas vindo do uso sem conta · ${n(c.semana)} em 7 dias</span></div>
@@ -276,22 +327,111 @@
           ${ped.length ? `<ul class="rows">${ped.map(([k, v]) => `<li><span>${esc(MOTIVO[k] || k)}</span><b>${n(v)}</b></li>`).join('')}</ul>` : '<p class="muted sm">Nenhum pedido de conta ainda.</p>'}
           ${c.motivos ? `<p class="muted xs">Contas criadas por motivo: ${Object.entries(c.motivos).map(([k, v]) => `${esc(MOTIVO[k] || k)} ${n(v)}`).join(' · ')}</p>` : ''}
         </div>
-        <p class="muted xs">Visita conta uma vez por aba; pedido de conta conta uma vez por motivo em cada aba. Nada identifica quem visitou. Se as contas a cada 100 visitas não passarem de 18, vale desligar o modo visitante.</p>`
+        <p class="muted xs">Visita conta uma vez por aba; pedido de conta conta uma vez por motivo em cada aba. Nada identifica quem visitou.</p>`
     }
 
-    // Caminho até a conta (opcional): toques de quem está sem conta em "Criar conta grátis" e "Entrar", por botão e por dia.
-    // Só totais, sem saber quem tocou. Some se o app não tiver a função admin_visitor_path.
+    // Caminho até a conta (opcional): toques de quem está sem conta em "Criar conta grátis" e "Entrar". Some sem admin_visitor_path.
     async function loadCaminho() {
-      const { data: s, error } = await sb.rpc('admin_visitor_path')
+      const { data: s, error } = await ler('admin_visitor_path')
       const box = $('#caminho')
       if (error || !box || !s) return
       const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
       box.innerHTML = caminhoHtml(resumoCaminho(s, hoje), { n, esc, bars, fmtD })
     }
 
+    // Tela de entrada (opcional): aberturas da tela de login por dia, ao lado das contas novas. Some sem admin_login_views.
+    async function loadEntrada() {
+      const { data, error } = await ler('admin_login_views')
+      const box = $('#entrada')
+      if (error || !box || !data?.length) return
+      const titulo = (x) => `<h2>Tela de entrada · ${x}</h2><p class="ajuda">Para que serve: ver quantas vezes a tela de entrar/criar conta abriu e quantas contas saíram dela. Se abre muito e vira pouca conta, a tela está difícil.</p>`
+      // começa no 1º dia com aberturas (o contador começou em 03/12/2026), para não misturar contas de antes dele
+      const all = [...data].reverse(), i = all.findIndex((x) => x.aberturas > 0)
+      if (i < 0) { box.innerHTML = titulo('30 dias') + `<p class="muted sm">Ninguém abriu a tela de entrar/criar conta desde que o contador começou (03/12/2026).</p>`; return }
+      const d = all.slice(i)
+      const ab = d.reduce((a, x) => a + x.aberturas, 0), nv = d.reduce((a, x) => a + Number(x.contas_novas), 0)
+      const hoje = d[d.length - 1]
+      box.innerHTML = titulo(d.length === 30 ? '30 dias' : `desde ${fmtD(d[0].dia)}`) + `
+        <div class="grid">
+          <div class="card kpi"><b>${n(ab)}</b><span>aberturas da tela de entrar/criar conta</span></div>
+          <div class="card kpi"><b>${n(nv)}</b><span>contas criadas</span></div>
+          <div class="card kpi"><b>${ab ? Math.round((100 * nv) / ab) + '%' : '—'}</b><span>viraram conta (aproximado)</span></div>
+          <div class="card kpi"><b>${n(hoje.aberturas)}</b><span>aberturas hoje · ${n(hoje.contas_novas)} conta${Number(hoje.contas_novas) === 1 ? '' : 's'} nova${Number(hoje.contas_novas) === 1 ? '' : 's'}</span></div>
+        </div>
+        <div class="card" style="margin-top:10px"><b>Aberturas da tela de entrada por dia</b> <span class="muted xs">· toque ou passe o mouse numa barra para ver o dia</span>${bars(d, 'aberturas', (x) => `${fmtD(x.dia)} · ${x.contas_novas} conta(s) nova(s) · aberturas`)}<div class="axis"><span>${fmtD(d[0].dia)}</span><span>hoje</span></div></div>
+        <p class="muted xs">Cada abertura conta uma vez por aba, sem guardar quem abriu. "Viraram conta" é só uma ideia: quem entra com Google ou por convite também conta.</p>`
+    }
+
+    // ---------- Uso ----------
+    function uso() {
+      const s = stats, r = s.recursos || {}, c = s.contas_novas
+      const plat = Object.entries(s.plataformas || {}).map(([k, v]) => `${{ android: 'Android', ios: 'iPhone/iPad', desktop: 'Computador' }[k] || k}: ${v}`).join(' · ') || '—'
+      // Contas novas (30 dias, sem você): médias e % só com 3+ contas (com menos, revelaria a lista de alguém)
+      const novas = () => {
+        if (!c) return ''
+        const t = '<h2>Primeiro uso · contas novas em 30 dias</h2><p class="ajuda">Para que serve: ver se quem acabou de criar a conta começou a usar. Quem não marca nada nos primeiros dias quase nunca volta.</p>'
+        if (!c.n) return t + '<p class="muted sm">Nenhuma conta nova nos últimos 30 dias.</p>'
+        if (c.media == null) return t + `<p class="muted sm">${n(c.n)} conta${c.n > 1 ? 's' : ''} nova${c.n > 1 ? 's' : ''}. Médias aparecem a partir de 3 contas (para não expor a lista de ninguém).</p>`
+        const pc = (x) => `${Math.round((100 * x) / c.n)}%`
+        return t + `
+        <div class="grid">
+          <div class="card kpi"><b>${n(c.n)}</b><span>contas novas</span></div>
+          <div class="card kpi"><b>${String(c.media).replace('.', ',')}</b><span>títulos em média (mediana ${String(c.mediana).replace('.', ',')})</span></div>
+          <div class="card kpi"><b>${pc(c.com1)}</b><span>marcaram pelo menos 1 título · meta 60%</span></div>
+          <div class="card kpi"><b>${pc(c.com5)}</b><span>marcaram 5 ou mais</span></div>
+          <div class="card kpi"><b>${pc(c.com20)}</b><span>marcaram 20 ou mais</span></div>
+        </div>
+        <p class="muted xs">No começo, usaram: “Já vi” ${pc(c.ja_vi)} · “Quero assistir” ${pc(c.quero)} · episódios de série ${pc(c.episodios)}. Quem não marcou nada criou a conta e não usou.</p>`
+      }
+      $('#conteudo').innerHTML = novas() + `
+        <h2>Uso dos recursos</h2>
+        <p class="ajuda">Para que serve: ver o que é usado de verdade. Recurso parado há meses é candidato a sair ou a ficar mais fácil de achar.</p>
+        <div class="card"><ul class="rows">
+          <li><span>Títulos salvos (de ${n(r.pessoas_com_titulos)} pessoas)</span><b>${n(r.titulos)}</b></li>
+          <li><span>Episódios marcados (30 dias)</span><b>${n(r.episodios_mes)}</b></li>
+          <li><span>Listas personalizadas</span><b>${n(r.listas)}</b></li>
+          <li><span>Escolher juntos (30 dias) · matches</span><b>${n(r.escolher_juntos_mes)} · ${n(r.matches_mes)}</b></li>
+          <li><span>Assistindo junto (grupos)</span><b>${n(r.assistindo_junto)}</b></li>
+          <li><span>Indicações enviadas</span><b>${n(r.indicacoes)}</b></li>
+          <li><span>Com notificações ativadas</span><b>${n(r.notificacoes_ativas)}</b></li>
+        </ul></div>
+        <h2>Aparelhos</h2>
+        <p class="ajuda">Para que serve: saber em que aparelho testar primeiro e se vale insistir em pedir para instalar o app.</p>
+        <div class="grid">
+          <div class="card kpi"><b>${s.instalado_pct ?? '—'}${s.instalado_pct != null ? '%' : ''}</b><span>usam o app instalado</span></div>
+        </div>
+        <p class="muted xs">Aparelhos (30 dias): ${esc(plat)}${s.ativos_estimados ? ` · Pelo que marcaram (títulos/episódios): ${n(s.ativos_estimados.semana)} na semana, ${n(s.ativos_estimados.mes)} no mês` : ''}</p>`
+    }
+
+    // ---------- Opinião ----------
+    function opiniao() {
+      const sat = stats.satisfacao || {}
+      $('#conteudo').innerHTML = `
+        <h2>Satisfação · 6 meses</h2>
+        <p class="ajuda">Para que serve: a nota que as pessoas dão ao app. O NPS vai de −100 a 100: acima de 0 já é bom; acima de 30, as pessoas indicam o app para outras.</p>
+        <div class="card">
+          <div class="grid">
+            <div class="kpi nps"><b>${sat.nps ?? '—'}</b><span>NPS (−100 a 100)</span></div>
+            <div class="kpi"><b>${sat.media ?? '—'}</b><span>nota média · ${n(sat.respostas)} respostas</span></div>
+          </div>
+          ${(sat.comentarios || []).slice(0, 6).map((c) => `<div class="quote"><b>${c.nota}</b> · ${esc(c.texto)}</div>`).join('') || '<p class="muted sm">Ainda sem comentários.</p>'}
+        </div>
+        <h2>Sugestões e problemas</h2>
+        <p class="ajuda">Para que serve: o que as pessoas pedem. Marcar como "Feita" avisa quem sugeriu, o que faz a pessoa voltar.</p>
+        <div class="tabs" id="fbtabs"></div>
+        <div class="card" id="fb"><p class="muted sm">Carregando…</p></div>`
+      abas()
+      loadFeedback()
+    }
+    function abas() {
+      const sug = stats.sugestoes || {}
+      $('#fbtabs').innerHTML = [['nova', 'Novas'], ['planejada', 'Planejadas'], ['feita', 'Feitas'], ['nao', 'Não vamos fazer']].map(([k, l]) => `<button data-st="${k}" class="${fbStatus === k ? 'on' : ''}">${l} (${n(sug[k])})</button>`).join('')
+      document.querySelectorAll('#fbtabs button').forEach((b) => (b.onclick = () => { fbStatus = b.dataset.st; abas(); loadFeedback() }))
+    }
     async function loadFeedback() {
       const { data, error } = await sb.rpc('admin_feedback', { p_status: fbStatus })
       const box = $('#fb')
+      if (!box) return
       if (error) { box.innerHTML = `<p class="err sm">${esc(error.message)}</p>`; return }
       if (!data.length) { box.innerHTML = '<p class="muted sm">Nada por aqui.</p>'; return }
       const kind = { ideia: '💡 Ideia', problema: '🐞 Problema', elogio: '💛 Elogio' }
@@ -305,9 +445,88 @@
       box.querySelectorAll('button[data-to]').forEach((b) => (b.onclick = async () => {
         const note = prompt(b.dataset.to === 'feita' ? 'Resposta para quem sugeriu (opcional). Ela recebe um aviso:' : 'Resposta (opcional):') ?? null
         const { error: e } = await sb.rpc('admin_set_feedback', { p_id: Number(b.dataset.id), p_status: b.dataset.to, p_note: note || null })
-        if (e) alert(e.message); else { const { data: u } = await sb.auth.getUser(); dashboard(u.user) }
+        if (e) return alert(e.message)
+        // atualiza as contagens das abas e a lista
+        const { data: s } = await sb.rpc('admin_stats')
+        if (s) stats = s
+        abas()
+        loadFeedback()
       }))
     }
+
+    // ---------- Divulgação ----------
+    // Links por rede (admin_link_signups) + links de títulos (admin_promo_signups). Os links aparecem mesmo antes
+    // do script do banco ser rodado (com um aviso de que ainda não contam).
+    async function divulgacao() {
+      const box = $('#conteudo')
+      box.innerHTML = '<p class="muted sm">Carregando…</p>'
+      const [redes, titulos] = await Promise.all([ler('admin_link_signups'), ler('admin_promo_signups')])
+      if (!$('#conteudo') || paginaDoEndereco(location.hash) !== 'divulgacao') return
+      const r = resumoDivulgacao(proj.app, proj.redes, redes.error ? null : redes.data || {}, titulos.error ? null : titulos.data)
+      $('#conteudo').innerHTML = divulgacaoHtml(r, { n, esc })
+      document.querySelectorAll('.copiar').forEach((b) => (b.onclick = async () => {
+        try { await navigator.clipboard.writeText(b.dataset.link); b.textContent = 'Copiado ✓' } catch { b.textContent = 'Não deu: copie à mão' }
+        setTimeout(() => (b.textContent = 'Copiar'), 2000)
+      }))
+    }
+
+    // ---------- Redes ----------
+    // Instagram, Facebook, Threads e Kwai (admin_social_stats). Visitas e contas por link de rede
+    // (admin_link_views, admin_link_signups). O Kwai é digitado aqui (admin_social_save, só administrador).
+    // Sem o script redes-sociais.sql, a página mostra um aviso no lugar dos números (nunca zeros).
+    const redesUi = { metrica: 'views', dias: 30, videos: 1, salvo: '' }
+    const statsRedes = {}
+    const lerRedes = (dias) => (statsRedes[dias] ??= sb.rpc('admin_social_stats', { p_dias: dias }).then((r) => r, (e) => ({ error: e })))
+    async function redes() {
+      const box = $('#conteudo')
+      box.innerHTML = '<p class="muted sm">Carregando…</p>'
+      const dias = redesUi.dias
+      const [s, v, c] = await Promise.all([lerRedes(dias), ler('admin_link_views'), ler('admin_link_signups')])
+      if (!$('#conteudo') || paginaDoEndereco(location.hash) !== 'redes' || dias !== redesUi.dias) return
+      const r = resumoRedes(s.error ? null : s.data, v.error ? null : v.data || {}, c.error ? null : c.data || {}, { dias, contasDoProjeto: proj.contasNasRedes || {}, marcos: proj.marcos || [] })
+      desenharRedes(r)
+    }
+    function desenharRedes(r) {
+      // guarda o que já foi digitado no Kwai antes de redesenhar
+      const digitado = lerKwai()
+      $('#conteudo').innerHTML = redesHtml(r, { n, esc }, redesUi)
+      if (digitado) preencherKwai(digitado)
+      document.querySelectorAll('[data-periodo]').forEach((b) => (b.onclick = () => { redesUi.dias = Number(b.dataset.periodo); redes() }))
+      document.querySelectorAll('[data-metrica]').forEach((b) => (b.onclick = () => { redesUi.metrica = b.dataset.metrica; desenharRedes(r) }))
+      document.querySelectorAll('.irKwai').forEach((b) => (b.onclick = () => { const f = $('#kwai'); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.querySelector('input').focus({ preventScroll: true }) }))
+      const mais = $('#maisVideo'); if (mais) mais.onclick = () => { redesUi.videos++; desenharRedes(r) }
+      $('#kwai').onsubmit = async (e) => {
+        e.preventDefault()
+        const erro = $('#kwaiErro'), bt = $('#salvarKwai')
+        erro.textContent = ''
+        const { dados, erro: msg } = dadosDoKwai(lerKwai())
+        if (msg) { erro.textContent = msg; return }
+        bt.disabled = true; bt.textContent = 'Salvando…'
+        const { error } = await sb.rpc('admin_social_save', { p_rede: 'kwai', p_dados: dados })
+        bt.disabled = false
+        if (error) { bt.textContent = 'Salvar números do Kwai'; erro.textContent = /sem acesso/.test(error.message) ? 'Só administrador do app consegue salvar.' : `Não salvou: ${error.message}`; return }
+        const hoje = emSP(new Date()).dia
+        redesUi.salvo = `Salvo hoje, ${hoje.slice(8, 10)}/${hoje.slice(5, 7)} ✓`
+        redesUi.videos = 1
+        for (const k in statsRedes) delete statsRedes[k] // números novos
+        $('#kwai').reset()
+        await redes()
+        setTimeout(() => { redesUi.salvo = ''; const b = $('#salvarKwai'); if (b) b.textContent = 'Salvar números do Kwai' }, 4000)
+      }
+    }
+    function lerKwai() {
+      const f = $('#kwai')
+      if (!f) return null
+      const val = (el) => el.value
+      return { seguidores: val(f.elements.seguidores), videos: [...f.querySelectorAll('.video')].map((v) => ({ link: val(v.querySelector('[name=link]')), views: val(v.querySelector('[name=views]')), likes: val(v.querySelector('[name=likes]')) })) }
+    }
+    function preencherKwai(d) {
+      const f = $('#kwai')
+      f.elements.seguidores.value = d.seguidores
+      f.querySelectorAll('.video').forEach((v, i) => { const x = d.videos[i]; if (!x) return; v.querySelector('[name=link]').value = x.link; v.querySelector('[name=views]').value = x.views; v.querySelector('[name=likes]').value = x.likes })
+    }
+
+    const PAGINA = { resumo, chegada, uso, opiniao, divulgacao, redes }
 
     async function start() {
       sb = client()

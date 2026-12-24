@@ -1,4 +1,4 @@
-// Testes do bloco "Caminho até a conta" do painel (M7 do Pós-Crédito). Rode: node testes/painel.mjs
+// Testes do painel: páginas, bloco "Caminho até a conta" (M7 do Pós-Crédito), links de divulgação por rede e página Redes. Rode: node testes/painel.mjs
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -7,6 +7,12 @@ const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const src = fs.readFileSync(path.join(raiz, 'painel', 'caminho.js'), 'utf8')
 const { PASSOS, resumoCaminho, caminhoHtml } = await import('data:text/javascript,' + encodeURIComponent(src))
 const painel = fs.readFileSync(path.join(raiz, 'painel', 'index.html'), 'utf8')
+const modulo = async (nome) => import('data:text/javascript,' + encodeURIComponent(fs.readFileSync(path.join(raiz, 'painel', nome), 'utf8')))
+const { PAGINAS, paginaDoEndereco, sinal } = await modulo('paginas.js')
+const { linkDaRede, redesValidas, resumoDivulgacao, divulgacaoHtml } = await modulo('divulgacao.js')
+const { REDES_SOCIAIS, frescor, alertas, resumoRedes, redesHtml, dadosDoKwai, numeroDigitado } = await modulo('redes.js')
+const projetosSrc = fs.readFileSync(path.join(raiz, 'painel', 'projetos.js'), 'utf8')
+const { PROJETOS } = await import('data:text/javascript,' + encodeURIComponent(projetosSrc))
 
 let falhas = 0
 const ok = (c, msg) => { console.log((c ? 'ok   ' : 'FALHA') + ' ' + msg); if (!c) falhas++ }
@@ -49,10 +55,97 @@ ok(!/@|e-?mail|user_id|ip\b/i.test(html), 'só números: nada que identifique al
 ok(resumoCaminho({ passos_30d: { topo: 1 }, por_dia: [{ dia: '2026-10-01', passo: 'topo', n: 1 }] }, '2026-12-14').dias.length <= 31, 'gráfico limitado a 31 dias')
 
 // 5. O painel chama a função certa, só com a chave pública.
-ok(painel.includes("sb.rpc('admin_visitor_path')"), 'painel lê admin_visitor_path')
-ok(painel.includes('<div id="caminho"></div>') && painel.includes('loadCaminho()'), 'painel tem o bloco e carrega ele')
-const projetos = fs.readFileSync(path.join(raiz, 'painel', 'projetos.js'), 'utf8')
-ok(!/eyJ|sb_secret_/.test(projetos), 'painel/projetos.js só com a chave pública (sem service_role nem chave secreta)')
+ok(painel.includes("ler('admin_visitor_path')"), 'painel lê admin_visitor_path')
+ok(painel.includes("bloco('caminho')") && painel.includes('loadCaminho()'), 'painel tem o bloco e carrega ele')
+ok(!/eyJ|sb_secret_/.test(projetosSrc), 'painel/projetos.js só com a chave pública (sem service_role nem chave secreta)')
+
+// 6. Páginas do painel: 6 páginas, Redes no fim, cada uma com pergunta e ajuda de uma frase.
+ok(PAGINAS.map((p) => p.id).join() === 'resumo,chegada,uso,opiniao,divulgacao,redes', 'páginas na ordem, com Divulgação e Redes no fim')
+ok(PAGINAS.every((p) => p.titulo && /\?$/.test(p.pergunta) && p.ajuda.length > 20), 'toda página tem título, pergunta e uma frase de ajuda')
+ok(paginaDoEndereco('') === 'resumo' && paginaDoEndereco('#nada') === 'resumo', 'sem página no endereço: abre o Resumo')
+ok(paginaDoEndereco('#divulgacao') === 'divulgacao' && paginaDoEndereco('#redes') === 'redes' && paginaDoEndereco('#Chegada') === 'chegada', 'endereço #pagina abre a página certa')
+for (const p of PAGINAS) ok(new RegExp(`\\b${p.id}\\b`).test(painel.match(/const PAGINA = \{([^}]*)\}/)?.[1] || ''), 'painel desenha a página ' + p.id)
+ok(painel.includes('class="paginas"') && painel.includes("addEventListener('hashchange'"), 'painel tem os atalhos das páginas e troca pelo endereço')
+ok(sinal(65, 60, 10) === 'ok' && sinal(40, 60, 10) === 'abaixo' && sinal(100, 60, 2) === 'poucos' && sinal(null, 60) === 'poucos', 'sinal: na meta, abaixo e poucos dados')
+
+// 7. Links de divulgação por rede.
+const proj = PROJETOS.find((p) => p.id === 'poscredito')
+ok(redesValidas(proj.redes).map((r) => r.id).join() === 'instagram,facebook,threads,kwai,whatsapp', 'Pós-Crédito com as 5 redes (TikTok fora), todas em formato aceito pelo app e pelo banco')
+ok(linkDaRede('https://poscredito.sublu.com.br/', 'kwai') === 'https://poscredito.sublu.com.br/?de=kwai', 'link da rede = endereço do app com ?de=rede')
+ok(redesValidas([{ id: 'Insta Gram' }, { id: 'x' }, { id: 'ok-1', nome: 'Ok' }]).length === 1, 'rede com nome fora do formato fica de fora')
+const semScript = resumoDivulgacao(proj.app, proj.redes, null, null)
+ok(!semScript.contando && semScript.linhas.length === 5 && semScript.total === 0, 'sem o script no banco: mostra os links, sem contar')
+ok(/links-por-rede\.sql/.test(divulgacaoHtml(semScript, ui)), 'sem o script: avisa que a contagem começa depois de rodar o script')
+const div = resumoDivulgacao(proj.app, proj.redes, { instagram: { total: 5, mes: 4, semana: 1, voltaram: 2 }, kwai: { total: 2, mes: 2, semana: 2, voltaram: null }, antiga: { total: 1, mes: 0, semana: 0 } }, { total: 3, mes: 1, semana: 0, voltaram: 1 })
+ok(div.contando && div.total === 8 && div.mes === 6 && div.outras === 1, 'soma as redes (e as que saíram da lista)')
+ok(div.melhor.id === 'instagram', 'aponta a rede que mais trouxe contas em 30 dias')
+ok(div.linhas.find((l) => l.id === 'facebook').total === 0, 'rede sem conta aparece com 0')
+const htmlDiv = divulgacaoHtml(div, ui)
+for (const l of div.linhas) ok(htmlDiv.includes(`data-link="${l.link}"`), 'botão de copiar o link do ' + l.nome)
+ok(htmlDiv.includes('Links de títulos') && !/links-por-rede\.sql/.test(htmlDiv), 'com o script: mostra os links de títulos e não mostra o aviso')
+ok(!/@|e-?mail|user_id|ip\b/i.test(htmlDiv), 'divulgação: só números, nada que identifique alguém')
+ok(painel.includes("ler('admin_link_signups')") && painel.includes("ler('admin_promo_signups')"), 'painel lê admin_link_signups e admin_promo_signups')
+
+// 8. Página Redes: Instagram, Facebook, Threads e Kwai. Número velho nunca parece de hoje.
+ok(REDES_SOCIAIS.map((r) => r.id).join() === 'instagram,facebook,threads,kwai', 'Redes: as 4 redes, sem TikTok')
+ok(!/tiktok/i.test(JSON.stringify(REDES_SOCIAIS)) && !/tiktok/i.test(projetosSrc.replace(/\/\/.*$/gm, '')), 'TikTok fora da página Redes e dos links')
+const agora = new Date('2026-12-22T15:00:00Z') // 12:00 em São Paulo
+const rede = (rede, em, fonte, extra = {}) => ({ rede, ultimo: { em, dia: em.slice(0, 10), fonte }, ...extra })
+ok(frescor(rede('instagram', '2026-12-22T06:10:00Z', 'api_meta'), agora).estado === 'ok', 'coletado hoje de madrugada: ok')
+ok(/hoje, 03:10/.test(frescor(rede('instagram', '2026-12-22T06:10:00Z', 'api_meta'), agora).texto), 'mostra a hora da coleta no horário de São Paulo')
+ok(frescor(rede('instagram', '2026-12-21T06:00:00Z', 'muse'), agora).estado === 'velho', 'coleta automática com mais de 30 h: velho')
+ok(frescor(rede('facebook', '2026-12-18T06:00:00Z', 'api_meta'), agora).estado === 'falha', 'coleta automática com mais de 72 h: falha')
+ok(frescor(rede('kwai', '2026-12-21T13:00:00Z', 'manual'), agora).estado === 'ok' && frescor(rede('kwai', '2026-12-18T13:00:00Z', 'manual'), agora).estado === 'velho' && frescor(rede('kwai', '2026-12-10T13:00:00Z', 'manual'), agora).estado === 'falha', 'Kwai à mão: ok até 2 dias, velho com 3+, falha com 10+')
+ok(frescor(rede('threads', '2026-12-22T06:00:00Z', 'api_meta', { ultima_coleta: { em: '2026-12-22T09:00:00Z', ok: false, mensagem: 'token vencido' } }), agora).estado === 'falha', 'última tentativa falhou: falha na hora, mesmo com número de hoje')
+ok(frescor({ rede: 'threads' }, agora).estado === 'sem', 'nunca coletado: sem número')
+ok(/redes-sociais\.sql/.test(alertas(null, agora)[0].texto), 'sem o script no banco: avisa qual script rodar')
+const st = {
+  hoje: '2026-12-22',
+  redes: [
+    { rede: 'instagram', ultimo: { em: '2026-12-22T06:10:00Z', dia: '2026-12-22', fonte: 'api_meta' }, seguidores_ultimo: 412, seguidores_7d: 389, seguidores_30d: null, primeira_coleta: '2026-12-20' },
+    { rede: 'facebook', ultimo: { em: '2026-12-17T06:00:00Z', dia: '2026-12-17', fonte: 'api_meta' }, seguidores_ultimo: 220, ultima_coleta: { em: '2026-12-22T06:00:00Z', ok: false, mensagem: 'token vencido' } },
+    { rede: 'threads' },
+    { rede: 'kwai', ultimo: { em: '2026-12-18T13:00:00Z', dia: '2026-12-18', fonte: 'manual' }, seguidores_ultimo: 59 },
+  ],
+  dias: [
+    { dia: '2026-12-21', rede: 'instagram', seguidores: 400, views: 900 },
+    { dia: '2026-12-22', rede: 'instagram', seguidores: 412, views: 1000 },
+    { dia: '2026-12-18', rede: 'kwai', seguidores: 59, views: null, views_posts: 300 },
+  ],
+  posts: [{ rede: 'instagram', id: 'p1', url: 'https://www.instagram.com/p/abc/', titulo: 'Onde assistir <Duna>', tipo: 'reel', publicado_em: '2026-12-20T21:00:00Z', coletado_em: '2026-12-22T06:10:00Z', views: 800, likes: 40, comments: null, ganho_24h: 120 }],
+}
+const al = alertas(st, agora)
+ok(al[0].nivel === 'falha' && /Facebook/.test(al[0].titulo) && /token vencido/.test(al[0].texto), 'alerta de falha vem primeiro e diz o motivo')
+ok(al.some((a) => /Kwai/.test(a.titulo) && a.kwai) && al.some((a) => /Threads/.test(a.titulo)), 'alertas: Kwai velho (com atalho para o formulário) e Threads sem número')
+const rr = resumoRedes(st, { instagram: { mes: 30, semana: 5, tres_meses: 30 }, kwai: { mes: 4 } }, { instagram: { mes: 4 }, kwai: { mes: 1 } }, { dias: 30, agora, contasDoProjeto: { instagram: '@poscreditoapp' }, marcos: [{ dia: '2026-12-21', nome: 'Teste' }, { dia: '2027-01-10', nome: 'Futuro' }] })
+const ig = rr.cards.find((c) => c.id === 'instagram')
+ok(ig.seguidores === 412 && ig.var7 === 23 && ig.var30 == null && ig.viewsPeriodo === 1900 && ig.contas === 4 && ig.origem.rotulo === 'API Meta', 'card do Instagram: seguidores, +23 em 7 dias, views somadas, contas e origem')
+ok(rr.cards.find((c) => c.id === 'threads').seguidores == null, 'rede sem coleta fica sem número, não zero')
+ok(rr.cards.find((c) => c.id === 'kwai').viewsPeriodo === 300, 'Kwai sem views da conta usa o que os vídeos ganharam')
+ok(rr.dias.length === 30 && rr.dias.at(-1) === '2026-12-22', 'gráfico: 30 dias até hoje')
+const d21 = rr.views.find((x) => x.dia === '2026-12-21')
+ok(d21.total === 900 && d21.partes.find((p) => p.rede === 'facebook').n == null, 'dia sem coleta fica vazio (null), não zero')
+ok(rr.novos.find((x) => x.dia === '2026-12-22').partes.find((p) => p.rede === 'instagram').n === 12, 'seguidores novos = diferença de um dia para o outro')
+const fIg = rr.funil.find((f) => f.id === 'instagram'), fKw = rr.funil.find((f) => f.id === 'kwai')
+ok(fIg.visitas === 30 && fIg.taxa === 13.3 && fKw.taxa === 'poucos', 'funil: taxa de visitas que viram conta só com 3+ contas')
+ok(rr.funil.find((f) => f.id === 'facebook').coletaFalhando, 'funil avisa quando a coleta da rede está falhando')
+ok(rr.marcos.length === 1 && rr.marcos[0].nome === 'Teste', 'marcos: só os que estão no período')
+ok(resumoRedes(st, null, null, { agora }).funil.every((f) => f.visitas == null && f.contas == null), 'sem as funções de links: funil sem números, nunca zero')
+ok(resumoRedes(st, {}, {}, { dias: 999, agora }).periodo === 30, 'período fora de 7/30/90 volta para 30')
+const hRedes = redesHtml(rr, ui, { metrica: 'views', videos: 2 })
+ok(hRedes.includes('&lt;Duna&gt;') && !hRedes.includes('<Duna>'), 'título do post é escapado (não vira HTML)')
+ok(['data-periodo="7"', 'data-periodo="90"', 'data-metrica="novos"', 'id="kwai"', 'id="maisVideo"', 'irKwai'].every((x) => hRedes.includes(x)), 'página tem período, troca de número, formulário do Kwai e atalho do alerta')
+ok((hRedes.match(/class="video"/g) || []).length === 2, 'formulário mostra quantos vídeos foram pedidos')
+ok(!/[\w.+-]+@[\w-]+\.[\w.]+|user_id|ip\b/i.test(hRedes), 'página Redes: só números, nada que identifique alguém')
+ok(/links-por-rede\.sql/.test(redesHtml(resumoRedes(st, null, null, { agora }), ui)), 'sem contagem de visitas: avisa qual script rodar')
+ok(/Ainda sem números neste período/.test(redesHtml(resumoRedes(null, null, null, { agora }), ui)), 'sem nenhum número: gráfico explica em vez de mostrar barras zeradas')
+ok(numeroDigitado('1.234') === 1234 && numeroDigitado('59') === 59 && numeroDigitado('') === null && Number.isNaN(numeroDigitado('12a')), 'número digitado aceita 1.234 e recusa letras')
+const kw = dadosDoKwai({ seguidores: '1.059', videos: [{ link: 'https://www.kwai.com/@poscreditoapp/video/123?x=1', views: '2.400', likes: '31' }, { link: '', views: '', likes: '' }] })
+ok(kw.dados && kw.dados.seguidores === 1059 && kw.dados.posts.length === 1 && kw.dados.posts[0].id === 'https://www.kwai.com/@poscreditoapp/video/123' && kw.dados.posts[0].views === 2400, 'Kwai: seguidores e vídeo viram os dados do banco (vídeo vazio é ignorado)')
+ok(/link completo/.test(dadosDoKwai({ seguidores: '', videos: [{ link: 'kwai.com/x', views: '1' }] }).erro), 'Kwai: link sem https é recusado com explicação')
+ok(/Preencha/.test(dadosDoKwai({ seguidores: '', videos: [] }).erro) && /só números/.test(dadosDoKwai({ seguidores: 'abc' }).erro), 'Kwai: formulário vazio ou com letras é recusado')
+ok(painel.includes("sb.rpc('admin_social_stats', { p_dias: dias })") && painel.includes("sb.rpc('admin_social_save', { p_rede: 'kwai', p_dados: dados })") && painel.includes("ler('admin_link_views')"), 'painel lê admin_social_stats e admin_link_views e grava o Kwai por admin_social_save')
+ok(!/coletor_social_save|sublu_coletor_/.test(painel), 'painel não usa a função nem a chave do coletor')
 
 console.log(falhas ? `\n${falhas} problema(s).` : '\nTudo certo.')
 process.exit(falhas ? 1 : 0)
