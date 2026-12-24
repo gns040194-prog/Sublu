@@ -1,0 +1,289 @@
+// Página Redes (22/12/2026): Instagram, Facebook, Threads e Kwai num lugar só (TikTok fora, decisão de 21/12/2026).
+// Lê admin_social_stats(p_dias) (ver supabase/redes-sociais.sql do Pós-Crédito), admin_link_views() e admin_link_signups()
+// (ver supabase/links-por-rede.sql). Grava o Kwai à mão por admin_social_save (só administrador).
+// Regra da página: número velho nunca parece de hoje. Todo número mostra quando foi coletado e de onde veio,
+// e coleta que falhou vira alerta, nunca zero.
+
+export const REDES_SOCIAIS = [
+  { id: 'instagram', nome: 'Instagram', cor: '#34d399' },
+  { id: 'facebook', nome: 'Facebook', cor: '#5eb0ef' },
+  { id: 'threads', nome: 'Threads', cor: '#eef5f1' },
+  { id: 'kwai', nome: 'Kwai', cor: '#fb923c' },
+]
+// Ordem das barras empilhadas (de baixo para cima)
+const PILHA = ['kwai', 'instagram', 'facebook', 'threads']
+
+export const ORIGENS = {
+  api_meta: { rotulo: 'API Meta', cor: '#34d399', explica: 'coletado pela Meta, 1x por dia de madrugada' },
+  muse: { rotulo: 'Muse', cor: '#c4b5fd', explica: 'lido pelo Muse enquanto a coleta oficial não existe' },
+  manual: { rotulo: 'Manual', cor: '#fb923c', explica: 'digitado por você no painel' },
+  publico: { rotulo: 'Público', cor: '#9db3ab', explica: 'lido no perfil público' },
+}
+
+export const PERIODOS = [7, 30, 90]
+const CHAVE_PERIODO = { 7: 'semana', 30: 'mes', 90: 'tres_meses' }
+
+const H = 3600e3
+const num = (v) => (v == null || !Number.isFinite(Number(v)) ? null : Number(v))
+
+/** 'AAAA-MM-DD' e 'HH:MM' de um instante, no horário de São Paulo */
+export function emSP(d) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(d)).map((x) => [x.type, x.value]))
+  return { dia: `${p.year}-${p.month}-${p.day}`, hora: `${p.hour}:${p.minute}` }
+}
+const ddmm = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
+const diasEntre = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5)
+const somaDia = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
+
+/**
+ * Quão novo é o último número de uma rede.
+ * estado: 'ok' | 'velho' (amarelo) | 'falha' (vermelho) | 'sem' (nunca coletado).
+ * Coleta automática: velho depois de 30 h, falha depois de 72 h. À mão (Kwai): velho com 3+ dias, falha com 10+.
+ * Se a última tentativa de coleta falhou (e é mais nova que o último número), é falha na hora.
+ */
+export function frescor(rede, agora = new Date()) {
+  const u = rede && rede.ultimo
+  const c = rede && rede.ultima_coleta
+  if (!u) {
+    if (c && c.ok === false) return { estado: 'falha', texto: 'Nenhum número ainda · coleta falhando' }
+    return { estado: 'sem', texto: 'Nenhuma coleta ainda' }
+  }
+  const em = emSP(u.em), hoje = emSP(agora).dia
+  const d = diasEntre(em.dia, hoje)
+  const horas = (new Date(agora) - new Date(u.em)) / H
+  const falhou = c && c.ok === false && new Date(c.em) >= new Date(u.em)
+  const manual = u.fonte === 'manual'
+  const quando = d === 0 ? `hoje, ${em.hora}` : d === 1 ? `ontem, ${em.hora}` : `há ${d} dias (${ddmm(em.dia)})`
+  if (falhou) return { estado: 'falha', texto: `Número de ${ddmm(em.dia)} · coleta falhando` }
+  if (manual) {
+    const estado = d >= 10 ? 'falha' : d >= 3 ? 'velho' : 'ok'
+    return { estado, texto: `Digitado ${quando}` }
+  }
+  const estado = horas > 72 ? 'falha' : horas > 30 ? 'velho' : 'ok'
+  return { estado, texto: `Coletado ${quando}` }
+}
+
+/** Alertas do topo da página: falha primeiro, depois número velho e redes sem coleta. Nunca um zero calado. */
+export function alertas(stats, agora = new Date()) {
+  if (!stats) return [{ nivel: 'aviso', titulo: 'A página Redes ainda não tem de onde ler.', texto: 'Ela começa a mostrar números depois que o script redes-sociais.sql for rodado no Supabase do Pós-Crédito.' }]
+  const out = [], sem = []
+  for (const r of stats.redes || []) {
+    const info = REDES_SOCIAIS.find((x) => x.id === r.rede)
+    if (!info) continue
+    const f = frescor(r, agora), c = r.ultima_coleta
+    if (f.estado === 'falha') {
+      const desde = r.ultimo ? ` desde ${ddmm(emSP(r.ultimo.em).dia)}` : ''
+      const motivo = c && c.ok === false && c.mensagem ? ` A última tentativa disse: “${c.mensagem}”.` : ''
+      out.push({ nivel: 'falha', rede: r.rede, titulo: `${info.nome} sem números novos${desde}.`, texto: `${motivo} O card mostra o último número bom, marcado como antigo.`.trim(), kwai: r.ultimo && r.ultimo.fonte === 'manual' })
+    } else if (f.estado === 'velho') {
+      const manual = r.ultimo.fonte === 'manual'
+      out.push({ nivel: 'aviso', rede: r.rede, titulo: `${info.nome} ${manual ? 'atualizado' : 'coletado'} ${f.texto.replace(/^(Digitado|Coletado) /, '')}.`, texto: manual ? `O ${info.nome} não tem acesso oficial, então os números entram à mão. Leva 30 segundos.` : 'A coleta diária não trouxe número novo. Vale conferir se ela rodou.', kwai: manual })
+    } else if (f.estado === 'sem') sem.push(info.nome)
+  }
+  if (sem.length) out.push({ nivel: 'aviso', titulo: `Ainda sem números: ${sem.join(', ')}.`, texto: 'Aparecem depois da primeira coleta (ou, no Kwai, do primeiro envio do formulário abaixo).', kwai: sem.includes('Kwai') })
+  return out.sort((a, b) => (a.nivel === b.nivel ? 0 : a.nivel === 'falha' ? -1 : 1))
+}
+
+/** Views do dia de uma linha: a da conta, ou (sem ela, como no Kwai) o que os posts ganharam. null = sem número. */
+const viewsDoDia = (x) => (num(x.views) != null ? num(x.views) : num(x.views_posts))
+
+/**
+ * Junta tudo no formato da página.
+ * stats: admin_social_stats(dias) ou null; visitas: admin_link_views() ou null; contas: admin_link_signups() ou null.
+ * contasDoProjeto: textos das contas (ex.: { instagram: '@poscreditoapp' }), de painel/projetos.js.
+ */
+export function resumoRedes(stats, visitas, contas, { dias = 30, agora = new Date(), contasDoProjeto = {}, marcos = [] } = {}) {
+  const periodo = PERIODOS.includes(Number(dias)) ? Number(dias) : 30
+  const hoje = (stats && stats.hoje) || emSP(agora).dia
+  const chave = CHAVE_PERIODO[periodo]
+  const linhas = (stats && stats.dias) || []
+  const porRede = Object.fromEntries(((stats && stats.redes) || []).map((r) => [r.rede, r]))
+  const lista = Array.from({ length: periodo }, (_, i) => somaDia(hoje, i - periodo + 1))
+
+  // série por dia: views e seguidores novos (diferença de um dia com número para o seguinte)
+  const serie = {}
+  for (const r of REDES_SOCIAIS) {
+    const minhas = linhas.filter((x) => x.rede === r.id).sort((a, b) => (a.dia < b.dia ? -1 : 1))
+    const views = {}, novos = {}
+    let ant = null
+    for (const x of minhas) {
+      const v = viewsDoDia(x)
+      if (v != null) views[x.dia] = v
+      const s = num(x.seguidores)
+      if (s != null) { if (ant != null) novos[x.dia] = s - ant; ant = s }
+    }
+    serie[r.id] = { views, novos }
+  }
+  const dia = (metrica) => lista.map((d) => {
+    const partes = PILHA.map((id) => ({ rede: id, n: serie[id][metrica][d] ?? null }))
+    return { dia: d, partes, total: partes.reduce((a, p) => a + Math.max(0, p.n || 0), 0) }
+  })
+
+  const cards = REDES_SOCIAIS.map((info) => {
+    const r = porRede[info.id] || { rede: info.id }
+    const f = frescor(r, agora)
+    const seg = num(r.seguidores_ultimo)
+    const var7 = seg != null && num(r.seguidores_7d) != null ? seg - num(r.seguidores_7d) : null
+    const var30 = seg != null && num(r.seguidores_30d) != null ? seg - num(r.seguidores_30d) : null
+    const vs = Object.entries(serie[info.id].views).filter(([d]) => d >= lista[0])
+    const viewsPeriodo = vs.length ? vs.reduce((a, [, v]) => a + v, 0) : null
+    const c = contas ? num((contas[info.id] || {})[chave]) ?? 0 : null
+    return {
+      ...info, conta: contasDoProjeto[info.id] || '', origem: r.ultimo ? ORIGENS[r.ultimo.fonte] || null : null,
+      seguidores: seg, var7, var30, desde: r.primeira_coleta || null, viewsPeriodo, contas: c, frescor: f,
+    }
+  })
+
+  const funil = REDES_SOCIAIS.map((info) => {
+    const card = cards.find((x) => x.id === info.id)
+    const v = visitas ? num((visitas[info.id] || {})[chave]) ?? 0 : null
+    const c = card.contas
+    const taxa = c != null && v ? (c >= 3 ? Math.round((1000 * c) / v) / 10 : 'poucos') : null
+    const por100 = card.viewsPeriodo && v != null ? Math.round((1000 * v) / card.viewsPeriodo) / 10 : null
+    return { ...info, views: card.viewsPeriodo, visitas: v, contas: c, taxa, por100, coletaFalhando: card.frescor.estado === 'falha' }
+  }).sort((a, b) => (b.views || 0) + (b.visitas || 0) * 50 - ((a.views || 0) + (a.visitas || 0) * 50))
+
+  const posts = ((stats && stats.posts) || []).filter((p) => REDES_SOCIAIS.some((r) => r.id === p.rede)).map((p) => {
+    const card = cards.find((x) => x.id === p.rede)
+    return { ...p, nomeRede: card.nome, cor: card.cor, velho: (new Date(agora) - new Date(p.coletado_em)) / H > 30, dataPost: p.publicado_em ? ddmm(emSP(p.publicado_em).dia) : null, dataNumero: ddmm(emSP(p.coletado_em).dia) }
+  })
+
+  const marcosNoPeriodo = (marcos || []).filter((m) => m && m.dia >= lista[0] && m.dia <= hoje).map((m) => ({ ...m, pos: lista.indexOf(m.dia) / lista.length }))
+  return { periodo, hoje, dias: lista, views: dia('views'), novos: dia('novos'), cards, funil, posts, alertas: alertas(stats, agora), marcos: marcosNoPeriodo, lendo: stats != null, contando: { visitas: visitas != null, contas: contas != null } }
+}
+
+/** Número digitado (aceita "1.234", "1 234" e "1234"); vazio = null; qualquer outra coisa = NaN */
+export function numeroDigitado(t) {
+  const s = String(t ?? '').trim()
+  if (!s) return null
+  if (!/^\d{1,3}([.\s]\d{3})*$|^\d+$/.test(s)) return NaN
+  return Number(s.replace(/[.\s]/g, ''))
+}
+
+/**
+ * Formulário do Kwai → dados para admin_social_save('kwai', dados).
+ * f = { seguidores: '59', videos: [{ link, views, likes }] }. Vídeo sem nada é ignorado; vídeo pela metade, não.
+ */
+export function dadosDoKwai(f) {
+  const seg = numeroDigitado(f && f.seguidores)
+  if (Number.isNaN(seg)) return { erro: 'Seguidores: use só números (ex.: 1.234).' }
+  const posts = []
+  for (const [i, v] of ((f && f.videos) || []).entries()) {
+    const link = String(v.link || '').trim(), views = numeroDigitado(v.views), likes = numeroDigitado(v.likes)
+    if (!link && views == null && likes == null) continue
+    if (!/^https:\/\/\S+$/i.test(link)) return { erro: `Vídeo ${i + 1}: cole o link completo do vídeo (começa com https://).` }
+    if (Number.isNaN(views) || Number.isNaN(likes)) return { erro: `Vídeo ${i + 1}: views e likes só com números.` }
+    if (views == null && likes == null) return { erro: `Vídeo ${i + 1}: falta o número de views ou de likes.` }
+    const id = link.split(/[?#]/)[0].replace(/\/+$/, '').slice(0, 100)
+    posts.push({ id, url: link.slice(0, 500), views, likes })
+  }
+  if (seg == null && !posts.length) return { erro: 'Preencha os seguidores ou pelo menos um vídeo.' }
+  const dados = { posts }
+  if (seg != null) dados.seguidores = seg
+  return { dados }
+}
+
+// ---------- HTML ----------
+const sinalVar = (v, n) => (v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + n(Math.abs(v)))
+const ponto = (cor, t = 10) => `<span class="ponto" style="width:${t}px;height:${t}px;background:${cor}"></span>`
+
+/** HTML da página. ui = { n, esc } do painel. estado = { metrica: 'views'|'novos', salvo: texto ou '' , videos: n } */
+export function redesHtml(r, ui, estado = {}) {
+  const { n, esc } = ui
+  const metrica = estado.metrica === 'novos' ? 'novos' : 'views'
+  const nv = Math.max(1, Math.min(10, Number(estado.videos) || 1))
+  const fmt = (v) => (v == null ? '—' : n(v))
+  const alertasHtml = r.alertas.length ? `<section class="alertas" aria-label="Alertas de coleta">${r.alertas.map((a) => `
+          <div class="alerta ${a.nivel}"><span class="ic" aria-hidden="true">${a.nivel === 'falha' ? '!' : '◷'}</span><div><b>${esc(a.titulo)}</b> <span>${esc(a.texto)}</span></div>${a.kwai ? '<button class="link irKwai" type="button">Atualizar agora</button>' : ''}</div>`).join('')}
+        </section>` : ''
+  const cards = r.cards.map((c) => `
+          <article class="card rede">
+            <div class="rede-topo">${ponto(c.cor, 12)}<div class="grow"><b>${esc(c.nome)}</b>${c.conta ? `<span class="muted xs">${esc(c.conta)}</span>` : ''}</div>${c.origem ? `<span class="origem" style="color:${c.origem.cor};border-color:${c.origem.cor}55;background:${c.origem.cor}1f">${esc(c.origem.rotulo)}</span>` : ''}</div>
+            <div><span class="muted xs">Seguidores</span>
+              <div class="seg"><b>${fmt(c.seguidores)}</b>${c.seguidores != null ? `<span class="${c.var7 > 0 ? 'up' : 'muted'}">${c.var7 == null ? 'começou há menos de 7 dias' : `${sinalVar(c.var7, n)} em 7 dias`}</span>` : ''}</div>
+              ${c.seguidores != null ? `<span class="muted xs">${c.var30 == null ? (c.desde ? `primeira coleta em ${esc(c.desde.slice(8, 10) + '/' + c.desde.slice(5, 7))}` : '') : `${sinalVar(c.var30, n)} em 30 dias`}</span>` : ''}
+            </div>
+            <div class="rede-dois">
+              <div><span class="muted xs">Views em ${r.periodo} dias</span><b>${fmt(c.viewsPeriodo)}</b></div>
+              <div><span class="muted xs">Contas pelo link</span><b>${c.contas == null ? '—' : n(c.contas)}</b></div>
+            </div>
+            <div class="selo-coleta ${c.frescor.estado}"><span aria-hidden="true">◷</span> ${esc(c.frescor.texto)}</div>
+          </article>`).join('')
+
+  const lista = metrica === 'views' ? r.views : r.novos
+  const max = Math.max(1, ...lista.map((d) => d.total))
+  const temNumero = lista.some((d) => d.partes.some((p) => p.n != null))
+  const nome = (id) => r.cards.find((c) => c.id === id)
+  const passo = Math.max(1, Math.round(r.dias.length / 4))
+  const eixo = r.dias.filter((_, i) => i % passo === 0).map((d) => `<span>${esc(d.slice(8, 10) + '/' + d.slice(5, 7))}</span>`).join('')
+  const grafico = `
+        <section class="card" style="margin-top:12px">
+          <div class="linha-titulo"><div class="grow"><h2 class="sem-margem">Evolução por dia · ${r.periodo} dias</h2><p class="ajuda">Barras empilhadas por rede. Dia sem coleta fica vazio, não zero.</p></div>
+            <div class="seletor" role="group" aria-label="Número do gráfico"><button type="button" data-metrica="views" class="${metrica === 'views' ? 'on' : ''}">Views</button><button type="button" data-metrica="novos" class="${metrica === 'novos' ? 'on' : ''}">Seguidores novos</button></div></div>
+          <div class="legenda">${['instagram', 'facebook', 'threads', 'kwai'].map((id) => `<span>${ponto(nome(id).cor)}${esc(nome(id).nome)}</span>`).join('')}</div>
+          ${temNumero ? `<div class="pilha-area">${r.marcos.map((m) => `<div class="marco" style="left:${(100 * m.pos).toFixed(1)}%" aria-hidden="true"><span>${esc(m.nome)}</span></div>`).join('')}
+            <div class="pilha" role="img" aria-label="${metrica === 'views' ? 'Views' : 'Seguidores novos'} por dia em ${r.periodo} dias, empilhados por rede">${lista.map((d) => `<div class="dia" title="${esc(`${d.dia.slice(8, 10)}/${d.dia.slice(5, 7)}: ${d.partes.map((p) => `${nome(p.rede).nome} ${p.n == null ? 'sem coleta' : p.n}`).join(', ')}`)}">${d.partes.map((p) => (p.n > 0 ? `<i style="height:${((p.n / max) * 100).toFixed(1)}%;background:${nome(p.rede).cor}"></i>` : '')).join('')}</div>`).join('')}</div>
+            <div class="axis">${eixo}<span>hoje</span></div></div>` : '<p class="muted sm">Ainda sem números neste período. O gráfico aparece depois das primeiras coletas.</p>'}
+        </section>`
+
+  const nada = '<td class="num muted">–</td>'
+  const posts = `
+          <div class="card grow-2">
+            <h2 class="sem-margem">Posts recentes · ranking por views</h2>
+            <p class="ajuda">Números somados desde a publicação. "Últimas 24 h" é quanto o post ganhou de um dia para o outro.</p>
+            ${r.posts.length ? `<div class="rolar"><table class="t">
+              <thead><tr><th scope="col">Post</th><th scope="col" class="num">Views</th><th scope="col" class="num">Likes</th><th scope="col" class="num">Coment.</th><th scope="col" class="num">Compart.</th><th scope="col" class="num">Salvos</th><th scope="col" class="num">Últimas 24 h</th></tr></thead>
+              <tbody>${r.posts.map((p) => `<tr>
+                <th scope="row"><div class="post">${ponto(p.cor, 8)}<div><div>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.titulo || 'Abrir o post')}</a>` : esc(p.titulo || 'Post')}</div><div class="muted xs">${esc(p.nomeRede)}${p.tipo ? ' · ' + esc(p.tipo) : ''}${p.dataPost ? ' · ' + esc(p.dataPost) : ''}${p.velho ? ' · número de ' + esc(p.dataNumero) : ''}</div></div></div></th>
+                <td class="num forte">${fmt(p.views)}</td>${[p.likes, p.comments, p.shares, p.saves].map((v) => (v == null ? nada : `<td class="num">${n(v)}</td>`)).join('')}
+                ${p.velho ? '<td class="num down xs">sem coleta</td>' : p.ganho_24h == null ? nada : `<td class="num ${p.ganho_24h > 0 ? 'up forte' : ''}">${sinalVar(p.ganho_24h, n)}</td>`}</tr>`).join('')}
+              </tbody></table></div>` : '<p class="muted sm">Nenhum post coletado ainda.</p>'}
+            <p class="muted xs">Nomes como a Meta entrega: Views, Likes, Accounts reached. "–" é número que a rede não mostra.</p>
+          </div>`
+
+  const kwai = `
+          <form class="card kwai" id="kwai" autocomplete="off" novalidate>
+            <div class="rede-topo">${ponto('#fb923c', 12)}<h2 class="sem-margem grow">Atualizar Kwai · 30 s</h2></div>
+            <p class="ajuda">Abra o perfil @poscreditoapp no Kwai e copie os números que aparecem lá.</p>
+            <label>Seguidores hoje<input class="inp" name="seguidores" inputmode="numeric" placeholder="Ex.: 59"></label>
+            <div class="sub">Vídeos (só os que mudaram)</div>
+            ${Array.from({ length: nv }, (_, i) => `<fieldset class="video"><legend class="sr">Vídeo ${i + 1}</legend>
+              <label>Link do vídeo<input class="inp pequeno" name="link" inputmode="url" placeholder="Cole o link do vídeo no Kwai"></label>
+              <div class="rede-dois"><label>Views<input class="inp" name="views" inputmode="numeric" placeholder="0"></label><label>Likes<input class="inp" name="likes" inputmode="numeric" placeholder="0"></label></div></fieldset>`).join('')}
+            ${nv < 10 ? '<button type="button" class="mais" id="maisVideo">+ Outro vídeo</button>' : ''}
+            <button type="submit" class="btn primary" id="salvarKwai">${estado.salvo ? esc(estado.salvo) : 'Salvar números do Kwai'}</button>
+            <span class="err sm" id="kwaiErro" role="alert"></span>
+            <p class="muted xs">Fica gravado com a data de hoje e a origem "manual". Só administrador do app consegue salvar.</p>
+          </form>`
+
+  const funil = r.funil.map((f) => {
+    const base = Math.max(1, f.views || 0, f.visitas || 0)
+    const barra = (v) => `<div class="trilho"><i style="width:${v ? Math.max(2, Math.round((100 * v) / base)) : 0}%;background:${f.cor}"></i></div>`
+    const nota = f.coletaFalhando ? 'Views paradas: a coleta desta rede está falhando.'
+      : f.views == null ? 'Sem views neste período.'
+      : f.por100 == null ? 'Visitas pelo link aparecem depois do script do banco.'
+      : `${String(f.por100).replace('.', ',')} visita${f.por100 === 1 ? '' : 's'} a cada 100 views${f.por100 < 1 && f.views > 1000 ? ': muitas views, poucas visitas, vale reforçar o link na bio' : ''}`
+    return `
+            <div class="funil">
+              <div class="rede-topo">${ponto(f.cor)}<b class="grow">${esc(f.nome)}</b><span class="taxa ${typeof f.taxa === 'number' ? 'ok' : ''}">${f.taxa == null ? '—' : f.taxa === 'poucos' ? 'poucos casos' : String(f.taxa).replace('.', ',') + '% das visitas'}</span></div>
+              <div class="etapa"><span class="muted">Views</span><b>${fmt(f.views)}</b></div>${barra(f.views)}
+              <div class="etapa"><span class="muted">Visitas pelo link</span><b>${fmt(f.visitas)}</b></div>${barra(f.visitas)}
+              <div class="etapa"><span class="muted">Contas criadas</span><b>${fmt(f.contas)}</b></div>${barra(f.contas)}
+              <span class="muted xs">${esc(nota)}</span>
+            </div>`
+  }).join('')
+
+  return `
+        <div class="seletor periodo" role="group" aria-label="Período">${PERIODOS.map((p) => `<button type="button" data-periodo="${p}" class="${r.periodo === p ? 'on' : ''}">${p} dias</button>`).join('')}</div>
+        ${alertasHtml}
+        <section class="redes-grid" aria-label="Redes">${cards}</section>
+        ${grafico}
+        <section class="lado" style="margin-top:12px">${posts}${kwai}</section>
+        <section class="card" style="margin-top:12px">
+          <h2 class="sem-margem">Das views até a conta · ${r.periodo} dias</h2>
+          <p class="ajuda">Quanto de cada rede vira visita pelo link e depois conta criada. Só totais, nunca quem é quem. A taxa aparece a partir de 3 contas.</p>
+          ${r.contando.visitas ? '' : '<p class="aviso sm">As visitas pelo link começam a contar depois que o script <code>links-por-rede.sql</code> for rodado no Supabase e a versão nova do app for publicada.</p>'}
+          <div class="funis">${funil}</div>
+        </section>
+        <footer class="origens muted xs"><span>Origem do dado:</span>${Object.values(ORIGENS).filter((o) => o.rotulo !== 'Público').map((o) => `<span><b style="color:${o.cor}">${esc(o.rotulo)}</b> ${esc(o.explica)}</span>`).join('')}</footer>`
+}

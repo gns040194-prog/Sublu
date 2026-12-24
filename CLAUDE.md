@@ -20,16 +20,24 @@ Valor central: a Sublu é **espontânea**. O nome nasceu num corredor de escola,
 ## Painel (`/painel`)
 Página estática que lê os números de cada app da Sublu (seletor de projeto). Projetos ficam em `painel/projetos.js`
 (URL do Supabase + chave **anon pública**; nunca a service_role).
+**Padrão do painel (16/12/2026), vale para todo app Sublu:** 5 páginas (lista em `painel/paginas.js`), trocadas pelos atalhos do topo e pelo endereço (`/painel#divulgacao`). Cada página responde a uma pergunta de dono de app e cada bloco tem uma linha "Para que serve" em português simples:
+- **Resumo** (o app está crescendo e as pessoas voltam?): os 4 sinais com meta (usaram em 7 dias com tendência; voltaram 2+ dias no mês; contas novas com 1+ título, meta 60%; contas a cada 100 visitas sem conta, meta 18), o tamanho do app e os gráficos por dia/semana.
+- **Chegada** (quem chega vira conta?): Uso sem conta, Caminho até a conta, Tela de entrada.
+- **Uso** (quem tem conta usa de verdade?): Primeiro uso das contas novas, Uso dos recursos, Aparelhos.
+- **Opinião** (o que acham e pedem?): Satisfação (NPS) e Sugestões.
+- **Divulgação** (qual rede traz gente?, sempre a última): um link por rede (`app/?de=<rede>`, lista no campo `redes` de `painel/projetos.js`) com botão Copiar e as contas de cada um, mais os links de títulos. Código em `painel/divulgacao.js`.
+Cada página só busca os números dela quando é aberta (função `ler`, uma vez por visita). Bloco cuja função não existe no Supabase do app não aparece. Número novo entra na página que responde à pergunta dele; se não couber em nenhuma, repense antes de criar página nova. Testes em `testes/painel.mjs`.
 **Contrato do painel** — todo app Sublu precisa ter no Supabase dele (ver `supabase/painel.sql` do Pós-Crédito):
 - tabelas `app_admins`, `user_days` (1 registro por dia de uso, sem detalhes), `feedback`, `satisfaction`;
 - funções `is_admin()`, `admin_stats()` (JSON com: usuarios, ativos_dia/semana/mes, voltaram_mes, instalado_pct, plataformas,
   diario[{dia, ativos}], novos_semanas[{semana, novos}], recursos{...}, satisfacao{respostas, media, nps, comentarios}, sugestoes{status: n};
   opcionais: contas_novas{n, media, mediana, com1, com5, com20, ja_vi, quero, episodios} (sem admins; médias/% só com 3+ contas) e ativos_estimados{semana, mes} (pelo que marcaram)),
   opcional: `admin_login_views()` (tabela de 30 dias: dia, aberturas da tela de login, contas_novas; ver `supabase/visitas-login.sql` do Pós-Crédito) para o bloco "Tela de entrada";
-  opcional: `admin_promo_signups()` (JSON: total, mes, semana, voltaram (só com 3+ contas); ver `supabase/divulgacao.sql` do Pós-Crédito) para o bloco "Links de divulgação";
+  opcional: `admin_promo_signups()` (JSON: total, mes, semana, voltaram (só com 3+ contas); ver `supabase/divulgacao.sql` do Pós-Crédito) para "Links de títulos" na página Divulgação;
+  opcional: `admin_link_signups()` (JSON por rede: {instagram: {total, mes, semana, voltaram (só com 3+ contas)}}; ver `supabase/links-por-rede.sql` do Pós-Crédito) para os links por rede da página Divulgação. O app precisa guardar o `?de=` e chamar `count_link_signup(p_rede)` depois de criar a conta;
   opcional: `admin_visitor_stats()` (JSON: visitas[{dia, n}] 30 dias, visitas_30d, pedidos{motivo: n}, contas{total, mes, semana, com_titulo, voltaram, motivos} (os 3 últimos só com 3+ contas); ver `supabase/visitante.sql` do Pós-Crédito) para o bloco "Uso sem conta";
   opcional: `admin_visitor_path()` (JSON: passos_30d{inicio, topo, pedido-criar, pedido-entrar: n}, por_dia[{dia, passo, n}] 30 dias, contas_visitante_30d; ver `supabase/caminho-visitante.sql` do Pós-Crédito) para o bloco "Caminho até a conta" (código em `painel/caminho.js`, testes em `testes/painel.mjs`);
-  opcional: `admin_flags()` (JSON: {chave: {ligado, em}}) e `admin_set_flag(p_key, p_ligado)` (ver `supabase/interruptores.sql` do Pós-Crédito) para o bloco "Interruptores", que liga e desliga partes do app (hoje: apoio por Pix). Lista e textos em `painel/interruptores.js`; um interruptor novo entra lá e na lista de `admin_set_flag`;
+  opcional: `admin_flags()` (JSON: {chave: {ligado, em}}) e `admin_set_flag(p_key, p_ligado)` (ver `supabase/interruptores.sql` do Pós-Crédito) para o bloco "Interruptores" (fim da página Resumo), que liga e desliga partes do app (hoje: apoio por Pix). Lista e textos em `painel/interruptores.js`; um interruptor novo entra lá e na lista de `admin_set_flag`;
   `admin_feedback(p_status)` e `admin_set_feedback(p_id, p_status, p_note)` (status "feita" avisa quem sugeriu).
 - Só números agregados no painel (LGPD); a política de privacidade do app precisa citar o registro diário, sugestões e pesquisa.
 - Login no painel exige `https://sublu.com.br/painel/**` nas Redirect URLs do Supabase do app.
