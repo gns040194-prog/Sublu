@@ -148,6 +148,16 @@
     .etapa { display: flex; justify-content: space-between; font-size: 13.5px; margin-top: 4px; } .etapa b { font-variant-numeric: tabular-nums; }
     .taxa { font-size: 12px; font-weight: 700; color: var(--muted); } .taxa.ok { color: var(--ok); }
     .origens { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
+    .flag > span { flex: 1; }
+    .sw { display: flex; align-items: center; gap: 8px; flex-shrink: 0; align-self: center; background: none; border: 0; padding: 4px; cursor: pointer; }
+    .sw i { position: relative; width: 44px; height: 26px; border-radius: 99px; background: var(--surface2); border: 1px solid var(--line); transition: background .2s; }
+    .sw i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--muted); transition: transform .2s, background .2s; }
+    .sw.on i { background: var(--accent); border-color: var(--accent); }
+    .sw.on i::after { transform: translateX(18px); background: #04130e; }
+    .sw em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--muted); min-width: 68px; }
+    .sw.on em { color: var(--ok); }
+    .sw:disabled { opacity: .5; cursor: wait; }
+    .sw:focus-visible { outline: 2px solid var(--ok); outline-offset: 2px; border-radius: 99px; }
   </style>
 </head>
 <body>
@@ -159,6 +169,7 @@
     import { resumoCaminho, caminhoHtml } from './caminho.js'
     import { resumoDivulgacao, divulgacaoHtml } from './divulgacao.js'
     import { resumoRedes, redesHtml, dadosDoKwai, emSP } from './redes.js'
+    import { resumoInterruptores, interruptoresHtml } from './interruptores.js'
 
     // Painel em páginas (16/12/2026): Resumo, Chegada, Uso, Opinião, Divulgação e Redes (lista em paginas.js).
     // Cada página só busca os números dela quando é aberta (leve). Só números agregados (LGPD).
@@ -280,6 +291,7 @@
           <div class="card"><b>Pessoas ativas por dia</b> <span class="muted xs">· últimos 60 dias</span>${bars(d, 'ativos', (x) => fmtD(x.dia))}<div class="axis"><span>${d[0] ? fmtD(d[0].dia) : ''}</span><span>hoje</span></div></div>
           <div class="card"><b>Contas novas por semana</b> <span class="muted xs">· 12 semanas</span>${bars(s.novos_semanas || [], 'novos', (x) => 'semana de ' + fmtD(x.semana))}<div class="axis"><span>12 sem. atrás</span><span>esta semana</span></div></div>
         </div>
+        ${bloco('interruptores')}
         <div class="hint">Como decidir: se "usaram nos últimos 7 dias" e "voltaram" crescem, vale divulgar mais. Se caem por meses e a nota em Opinião é baixa, é hora de repensar antes de trazer mais gente. Com poucas contas, olhe a tendência de várias semanas, não um dia só.</div>`
       ler('admin_visitor_stats').then(({ data: v, error }) => {
         const box = $('#conversao')
@@ -289,6 +301,22 @@
         box.querySelector('b').textContent = por100 == null ? '—' : por100
         box.querySelector('.sinal').outerHTML = selo(sinal(por100, 18, v.visitas_30d, 30))
       })
+      loadInterruptores()
+    }
+
+    // Interruptores (opcional, no fim do Resumo): ligar e desligar partes do app, como o apoio por Pix.
+    // Lido sempre na hora (sem o cache de números), para o botão mostrar o estado de agora. Some sem admin_flags.
+    async function loadInterruptores() {
+      const { data: s, error } = await sb.rpc('admin_flags')
+      const box = $('#interruptores')
+      if (error || !box || !s) return
+      box.innerHTML = interruptoresHtml(resumoInterruptores(s), { esc })
+      box.querySelectorAll('button[data-flag]').forEach((b) => (b.onclick = async () => {
+        b.disabled = true
+        const { error: e } = await sb.rpc('admin_set_flag', { p_key: b.dataset.flag, p_ligado: b.dataset.to === 'true' })
+        if (e) { alert('Não consegui mudar: ' + e.message); b.disabled = false; return }
+        loadInterruptores()
+      }))
     }
 
     // ---------- Chegada ----------

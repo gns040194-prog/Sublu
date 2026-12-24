@@ -147,5 +147,20 @@ ok(/Preencha/.test(dadosDoKwai({ seguidores: '', videos: [] }).erro) && /só nú
 ok(painel.includes("sb.rpc('admin_social_stats', { p_dias: dias })") && painel.includes("sb.rpc('admin_social_save', { p_rede: 'kwai', p_dados: dados })") && painel.includes("ler('admin_link_views')"), 'painel lê admin_social_stats e admin_link_views e grava o Kwai por admin_social_save')
 ok(!/coletor_social_save|sublu_coletor_/.test(painel), 'painel não usa a função nem a chave do coletor')
 
+// 6. Interruptores: o Pix começa desligado, liga e desliga só pelas funções de administrador.
+const isrc = fs.readFileSync(path.join(raiz, 'painel', 'interruptores.js'), 'utf8')
+const { INTERRUPTORES, resumoInterruptores, interruptoresHtml } = await import('data:text/javascript,' + encodeURIComponent(isrc))
+ok(INTERRUPTORES.some((x) => x.key === 'pix'), 'interruptores: tem o do Pix')
+ok(resumoInterruptores(null).every((x) => x.ligado === false), 'interruptores: sem resposta do banco, tudo desligado')
+ok(resumoInterruptores({}).find((x) => x.key === 'pix').ligado === false, 'interruptores: sem linha no banco, Pix desligado')
+const ligado = resumoInterruptores({ pix: { ligado: true, em: '2026-12-24T17:00:00Z' } })
+ok(ligado.find((x) => x.key === 'pix').ligado === true, 'interruptores: lê o Pix ligado')
+const ih = interruptoresHtml(ligado, ui)
+ok(/aria-checked="true"[^>]*data-flag="pix" data-to="false"/.test(ih) && ih.includes('Ligado'), 'interruptores: ligado mostra "Ligado" e o toque desliga')
+const dh = interruptoresHtml(resumoInterruptores({ pix: { ligado: false } }), ui)
+ok(/data-flag="pix" data-to="true"/.test(dh) && dh.includes('Desligado'), 'interruptores: desligado mostra "Desligado" e o toque liga')
+ok(!/@|e-?mail|user_id/i.test(ih), 'interruptores: nada que identifique alguém')
+ok(painel.includes("sb.rpc('admin_flags')") && painel.includes("sb.rpc('admin_set_flag'") && painel.includes("bloco('interruptores')") && painel.includes('loadInterruptores()'), 'painel lê e grava os interruptores pelas funções de administrador')
+
 console.log(falhas ? `\n${falhas} problema(s).` : '\nTudo certo.')
 process.exit(falhas ? 1 : 0)
