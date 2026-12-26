@@ -11,7 +11,7 @@ export const REDES_SOCIAIS = [
   { id: 'threads', nome: 'Threads', cor: '#eef5f1' },
   { id: 'kwai', nome: 'Kwai', cor: '#fb923c', manual: true },
   // Sem link de divulgação: o TikTok saiu da página Divulgação em 21/12/2026 e ainda não voltou para lá.
-  { id: 'tiktok', nome: 'TikTok', cor: '#f472b6', manual: true, semLink: true },
+  { id: 'tiktok', nome: 'TikTok', cor: '#f472b6', manual: true },
 ]
 /** Redes digitadas à mão no formulário da página (sem acesso oficial) */
 export const REDES_MANUAIS = REDES_SOCIAIS.filter((r) => r.manual)
@@ -135,18 +135,18 @@ export function resumoRedes(stats, visitas, contas, { dias = 30, agora = new Dat
     const c = contas ? num((contas[info.id] || {})[chave]) ?? 0 : null
     return {
       ...info, conta: contasDoProjeto[info.id] || '', origem: r.ultimo ? ORIGENS[r.ultimo.fonte] || null : null,
-      seguidores: seg, var7, var30, desde: r.primeira_coleta || null, viewsPeriodo, contas: info.semLink ? null : c, frescor: f,
+      seguidores: seg, var7, var30, desde: r.primeira_coleta || null, viewsPeriodo, contas: c, frescor: f,
       curtidasPerfil: r.ultimo ? num(r.ultimo.total_likes) : null,
     }
   })
 
   const funil = REDES_SOCIAIS.map((info) => {
     const card = cards.find((x) => x.id === info.id)
-    const v = visitas && !info.semLink ? num((visitas[info.id] || {})[chave]) ?? 0 : null
+    const v = visitas ? num((visitas[info.id] || {})[chave]) ?? 0 : null
     const c = card.contas
     const taxa = c != null && v ? (c >= 3 ? Math.round((1000 * c) / v) / 10 : 'poucos') : null
     const por100 = card.viewsPeriodo && v != null ? Math.round((1000 * v) / card.viewsPeriodo) / 10 : null
-    return { ...info, views: card.viewsPeriodo, visitas: v, contas: c, taxa, por100, coletaFalhando: card.frescor.estado === 'falha', semLink: !!info.semLink }
+    return { ...info, views: card.viewsPeriodo, visitas: v, contas: c, taxa, por100, coletaFalhando: card.frescor.estado === 'falha' }
   }).sort((a, b) => (b.views || 0) + (b.visitas || 0) * 50 - ((a.views || 0) + (a.visitas || 0) * 50))
 
   const posts = ((stats && stats.posts) || []).filter((p) => REDES_SOCIAIS.some((r) => r.id === p.rede)).map((p) => {
@@ -316,8 +316,7 @@ export function redesHtml(r, ui, estado = {}) {
   const funil = r.funil.map((f) => {
     const base = Math.max(1, f.views || 0, f.visitas || 0)
     const barra = (v) => `<div class="trilho"><i style="width:${v ? Math.max(2, Math.round((100 * v) / base)) : 0}%;background:${f.cor}"></i></div>`
-    const nota = f.semLink ? 'Sem link de divulgação desta rede no app, então visitas e contas não são contadas.'
-      : f.coletaFalhando ? 'Views paradas: a coleta desta rede está falhando.'
+    const nota = f.coletaFalhando ? 'Views paradas: a coleta desta rede está falhando.'
       : f.views == null ? 'Sem views neste período.'
       : f.por100 == null ? 'Visitas pelo link aparecem depois do script do banco.'
       : `${String(f.por100).replace('.', ',')} visita${f.por100 === 1 ? '' : 's'} a cada 100 views${f.por100 < 1 && f.views > 1000 ? ': muitas views, poucas visitas, vale reforçar o link na bio' : ''}`

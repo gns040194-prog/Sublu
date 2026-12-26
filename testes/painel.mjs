@@ -70,11 +70,21 @@ ok(sinal(65, 60, 10) === 'ok' && sinal(40, 60, 10) === 'abaixo' && sinal(100, 60
 
 // 7. Links de divulgação por rede.
 const proj = PROJETOS.find((p) => p.id === 'poscredito')
-ok(redesValidas(proj.redes).map((r) => r.id).join() === 'instagram,facebook,threads,kwai,whatsapp', 'Pós-Crédito com as 5 redes (TikTok fora), todas em formato aceito pelo app e pelo banco')
+ok(redesValidas(proj.redes).map((r) => r.id).join() === 'instagram,facebook,threads,kwai,tiktok,youtube,whatsapp', 'Pós-Crédito com as 7 redes (TikTok e YouTube desde 25/12), todas em formato aceito pelo app e pelo banco')
+ok(redesValidas(proj.redes).length === proj.redes.length, 'nenhuma rede da lista fica de fora por formato errado')
+{
+  const d = resumoDivulgacao(proj.app, proj.redes, { tiktok: { total: 2, mes: 2, semana: 1, voltaram: null }, youtube: { total: 1, mes: 1, semana: 1, voltaram: null } }, null)
+  const lt = d.linhas.find((l) => l.id === 'tiktok'), ly = d.linhas.find((l) => l.id === 'youtube')
+  ok(lt.link === 'https://poscredito.sublu.com.br/?de=tiktok' && ly.link === 'https://poscredito.sublu.com.br/?de=youtube', 'links do TikTok e do YouTube no mesmo padrão (?de=tiktok, ?de=youtube)')
+  ok(lt.total === 2 && ly.total === 1 && d.outras === 0, 'contas do TikTok e do YouTube na linha de cada um, não em "Outras redes"')
+  const h = divulgacaoHtml(d, ui)
+  ok(h.includes('data-link="https://poscredito.sublu.com.br/?de=tiktok"') && h.includes('data-link="https://poscredito.sublu.com.br/?de=youtube"'), 'TikTok e YouTube com botão Copiar')
+  ok(/Copiar o link do TikTok/.test(h) && /Copiar o link do YouTube/.test(h), 'botão Copiar com o nome da rede para leitor de tela')
+}
 ok(linkDaRede('https://poscredito.sublu.com.br/', 'kwai') === 'https://poscredito.sublu.com.br/?de=kwai', 'link da rede = endereço do app com ?de=rede')
 ok(redesValidas([{ id: 'Insta Gram' }, { id: 'x' }, { id: 'ok-1', nome: 'Ok' }]).length === 1, 'rede com nome fora do formato fica de fora')
 const semScript = resumoDivulgacao(proj.app, proj.redes, null, null)
-ok(!semScript.contando && semScript.linhas.length === 5 && semScript.total === 0, 'sem o script no banco: mostra os links, sem contar')
+ok(!semScript.contando && semScript.linhas.length === 7 && semScript.total === 0, 'sem o script no banco: mostra os links, sem contar')
 ok(/links-por-rede\.sql/.test(divulgacaoHtml(semScript, ui)), 'sem o script: avisa que a contagem começa depois de rodar o script')
 const div = resumoDivulgacao(proj.app, proj.redes, { instagram: { total: 5, mes: 4, semana: 1, voltaram: 2 }, kwai: { total: 2, mes: 2, semana: 2, voltaram: null }, antiga: { total: 1, mes: 0, semana: 0 } }, { total: 3, mes: 1, semana: 0, voltaram: 1 })
 ok(div.contando && div.total === 8 && div.mes === 6 && div.outras === 1, 'soma as redes (e as que saíram da lista)')
@@ -89,7 +99,7 @@ ok(painel.includes("ler('admin_link_signups')") && painel.includes("ler('admin_p
 // 8. Página Redes: Instagram, Facebook, Threads, Kwai e TikTok (voltou em 24/12, à mão). Número velho nunca parece de hoje.
 ok(REDES_SOCIAIS.map((r) => r.id).join() === 'instagram,facebook,threads,kwai,tiktok', 'Redes: as 5 redes, com o TikTok de volta')
 ok(REDES_MANUAIS.map((r) => r.id).join() === 'kwai,tiktok', 'Redes: Kwai e TikTok digitados à mão')
-ok(REDES_SOCIAIS.find((r) => r.id === 'tiktok').semLink === true && !/tiktok/i.test(projetosSrc.replace(/\/\/.*$/gm, '')), 'TikTok na página Redes, mas ainda sem link de divulgação no app')
+ok(!/youtube/i.test(JSON.stringify(REDES_SOCIAIS)) && !/youtube/i.test(JSON.stringify(proj.contasNasRedes)) && proj.contasNasRedes.tiktok === '@poscreditoapp', 'YouTube fora da página Redes (só link de divulgação); TikTok com o nome da conta')
 const agora = new Date('2026-12-22T15:00:00Z') // 12:00 em São Paulo
 const rede = (rede, em, fonte, extra = {}) => ({ rede, ultimo: { em, dia: em.slice(0, 10), fonte }, ...extra })
 ok(frescor(rede('instagram', '2026-12-22T06:10:00Z', 'api_meta'), agora).estado === 'ok', 'coletado hoje de madrugada: ok')
@@ -171,11 +181,11 @@ const st24 = {
 }
 const r24 = resumoRedes(st24, {}, {}, { agora: hoje24 })
 const cTk = r24.cards.find((c) => c.id === 'tiktok')
-ok(cTk.seguidores === 0 && cTk.curtidasPerfil === 56 && cTk.viewsPeriodo == null && cTk.contas == null && cTk.frescor.estado === 'ok', 'card do TikTok: 0 seguidores, 56 curtidas, views do período vazias (não zero), sem contas pelo link')
-ok(r24.funil.find((f) => f.id === 'tiktok').visitas == null && r24.funil.find((f) => f.id === 'kwai').visitas === 0, 'funil: TikTok sem link não inventa visitas; Kwai com link conta 0 de verdade')
+ok(cTk.seguidores === 0 && cTk.curtidasPerfil === 56 && cTk.viewsPeriodo == null && cTk.frescor.estado === 'ok', 'card do TikTok: 0 seguidores, 56 curtidas, views do período vazias (não zero)')
+ok(r24.funil.find((f) => f.id === 'tiktok').visitas === 0 && r24.funil.find((f) => f.id === 'kwai').visitas === 0, 'funil: TikTok e Kwai contam as visitas pelo link de divulgação (0 de verdade)')
 const h24 = redesHtml(r24, ui, { rede: 'tiktok' })
 ok(h24.includes('13.3K<sup>*</sup>') && /arredondado/.test(h24) && h24.includes('impulsionado (pago)') && (h24.match(/digitado em 24\/12/g) || []).length === 2, 'tabela: 13.3K como a rede mostra (com aviso de arredondado), pago marcado e data do lançamento em cada linha')
-ok(h24.includes('Atualizar TikTok') && h24.includes('Salvar números do TikTok') && /Sem link de divulgação/.test(h24) && h24.includes('56 curtidas no perfil'), 'formulário no TikTok, aviso de rede sem link e curtidas do perfil no card')
+ok(h24.includes('Atualizar TikTok') && h24.includes('Salvar números do TikTok') && h24.includes('56 curtidas no perfil'), 'formulário no TikTok e curtidas do perfil no card')
 ok(h24.includes('data-filtro="tiktok"') && !redesHtml(r24, ui, { filtro: 'tiktok' }).includes('>Faltam 2 dias<') && redesHtml(r24, ui, { filtro: 'kwai' }).includes('>Faltam 2 dias<'), 'tabela: filtro por rede mostra só os vídeos dela')
 ok(!/[\w.+-]+@[\w-]+\.[\w.]+|user_id/i.test(h24), 'página Redes com TikTok: só números, nada que identifique alguém')
 ok(painel.includes("lerManual()") && !/#kwai|kwaiErro|salvarKwai/.test(painel), 'painel usa o formulário à mão novo (sem restos do formulário só do Kwai)')
