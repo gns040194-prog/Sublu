@@ -70,11 +70,21 @@ ok(sinal(65, 60, 10) === 'ok' && sinal(40, 60, 10) === 'abaixo' && sinal(100, 60
 
 // 7. Links de divulgação por rede.
 const proj = PROJETOS.find((p) => p.id === 'poscredito')
-ok(redesValidas(proj.redes).map((r) => r.id).join() === 'instagram,facebook,threads,kwai,whatsapp', 'Pós-Crédito com as 5 redes (TikTok fora), todas em formato aceito pelo app e pelo banco')
+ok(redesValidas(proj.redes).map((r) => r.id).join() === 'instagram,facebook,threads,kwai,tiktok,youtube,whatsapp', 'Pós-Crédito com as 7 redes (TikTok e YouTube desde 25/12), todas em formato aceito pelo app e pelo banco')
+ok(redesValidas(proj.redes).length === proj.redes.length, 'nenhuma rede da lista fica de fora por formato errado')
+{
+  const d = resumoDivulgacao(proj.app, proj.redes, { tiktok: { total: 2, mes: 2, semana: 1, voltaram: null }, youtube: { total: 1, mes: 1, semana: 1, voltaram: null } }, null)
+  const lt = d.linhas.find((l) => l.id === 'tiktok'), ly = d.linhas.find((l) => l.id === 'youtube')
+  ok(lt.link === 'https://poscredito.sublu.com.br/?de=tiktok' && ly.link === 'https://poscredito.sublu.com.br/?de=youtube', 'links do TikTok e do YouTube no mesmo padrão (?de=tiktok, ?de=youtube)')
+  ok(lt.total === 2 && ly.total === 1 && d.outras === 0, 'contas do TikTok e do YouTube na linha de cada um, não em "Outras redes"')
+  const h = divulgacaoHtml(d, ui)
+  ok(h.includes('data-link="https://poscredito.sublu.com.br/?de=tiktok"') && h.includes('data-link="https://poscredito.sublu.com.br/?de=youtube"'), 'TikTok e YouTube com botão Copiar')
+  ok(/Copiar o link do TikTok/.test(h) && /Copiar o link do YouTube/.test(h), 'botão Copiar com o nome da rede para leitor de tela')
+}
 ok(linkDaRede('https://poscredito.sublu.com.br/', 'kwai') === 'https://poscredito.sublu.com.br/?de=kwai', 'link da rede = endereço do app com ?de=rede')
 ok(redesValidas([{ id: 'Insta Gram' }, { id: 'x' }, { id: 'ok-1', nome: 'Ok' }]).length === 1, 'rede com nome fora do formato fica de fora')
 const semScript = resumoDivulgacao(proj.app, proj.redes, null, null)
-ok(!semScript.contando && semScript.linhas.length === 5 && semScript.total === 0, 'sem o script no banco: mostra os links, sem contar')
+ok(!semScript.contando && semScript.linhas.length === 7 && semScript.total === 0, 'sem o script no banco: mostra os links, sem contar')
 ok(/links-por-rede\.sql/.test(divulgacaoHtml(semScript, ui)), 'sem o script: avisa que a contagem começa depois de rodar o script')
 const div = resumoDivulgacao(proj.app, proj.redes, { instagram: { total: 5, mes: 4, semana: 1, voltaram: 2 }, kwai: { total: 2, mes: 2, semana: 2, voltaram: null }, antiga: { total: 1, mes: 0, semana: 0 } }, { total: 3, mes: 1, semana: 0, voltaram: 1 })
 ok(div.contando && div.total === 8 && div.mes === 6 && div.outras === 1, 'soma as redes (e as que saíram da lista)')
@@ -88,7 +98,7 @@ ok(painel.includes("ler('admin_link_signups')") && painel.includes("ler('admin_p
 
 // 8. Página Redes: Instagram, Facebook, Threads e Kwai. Número velho nunca parece de hoje.
 ok(REDES_SOCIAIS.map((r) => r.id).join() === 'instagram,facebook,threads,kwai', 'Redes: as 4 redes, sem TikTok')
-ok(!/tiktok/i.test(JSON.stringify(REDES_SOCIAIS)) && !/tiktok/i.test(projetosSrc.replace(/\/\/.*$/gm, '')), 'TikTok fora da página Redes e dos links')
+ok(!/tiktok|youtube/i.test(JSON.stringify(REDES_SOCIAIS)) && !/tiktok|youtube/i.test(JSON.stringify(proj.contasNasRedes)), 'TikTok e YouTube fora da página Redes (desde 25/12 eles só têm link de divulgação)')
 const agora = new Date('2026-12-22T15:00:00Z') // 12:00 em São Paulo
 const rede = (rede, em, fonte, extra = {}) => ({ rede, ultimo: { em, dia: em.slice(0, 10), fonte }, ...extra })
 ok(frescor(rede('instagram', '2026-12-22T06:10:00Z', 'api_meta'), agora).estado === 'ok', 'coletado hoje de madrugada: ok')
