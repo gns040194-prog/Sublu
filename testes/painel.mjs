@@ -10,7 +10,7 @@ const painel = fs.readFileSync(path.join(raiz, 'painel', 'index.html'), 'utf8')
 const modulo = async (nome) => import('data:text/javascript,' + encodeURIComponent(fs.readFileSync(path.join(raiz, 'painel', nome), 'utf8')))
 const { PAGINAS, paginaDoEndereco, sinal } = await modulo('paginas.js')
 const { linkDaRede, redesValidas, resumoDivulgacao, divulgacaoHtml } = await modulo('divulgacao.js')
-const { REDES_SOCIAIS, frescor, alertas, resumoRedes, redesHtml, dadosDoKwai, numeroDigitado } = await modulo('redes.js')
+const { REDES_SOCIAIS, REDES_MANUAIS, frescor, alertas, resumoRedes, redesHtml, dadosDoKwai, dadosManuais, numeroDigitado, numeroDaTela, idDoNome } = await modulo('redes.js')
 const projetosSrc = fs.readFileSync(path.join(raiz, 'painel', 'projetos.js'), 'utf8')
 const { PROJETOS } = await import('data:text/javascript,' + encodeURIComponent(projetosSrc))
 
@@ -96,9 +96,10 @@ ok(htmlDiv.includes('Links de títulos') && !/links-por-rede\.sql/.test(htmlDiv)
 ok(!/@|e-?mail|user_id|ip\b/i.test(htmlDiv), 'divulgação: só números, nada que identifique alguém')
 ok(painel.includes("ler('admin_link_signups')") && painel.includes("ler('admin_promo_signups')"), 'painel lê admin_link_signups e admin_promo_signups')
 
-// 8. Página Redes: Instagram, Facebook, Threads e Kwai. Número velho nunca parece de hoje.
-ok(REDES_SOCIAIS.map((r) => r.id).join() === 'instagram,facebook,threads,kwai', 'Redes: as 4 redes, sem TikTok')
-ok(!/tiktok|youtube/i.test(JSON.stringify(REDES_SOCIAIS)) && !/tiktok|youtube/i.test(JSON.stringify(proj.contasNasRedes)), 'TikTok e YouTube fora da página Redes (desde 25/12 eles só têm link de divulgação)')
+// 8. Página Redes: Instagram, Facebook, Threads, Kwai e TikTok (voltou em 24/12, à mão). Número velho nunca parece de hoje.
+ok(REDES_SOCIAIS.map((r) => r.id).join() === 'instagram,facebook,threads,kwai,tiktok', 'Redes: as 5 redes, com o TikTok de volta')
+ok(REDES_MANUAIS.map((r) => r.id).join() === 'kwai,tiktok', 'Redes: Kwai e TikTok digitados à mão')
+ok(!/youtube/i.test(JSON.stringify(REDES_SOCIAIS)) && !/youtube/i.test(JSON.stringify(proj.contasNasRedes)) && proj.contasNasRedes.tiktok === '@poscreditoapp', 'YouTube fora da página Redes (só link de divulgação); TikTok com o nome da conta')
 const agora = new Date('2026-12-22T15:00:00Z') // 12:00 em São Paulo
 const rede = (rede, em, fonte, extra = {}) => ({ rede, ultimo: { em, dia: em.slice(0, 10), fonte }, ...extra })
 ok(frescor(rede('instagram', '2026-12-22T06:10:00Z', 'api_meta'), agora).estado === 'ok', 'coletado hoje de madrugada: ok')
@@ -126,7 +127,7 @@ const st = {
 }
 const al = alertas(st, agora)
 ok(al[0].nivel === 'falha' && /Facebook/.test(al[0].titulo) && /token vencido/.test(al[0].texto), 'alerta de falha vem primeiro e diz o motivo')
-ok(al.some((a) => /Kwai/.test(a.titulo) && a.kwai) && al.some((a) => /Threads/.test(a.titulo)), 'alertas: Kwai velho (com atalho para o formulário) e Threads sem número')
+ok(al.some((a) => /Kwai/.test(a.titulo) && a.manual) && al.some((a) => /Threads/.test(a.titulo)), 'alertas: Kwai velho (com atalho para o formulário) e Threads sem número')
 const rr = resumoRedes(st, { instagram: { mes: 30, semana: 5, tres_meses: 30 }, kwai: { mes: 4 } }, { instagram: { mes: 4 }, kwai: { mes: 1 } }, { dias: 30, agora, contasDoProjeto: { instagram: '@poscreditoapp' }, marcos: [{ dia: '2026-12-21', nome: 'Teste' }, { dia: '2027-01-10', nome: 'Futuro' }] })
 const ig = rr.cards.find((c) => c.id === 'instagram')
 ok(ig.seguidores === 412 && ig.var7 === 23 && ig.var30 == null && ig.viewsPeriodo === 1900 && ig.contas === 4 && ig.origem.rotulo === 'API Meta', 'card do Instagram: seguidores, +23 em 7 dias, views somadas, contas e origem')
@@ -144,7 +145,7 @@ ok(resumoRedes(st, null, null, { agora }).funil.every((f) => f.visitas == null &
 ok(resumoRedes(st, {}, {}, { dias: 999, agora }).periodo === 30, 'período fora de 7/30/90 volta para 30')
 const hRedes = redesHtml(rr, ui, { metrica: 'views', videos: 2 })
 ok(hRedes.includes('&lt;Duna&gt;') && !hRedes.includes('<Duna>'), 'título do post é escapado (não vira HTML)')
-ok(['data-periodo="7"', 'data-periodo="90"', 'data-metrica="novos"', 'id="kwai"', 'id="maisVideo"', 'irKwai'].every((x) => hRedes.includes(x)), 'página tem período, troca de número, formulário do Kwai e atalho do alerta')
+ok(['data-periodo="7"', 'data-periodo="90"', 'data-metrica="novos"', 'id="manual"', 'id="maisVideo"', 'irManual', 'data-rede-form="tiktok"'].every((x) => hRedes.includes(x)), 'página tem período, troca de número, formulário à mão (Kwai e TikTok) e atalho do alerta')
 ok((hRedes.match(/class="video"/g) || []).length === 2, 'formulário mostra quantos vídeos foram pedidos')
 ok(!/[\w.+-]+@[\w-]+\.[\w.]+|user_id|ip\b/i.test(hRedes), 'página Redes: só números, nada que identifique alguém')
 ok(/links-por-rede\.sql/.test(redesHtml(resumoRedes(st, null, null, { agora }), ui)), 'sem contagem de visitas: avisa qual script rodar')
@@ -154,8 +155,40 @@ const kw = dadosDoKwai({ seguidores: '1.059', videos: [{ link: 'https://www.kwai
 ok(kw.dados && kw.dados.seguidores === 1059 && kw.dados.posts.length === 1 && kw.dados.posts[0].id === 'https://www.kwai.com/@poscreditoapp/video/123' && kw.dados.posts[0].views === 2400, 'Kwai: seguidores e vídeo viram os dados do banco (vídeo vazio é ignorado)')
 ok(/link completo/.test(dadosDoKwai({ seguidores: '', videos: [{ link: 'kwai.com/x', views: '1' }] }).erro), 'Kwai: link sem https é recusado com explicação')
 ok(/Preencha/.test(dadosDoKwai({ seguidores: '', videos: [] }).erro) && /só números/.test(dadosDoKwai({ seguidores: 'abc' }).erro), 'Kwai: formulário vazio ou com letras é recusado')
-ok(painel.includes("sb.rpc('admin_social_stats', { p_dias: dias })") && painel.includes("sb.rpc('admin_social_save', { p_rede: 'kwai', p_dados: dados })") && painel.includes("ler('admin_link_views')"), 'painel lê admin_social_stats e admin_link_views e grava o Kwai por admin_social_save')
+ok(painel.includes("sb.rpc('admin_social_stats', { p_dias: dias })") && painel.includes("sb.rpc('admin_social_save', { p_rede: rede, p_dados: dados })") && painel.includes("ler('admin_link_views')"), 'painel lê admin_social_stats e admin_link_views e grava Kwai e TikTok por admin_social_save')
 ok(!/coletor_social_save|sublu_coletor_/.test(painel), 'painel não usa a função nem a chave do coletor')
+
+// 8b. Kwai e TikTok à mão, um vídeo por linha (24/12/2026): nome no lugar do link, número como a tela mostra, vazio fica vazio.
+ok(numeroDaTela('13.3K').n === 13300 && numeroDaTela('13.3K').exibido === '13.3K' && numeroDaTela('1K').n === 1000 && numeroDaTela('13,3 mil').n === 13300 && numeroDaTela('2M').n === 2e6, 'número arredondado da tela (1K, 13.3K, 13,3 mil, 2M) vira número e guarda o texto da tela')
+ok(numeroDaTela('1.234').n === 1234 && numeroDaTela('1.234').exibido == null && numeroDaTela('').n === null && Number.isNaN(numeroDaTela('12a').n) && Number.isNaN(numeroDaTela('1.2.3K').n), 'número exato não é marcado como arredondado; letras são recusadas')
+// os mesmos ids do lançamento de 24/12 (supabase/lancamentos/redes-2026-12-24.sql do Pós-Crédito): digitar o mesmo nome depois soma no mesmo vídeo
+ok(idDoNome('NÃO SAI DA SALA') === 'nome:nao-sai-da-sala' && idDoNome('Onde assistir Brad Pitt/Tony Ramos') === 'nome:onde-assistir-brad-pitt-tony-ramos' && idDoNome('46% Rotten Tomatoes') === 'nome:46-rotten-tomatoes' && idDoNome('Você pagou o ingresso') === 'nome:voce-pagou-o-ingresso' && idDoNome('  ') === '', 'nome do vídeo vira id estável, igual ao do lançamento de 24/12')
+const tk = dadosManuais({ rede: 'tiktok', seguidores: '0', curtidas: '56', videos: [{ nome: 'NÃO SAI DA SALA', link: '', views: '13.3K', likes: '', comments: '', shares: '', saves: '', pago: true }, { nome: 'Onde assistir', views: '72', likes: '0', comments: '0' }, { nome: '', link: '', views: '' }] })
+const tk1 = tk.dados && tk.dados.posts[0]
+ok(tk.rede === 'tiktok' && tk.dados.seguidores === 0 && tk.dados.total_likes === 56 && tk.dados.posts.length === 2, 'TikTok: seguidores 0 e curtidas do perfil gravam; vídeo vazio é ignorado')
+ok(tk1.id === 'nome:nao-sai-da-sala' && tk1.views === 13300 && tk1.likes === null && tk1.comments === null && tk1.url === undefined && tk1.raw.titulo === 'NÃO SAI DA SALA' && tk1.raw.exibido.views === '13.3K' && tk1.raw.pago === true, 'TikTok: vídeo sem link entra pelo nome, 13.3K com o texto da tela, pago marcado e campos vazios nulos (nunca zero)')
+ok(tk.dados.posts[1].likes === 0 && tk.dados.posts[1].comments === 0 && tk.dados.posts[1].raw.pago === undefined, 'zero que a tela mostrou continua zero')
+ok(/nome do vídeo/.test(dadosManuais({ rede: 'kwai', videos: [{ views: '10' }] }).erro) && /pelo menos um número/.test(dadosManuais({ rede: 'kwai', videos: [{ nome: 'Faltam 2 dias' }] }).erro) && /Escolha a rede/.test(dadosManuais({ rede: 'instagram', seguidores: '1' }).erro), 'à mão: vídeo sem nome, vídeo sem número e rede automática são recusados com explicação')
+const hoje24 = new Date('2026-12-24T23:30:00Z')
+const st24 = {
+  hoje: '2026-12-24',
+  redes: [{ rede: 'tiktok', ultimo: { em: '2026-12-24T23:00:00Z', dia: '2026-12-24', fonte: 'manual', total_likes: 56 }, seguidores_ultimo: 0 }],
+  dias: [{ dia: '2026-12-24', rede: 'tiktok', seguidores: 0, views: null, views_posts: null }],
+  posts: [
+    { rede: 'tiktok', id: 'nome:nao-sai-da-sala', titulo: 'NÃO SAI DA SALA', coletado_em: '2026-12-24T23:00:00Z', fonte: 'manual', views: 13300, likes: null, exibido: { views: '13.3K' }, pago: true },
+    { rede: 'kwai', id: 'nome:faltam-2-dias', titulo: 'Faltam 2 dias', coletado_em: '2026-12-24T23:00:00Z', fonte: 'manual', views: 886, likes: 40, exibido: null, pago: false },
+  ],
+}
+const r24 = resumoRedes(st24, {}, {}, { agora: hoje24 })
+const cTk = r24.cards.find((c) => c.id === 'tiktok')
+ok(cTk.seguidores === 0 && cTk.curtidasPerfil === 56 && cTk.viewsPeriodo == null && cTk.frescor.estado === 'ok', 'card do TikTok: 0 seguidores, 56 curtidas, views do período vazias (não zero)')
+ok(r24.funil.find((f) => f.id === 'tiktok').visitas === 0 && r24.funil.find((f) => f.id === 'kwai').visitas === 0, 'funil: TikTok e Kwai contam as visitas pelo link de divulgação (0 de verdade)')
+const h24 = redesHtml(r24, ui, { rede: 'tiktok' })
+ok(h24.includes('13.3K<sup>*</sup>') && /arredondado/.test(h24) && h24.includes('impulsionado (pago)') && (h24.match(/digitado em 24\/12/g) || []).length === 2, 'tabela: 13.3K como a rede mostra (com aviso de arredondado), pago marcado e data do lançamento em cada linha')
+ok(h24.includes('Atualizar TikTok') && h24.includes('Salvar números do TikTok') && h24.includes('56 curtidas no perfil'), 'formulário no TikTok e curtidas do perfil no card')
+ok(h24.includes('data-filtro="tiktok"') && !redesHtml(r24, ui, { filtro: 'tiktok' }).includes('>Faltam 2 dias<') && redesHtml(r24, ui, { filtro: 'kwai' }).includes('>Faltam 2 dias<'), 'tabela: filtro por rede mostra só os vídeos dela')
+ok(!/[\w.+-]+@[\w-]+\.[\w.]+|user_id/i.test(h24), 'página Redes com TikTok: só números, nada que identifique alguém')
+ok(painel.includes("lerManual()") && !/#kwai|kwaiErro|salvarKwai/.test(painel), 'painel usa o formulário à mão novo (sem restos do formulário só do Kwai)')
 
 // 6. Interruptores: o Pix começa desligado, liga e desliga só pelas funções de administrador.
 const isrc = fs.readFileSync(path.join(raiz, 'painel', 'interruptores.js'), 'utf8')

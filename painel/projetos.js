@@ -24,7 +24,7 @@ export const PROJETOS = [
       { id: 'whatsapp', nome: 'WhatsApp' },
     ],
     // Página Redes: o nome de cada conta do app (só texto, aparece nos cards). As redes da página ficam em painel/redes.js.
-    contasNasRedes: { instagram: '@poscreditoapp', facebook: 'Página Pós-Crédito', threads: '@poscreditoapp', kwai: '@poscreditoapp' },
+    contasNasRedes: { instagram: '@poscreditoapp', facebook: 'Página Pós-Crédito', threads: '@poscreditoapp', kwai: '@poscreditoapp', tiktok: '@poscreditoapp' },
     // Datas que ajudam a ler o gráfico da página Redes (uma linha dourada no dia)
     marcos: [{ dia: '2026-12-25', nome: 'Harry Potter' }],
   },

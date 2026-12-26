@@ -100,7 +100,8 @@
     .alerta.aviso { border-color: rgba(251,191,36,.5); background: rgba(251,191,36,.07); } .alerta.aviso .ic { background: var(--gold); color: #1a1204; }
     .redes-grid { display: grid; gap: 10px; grid-template-columns: 1fr; }
     @media (min-width: 620px) { .redes-grid { grid-template-columns: 1fr 1fr; } }
-    @media (min-width: 1060px) { .redes-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (min-width: 1060px) { .redes-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1400px) { .redes-grid { grid-template-columns: repeat(5, 1fr); } }
     .rede { display: flex; flex-direction: column; gap: 12px; }
     .rede-topo { display: flex; align-items: center; gap: 8px; }
     .rede-topo .grow { display: flex; flex-direction: column; }
@@ -108,6 +109,11 @@
     .seg { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; } .seg b { font-size: 28px; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .seg span { font-size: 13px; font-weight: 600; }
     .rede-dois { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .rede-dois > div { display: flex; flex-direction: column; } .rede-dois b { font-size: 18px; font-variant-numeric: tabular-nums; }
+    .rede-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .kwai label.marca { flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
+    .pago { color: var(--gold); font-weight: 600; }
+    .seletor.filtro { margin: 4px 0 8px; flex-wrap: wrap; }
+    table.t sup { color: var(--muted); font-size: 10px; margin-left: 1px; }
     .selo-coleta { font-size: 12.5px; font-weight: 600; border-radius: 9px; padding: 5px 9px; background: var(--surface2); color: var(--muted); }
     .selo-coleta.ok { color: var(--ok); background: rgba(52,211,153,.1); }
     .selo-coleta.velho { color: var(--gold); background: rgba(251,191,36,.1); }
@@ -143,7 +149,8 @@
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .funis { display: grid; gap: 12px; grid-template-columns: 1fr; margin-top: 8px; }
     @media (min-width: 720px) { .funis { grid-template-columns: 1fr 1fr; } }
-    @media (min-width: 1100px) { .funis { grid-template-columns: repeat(4, 1fr); } }
+    @media (min-width: 1100px) { .funis { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1400px) { .funis { grid-template-columns: repeat(5, 1fr); } }
     .funil { display: flex; flex-direction: column; gap: 4px; background: var(--surface2); border-radius: 12px; padding: 12px; }
     .etapa { display: flex; justify-content: space-between; font-size: 13.5px; margin-top: 4px; } .etapa b { font-variant-numeric: tabular-nums; }
     .taxa { font-size: 12px; font-weight: 700; color: var(--muted); } .taxa.ok { color: var(--ok); }
@@ -168,7 +175,7 @@
     import { PAGINAS, paginaDoEndereco, sinal } from './paginas.js'
     import { resumoCaminho, caminhoHtml } from './caminho.js'
     import { resumoDivulgacao, divulgacaoHtml } from './divulgacao.js'
-    import { resumoRedes, redesHtml, dadosDoKwai, emSP } from './redes.js'
+    import { resumoRedes, redesHtml, dadosManuais, REDES_MANUAIS, emSP } from './redes.js'
     import { resumoInterruptores, interruptoresHtml } from './interruptores.js'
 
     // Painel em páginas (16/12/2026): Resumo, Chegada, Uso, Opinião, Divulgação e Redes (lista em paginas.js).
@@ -499,12 +506,13 @@
     }
 
     // ---------- Redes ----------
-    // Instagram, Facebook, Threads e Kwai (admin_social_stats). Visitas e contas por link de rede
-    // (admin_link_views, admin_link_signups). O Kwai é digitado aqui (admin_social_save, só administrador).
+    // Instagram, Facebook, Threads, Kwai e TikTok (admin_social_stats). Visitas e contas por link de rede
+    // (admin_link_views, admin_link_signups). Kwai e TikTok são digitados aqui, um vídeo por linha (admin_social_save, só administrador).
     // Sem o script redes-sociais.sql, a página mostra um aviso no lugar dos números (nunca zeros).
-    const redesUi = { metrica: 'views', dias: 30, videos: 1, salvo: '' }
+    const redesUi = { metrica: 'views', dias: 30, videos: 1, salvo: '', rede: 'kwai', filtro: '' }
     const statsRedes = {}
     const lerRedes = (dias) => (statsRedes[dias] ??= sb.rpc('admin_social_stats', { p_dias: dias }).then((r) => r, (e) => ({ error: e })))
+    const nomeManual = () => (REDES_MANUAIS.find((x) => x.id === redesUi.rede) || REDES_MANUAIS[0]).nome
     async function redes() {
       const box = $('#conteudo')
       box.innerHTML = '<p class="muted sm">Carregando…</p>'
@@ -514,44 +522,50 @@
       const r = resumoRedes(s.error ? null : s.data, v.error ? null : v.data || {}, c.error ? null : c.data || {}, { dias, contasDoProjeto: proj.contasNasRedes || {}, marcos: proj.marcos || [] })
       desenharRedes(r)
     }
-    function desenharRedes(r) {
-      // guarda o que já foi digitado no Kwai antes de redesenhar
-      const digitado = lerKwai()
+    function desenharRedes(r, { manterDigitado = true } = {}) {
+      // guarda o que já foi digitado no formulário antes de redesenhar
+      const digitado = manterDigitado ? lerManual() : null
       $('#conteudo').innerHTML = redesHtml(r, { n, esc }, redesUi)
-      if (digitado) preencherKwai(digitado)
+      if (digitado) preencherManual(digitado)
       document.querySelectorAll('[data-periodo]').forEach((b) => (b.onclick = () => { redesUi.dias = Number(b.dataset.periodo); redes() }))
       document.querySelectorAll('[data-metrica]').forEach((b) => (b.onclick = () => { redesUi.metrica = b.dataset.metrica; desenharRedes(r) }))
-      document.querySelectorAll('.irKwai').forEach((b) => (b.onclick = () => { const f = $('#kwai'); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.querySelector('input').focus({ preventScroll: true }) }))
+      document.querySelectorAll('[data-filtro]').forEach((b) => (b.onclick = () => { redesUi.filtro = b.dataset.filtro; desenharRedes(r) }))
+      document.querySelectorAll('[data-rede-form]').forEach((b) => (b.onclick = () => { if (redesUi.rede === b.dataset.redeForm) return; redesUi.rede = b.dataset.redeForm; redesUi.videos = 1; desenharRedes(r, { manterDigitado: false }) }))
+      document.querySelectorAll('.irManual').forEach((b) => (b.onclick = () => {
+        if (b.dataset.rede && b.dataset.rede !== redesUi.rede && REDES_MANUAIS.some((x) => x.id === b.dataset.rede)) { redesUi.rede = b.dataset.rede; redesUi.videos = 1; desenharRedes(r, { manterDigitado: false }) }
+        const f = $('#manual'); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.querySelector('input').focus({ preventScroll: true })
+      }))
       const mais = $('#maisVideo'); if (mais) mais.onclick = () => { redesUi.videos++; desenharRedes(r) }
-      $('#kwai').onsubmit = async (e) => {
+      $('#manual').onsubmit = async (e) => {
         e.preventDefault()
-        const erro = $('#kwaiErro'), bt = $('#salvarKwai')
+        const erro = $('#manualErro'), bt = $('#salvarManual')
         erro.textContent = ''
-        const { dados, erro: msg } = dadosDoKwai(lerKwai())
+        const { rede, dados, erro: msg } = dadosManuais(lerManual())
         if (msg) { erro.textContent = msg; return }
         bt.disabled = true; bt.textContent = 'Salvando…'
-        const { error } = await sb.rpc('admin_social_save', { p_rede: 'kwai', p_dados: dados })
+        const { error } = await sb.rpc('admin_social_save', { p_rede: rede, p_dados: dados })
         bt.disabled = false
-        if (error) { bt.textContent = 'Salvar números do Kwai'; erro.textContent = /sem acesso/.test(error.message) ? 'Só administrador do app consegue salvar.' : `Não salvou: ${error.message}`; return }
+        if (error) { bt.textContent = `Salvar números do ${nomeManual()}`; erro.textContent = /sem acesso/.test(error.message) ? 'Só administrador do app consegue salvar.' : /rede inválida/.test(error.message) ? 'O banco ainda não aceita o TikTok: falta rodar o redes-sociais.sql novo no Supabase.' : `Não salvou: ${error.message}`; return }
         const hoje = emSP(new Date()).dia
         redesUi.salvo = `Salvo hoje, ${hoje.slice(8, 10)}/${hoje.slice(5, 7)} ✓`
         redesUi.videos = 1
         for (const k in statsRedes) delete statsRedes[k] // números novos
-        $('#kwai').reset()
+        $('#manual').reset()
         await redes()
-        setTimeout(() => { redesUi.salvo = ''; const b = $('#salvarKwai'); if (b) b.textContent = 'Salvar números do Kwai' }, 4000)
+        setTimeout(() => { redesUi.salvo = ''; const b = $('#salvarManual'); if (b) b.textContent = `Salvar números do ${nomeManual()}` }, 4000)
       }
     }
-    function lerKwai() {
-      const f = $('#kwai')
+    const CAMPOS_VIDEO = ['nome', 'link', 'views', 'likes', 'comments', 'shares', 'saves']
+    function lerManual() {
+      const f = $('#manual')
       if (!f) return null
-      const val = (el) => el.value
-      return { seguidores: val(f.elements.seguidores), videos: [...f.querySelectorAll('.video')].map((v) => ({ link: val(v.querySelector('[name=link]')), views: val(v.querySelector('[name=views]')), likes: val(v.querySelector('[name=likes]')) })) }
+      return { rede: redesUi.rede, seguidores: f.elements.seguidores.value, curtidas: f.elements.curtidas.value, videos: [...f.querySelectorAll('.video')].map((v) => ({ ...Object.fromEntries(CAMPOS_VIDEO.map((k) => [k, v.querySelector(`[name=${k}]`).value])), pago: v.querySelector('[name=pago]').checked })) }
     }
-    function preencherKwai(d) {
-      const f = $('#kwai')
+    function preencherManual(d) {
+      const f = $('#manual')
       f.elements.seguidores.value = d.seguidores
-      f.querySelectorAll('.video').forEach((v, i) => { const x = d.videos[i]; if (!x) return; v.querySelector('[name=link]').value = x.link; v.querySelector('[name=views]').value = x.views; v.querySelector('[name=likes]').value = x.likes })
+      f.elements.curtidas.value = d.curtidas
+      f.querySelectorAll('.video').forEach((v, i) => { const x = d.videos[i]; if (!x) return; for (const k of CAMPOS_VIDEO) v.querySelector(`[name=${k}]`).value = x[k]; v.querySelector('[name=pago]').checked = x.pago })
     }
 
     const PAGINA = { resumo, chegada, uso, opiniao, divulgacao, redes }
