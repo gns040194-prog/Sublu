@@ -1,0 +1,11 @@
+{
+  "name": "sublu-site",
+  "private": true,
+  "description": "Site da marca Sublu (sublu.com.br). Só para os testes e2e; o site é HTML estático.",
+  "scripts": {
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

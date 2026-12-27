@@ -51,7 +51,14 @@ for (const p of ['painel/index.html', 'calculadora/index.html']) {
     ok(fs.existsSync(path.join(raiz, m[1])), p + ' acha ../' + m[1]);
 }
 
-// 6. Chamada de testadores do Pós-Crédito (temporária): os dois links, a frase oficial e a assinatura "por Sublu" em arquivo.
+// 6. Topo da home (lote 1 do plano de correções). O que só aparece na tela fica em tests/e2e/topo.spec.js.
+const h1 = (html.match(/<h1[\s\S]*?<\/h1>/) || [''])[0];
+ok(h1 && !/<button/.test(h1), 'o título (h1) não tem botão dentro');
+ok(/<\/h1><button class="faisca"[^>]*aria-label="Soltar uma faísca"/.test(html), 'a faísca é um botão logo depois do título, com nome');
+ok(!/piscar[^;]*infinite/.test(html), 'nenhuma faísca pisca para sempre');
+ok(/\.wrap \{[^}]*env\(safe-area-inset-left\)[^}]*\}/.test(html) && /\.wrap \{[^}]*env\(safe-area-inset-right\)[^}]*\}/.test(html), 'as margens respeitam o entalhe do iPhone deitado');
+ok(!/if \(!f \|\| calmo\) return/.test(html), 'a faísca responde também com "reduzir movimento"');
+// 7. Chamada de testadores do Pós-Crédito (temporária): os dois links, a frase oficial e a assinatura "por Sublu" em arquivo.
 const faixa = (html.match(/<section class="testadores"[\s\S]*?<\/section>/) || [''])[0];
 ok(faixa !== '', 'faixa de testadores presente no topo');
 ok(html.indexOf('class="testadores"') < html.indexOf('class="abertura"'), 'faixa de testadores vem antes da abertura');
