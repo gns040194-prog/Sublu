@@ -170,6 +170,7 @@
     import { resumoDivulgacao, divulgacaoHtml } from './divulgacao.js'
     import { resumoRedes, redesHtml, dadosDoKwai, emSP } from './redes.js'
     import { resumoInterruptores, interruptoresHtml } from './interruptores.js'
+    import { resumoRegua, contasRecentesHtml, META_VIRAM, META_VOLTARAM } from './regua.js'
 
     // Painel em páginas (16/12/2026): Resumo, Chegada, Uso, Opinião, Divulgação e Redes (lista em paginas.js).
     // Cada página só busca os números dela quando é aberta (leve). Só números agregados (LGPD).
@@ -267,19 +268,20 @@
     }
 
     // ---------- Resumo ----------
-    // Os 4 sinais: uso na semana (crescendo?), volta (útil?), primeiro uso (entendem o app?) e conversão (quem olha vira conta?).
+    // Os 4 sinais (régua nova de 27/12/2026): uso na semana (crescendo?), volta (útil?), uso sem conta (quantos aparelhos marcam
+    // sem conta?) e viram conta (desses, quantos criam conta?). Os 2 últimos vêm de admin_visitor_path e somem sem ela.
+    const hojeSP = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
     function resumo() {
       const s = stats, d = s.diario || []
       const last7 = d.slice(-7).reduce((a, x) => a + x.ativos, 0), prev7 = d.slice(-14, -7).reduce((a, x) => a + x.ativos, 0)
       const t = trend(last7, prev7)
       const voltaPct = pctDe(s.voltaram_mes, s.ativos_mes)
-      const c = s.contas_novas, com1 = c && c.n && c.com1 != null ? pctDe(c.com1, c.n) : null
       $('#conteudo').innerHTML = `
         <div class="grid">
           <div class="card kpi"><b>${n(s.ativos_semana)}</b><span>usaram nos últimos 7 dias</span> ${t == null ? '' : `<i class="${t >= 0 ? 'up' : 'down'}">${t >= 0 ? '▲' : '▼'} ${Math.abs(t)}%</i>`}<small>Comparado com os 7 dias anteriores. Se sobe, o app está entrando na rotina de mais gente.</small></div>
-          <div class="card kpi"><b>${voltaPct == null ? '—' : voltaPct + '%'}</b><span>voltaram em 2+ dias no mês (${n(s.voltaram_mes)} de ${n(s.ativos_mes)})</span><small>O número que mais importa: quem volta achou o app útil.</small></div>
-          <div class="card kpi"><b>${com1 == null ? '—' : com1 + '%'}</b><span>contas novas que marcaram 1+ título · meta 60%</span>${selo(sinal(com1, 60, c && c.n))}<small>Mede se quem cria a conta entende o app logo no começo.</small></div>
-          <div class="card kpi" id="conversao"><b>—</b><span>contas a cada 100 visitas sem conta · meta 18</span>${selo('poucos')}<small>Mede se quem olha o app sem conta decide ficar.</small></div>
+          <div class="card kpi"><b>${voltaPct == null ? '—' : voltaPct + '%'}</b><span>voltaram em 2+ dias no mês (${n(s.voltaram_mes)} de ${n(s.ativos_mes)}) · meta ${META_VOLTARAM}%</span>${selo(sinal(voltaPct, META_VOLTARAM, s.ativos_mes))}<small>O número que mais importa: quem volta achou o app útil.</small></div>
+          <div class="card kpi" id="semconta"><b>—</b><span>aparelhos que marcaram algo sem conta em 7 dias</span><small>Mede quantas pessoas usam o app sem conta. A meta é subir de uma semana para a outra.</small></div>
+          <div class="card kpi" id="viramconta"><b>—</b><span>viram conta a cada 100 aparelhos que marcaram sem conta · meta ${META_VIRAM}</span>${selo('poucos')}<small>Mede se o convite convence. Se muita gente toca no convite e pouca cria conta, o problema está na tela de criar conta.</small></div>
         </div>
         <h2>Tamanho do app</h2>
         <div class="grid">
@@ -293,13 +295,15 @@
         </div>
         ${bloco('interruptores')}
         <div class="hint">Como decidir: se "usaram nos últimos 7 dias" e "voltaram" crescem, vale divulgar mais. Se caem por meses e a nota em Opinião é baixa, é hora de repensar antes de trazer mais gente. Com poucas contas, olhe a tendência de várias semanas, não um dia só.</div>`
-      ler('admin_visitor_stats').then(({ data: v, error }) => {
-        const box = $('#conversao')
-        if (!box) return
-        if (error || !v) { box.remove(); return }
-        const mes = (v.contas && v.contas.mes) || 0, por100 = v.visitas_30d ? Math.round((100 * mes) / v.visitas_30d) : null
-        box.querySelector('b').textContent = por100 == null ? '—' : por100
-        box.querySelector('.sinal').outerHTML = selo(sinal(por100, 18, v.visitas_30d, 30))
+      ler('admin_visitor_path').then(({ data: v, error }) => {
+        const a = $('#semconta'), b = $('#viramconta')
+        if (!a || !b) return
+        if (error || !v || !('contas_regua_30d' in v)) { a.remove(); b.remove(); return }
+        const r = resumoRegua(v, hojeSP()), t = trend(r.semana, r.semanaAntes)
+        a.querySelector('b').textContent = n(r.semana)
+        if (t != null) a.querySelector('span').insertAdjacentHTML('afterend', ` <i class="${t >= 0 ? 'up' : 'down'}">${t >= 0 ? '▲' : '▼'} ${Math.abs(t)}%</i>`)
+        b.querySelector('b').textContent = r.por100 == null ? '—' : r.por100
+        b.querySelector('.sinal').outerHTML = selo(sinal(r.por100, META_VIRAM, r.marcou30, 10))
       })
       loadInterruptores()
     }
@@ -329,7 +333,7 @@
 
     // Uso sem conta (opcional): visitas sem conta por dia, pedidos de conta por motivo e contas criadas a partir dele.
     // Só totais, sem saber quem é. "Com título", "voltaram" e motivos das contas só aparecem com 3+ contas. Some sem admin_visitor_stats.
-    const MOTIVO = { quero: 'Quero assistir', javi: 'Já vi', episodio: 'Marcar episódio', favorito: 'Favoritar pessoa', lista: 'Listas', naocurto: 'Não curto', cena: 'Avisar cena pós-créditos', juntos: 'Juntos', minhalista: 'Minha lista', perfil: 'Perfil', entrar: 'Botão Entrar' }
+    const MOTIVO = { convite: 'Convite para criar conta', quero: 'Quero assistir', javi: 'Já vi', episodio: 'Marcar episódio', favorito: 'Favoritar pessoa', lista: 'Listas', naocurto: 'Não curto', cena: 'Avisar cena pós-créditos', juntos: 'Juntos', minhalista: 'Minha lista', perfil: 'Perfil', entrar: 'Botão Entrar' }
     async function loadVisitante() {
       const { data: s, error } = await ler('admin_visitor_stats')
       const box = $('#visitante')
@@ -337,17 +341,15 @@
       const all = [...(s.visitas || [])].reverse(), i = all.findIndex((x) => x.n > 0)
       const c = s.contas || {}
       const ped = Object.entries(s.pedidos || {}).sort((a, b) => b[1] - a[1])
-      const por100 = s.visitas_30d ? Math.round((100 * (c.mes || 0)) / s.visitas_30d) : null
       const pct = (x) => (x == null ? '—' : c.total ? Math.round((100 * x) / c.total) + '%' : '—')
-      const titulo = '<h2>Uso sem conta · 30 dias</h2><p class="ajuda">Para que serve: saber quantas pessoas olham o app sem conta e quantas decidem criar uma. Se as contas a cada 100 visitas ficarem abaixo de 18, vale desligar o uso sem conta.</p>'
+      const titulo = '<h2>Uso sem conta · 30 dias</h2><p class="ajuda">Para que serve: saber quantas pessoas olham o app sem conta e quantas decidem criar uma. Desde 27/12/2026 quem está sem conta pode marcar tudo; se poucos aparelhos virarem conta, vale melhorar o convite, não desligar o uso sem conta.</p>'
       if (i < 0 && !c.total) { box.innerHTML = titulo + '<p class="muted sm">Ninguém usou o app sem conta ainda (ou o modo visitante ainda não está ligado).</p>'; return }
       const d = i < 0 ? [] : all.slice(i)
       box.innerHTML = titulo + `
         <div class="grid">
           <div class="card kpi"><b>${n(s.visitas_30d)}</b><span>visitas sem conta (uma por aba)</span></div>
           <div class="card kpi"><b>${n(c.mes)}</b><span>contas criadas vindo do uso sem conta · ${n(c.semana)} em 7 dias</span></div>
-          <div class="card kpi"><b>${por100 == null ? '—' : por100}</b><span>contas a cada 100 visitas · meta 18+</span></div>
-          <div class="card kpi"><b>${pct(c.com_titulo)}</b><span>dessas contas com 1+ título · meta 60%+${c.com_titulo == null ? ' · aparece com 3+ contas' : ''}</span></div>
+          <div class="card kpi"><b>${pct(c.com_titulo)}</b><span>dessas contas com 1+ título${c.com_titulo == null ? ' · aparece com 3+ contas' : ''}</span></div>
           <div class="card kpi"><b>${c.voltaram == null ? '—' : n(c.voltaram)}</b><span>voltaram (2+ dias)${c.voltaram == null ? ' · aparece com 3+ contas' : ''}</span></div>
         </div>
         ${d.length ? `<div class="card" style="margin-top:10px"><b>Visitas sem conta por dia</b> <span class="muted xs">· toque ou passe o mouse numa barra para ver o dia</span>${bars(d, 'n', (x) => `${fmtD(x.dia)} · visitas`)}<div class="axis"><span>${fmtD(d[0].dia)}</span><span>hoje</span></div></div>` : ''}
@@ -363,8 +365,7 @@
       const { data: s, error } = await ler('admin_visitor_path')
       const box = $('#caminho')
       if (error || !box || !s) return
-      const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
-      box.innerHTML = caminhoHtml(resumoCaminho(s, hoje), { n, esc, bars, fmtD })
+      box.innerHTML = caminhoHtml(resumoCaminho(s, hojeSP()), { n, esc, bars, fmtD })
     }
 
     // Tela de entrada (opcional): aberturas da tela de login por dia, ao lado das contas novas. Some sem admin_login_views.
@@ -405,13 +406,13 @@
         <div class="grid">
           <div class="card kpi"><b>${n(c.n)}</b><span>contas novas</span></div>
           <div class="card kpi"><b>${String(c.media).replace('.', ',')}</b><span>títulos em média (mediana ${String(c.mediana).replace('.', ',')})</span></div>
-          <div class="card kpi"><b>${pc(c.com1)}</b><span>marcaram pelo menos 1 título · meta 60%</span></div>
+          <div class="card kpi"><b>${pc(c.com1)}</b><span>marcaram pelo menos 1 título</span></div>
           <div class="card kpi"><b>${pc(c.com5)}</b><span>marcaram 5 ou mais</span></div>
           <div class="card kpi"><b>${pc(c.com20)}</b><span>marcaram 20 ou mais</span></div>
         </div>
         <p class="muted xs">No começo, usaram: “Já vi” ${pc(c.ja_vi)} · “Quero assistir” ${pc(c.quero)} · episódios de série ${pc(c.episodios)}. Quem não marcou nada criou a conta e não usou.</p>`
       }
-      $('#conteudo').innerHTML = novas() + `
+      $('#conteudo').innerHTML = bloco('recentes') + novas() + `
         <h2>Uso dos recursos</h2>
         <p class="ajuda">Para que serve: ver o que é usado de verdade. Recurso parado há meses é candidato a sair ou a ficar mais fácil de achar.</p>
         <div class="card"><ul class="rows">
@@ -429,6 +430,15 @@
           <div class="card kpi"><b>${s.instalado_pct ?? '—'}${s.instalado_pct != null ? '%' : ''}</b><span>usam o app instalado</span></div>
         </div>
         <p class="muted xs">Aparelhos (30 dias): ${esc(plat)}${s.ativos_estimados ? ` · Pelo que marcaram (títulos/episódios): ${n(s.ativos_estimados.semana)} na semana, ${n(s.ativos_estimados.mes)} no mês` : ''}</p>`
+      loadRecentes()
+    }
+
+    // Contas novas dos últimos 3 dias (opcional, no topo de Uso): uma linha por conta, só quantidades. Some sem admin_new_accounts_recent.
+    async function loadRecentes() {
+      const { data, error } = await ler('admin_new_accounts_recent')
+      const box = $('#recentes')
+      if (error || !box || !Array.isArray(data)) return
+      box.innerHTML = contasRecentesHtml(data, { n, esc })
     }
 
     // ---------- Opinião ----------

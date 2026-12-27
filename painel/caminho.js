@@ -7,9 +7,9 @@ export const PASSOS = [
   { id: 'topo', rotulo: '“Entrar” do topo' },
   { id: 'pedido-criar', rotulo: '“Criar conta grátis” do pedido de conta' },
   { id: 'pedido-entrar', rotulo: '“Já tenho conta” do pedido de conta' },
+  { id: 'convite', rotulo: '“Criar conta” do convite (depois de marcar algo sem conta)' },
 ]
 
-const soma = (o) => Object.values(o).reduce((a, v) => a + Number(v || 0), 0)
 const proxDia = (iso) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10) }
 
 // Junta os números do banco no formato do bloco. hoje = 'AAAA-MM-DD' no horário de São Paulo.
@@ -17,14 +17,16 @@ export function resumoCaminho(s, hoje) {
   const p = (s && s.passos_30d) || {}
   const passos = PASSOS.map((x) => ({ ...x, n: Number(p[x.id] || 0) }))
   const porDia = {}
-  for (const x of (s && s.por_dia) || []) porDia[x.dia] = (porDia[x.dia] || 0) + Number(x.n || 0)
+  const botoes = new Set(PASSOS.map((x) => x.id))
+  for (const x of ((s && s.por_dia) || []).filter((y) => botoes.has(y.passo))) porDia[x.dia] = (porDia[x.dia] || 0) + Number(x.n || 0)
   const comToque = Object.keys(porDia).filter((d) => porDia[d] > 0).sort()
   const dias = []
   if (comToque.length) {
     // do 1º dia com toque até hoje, com zero nos dias sem toque (no máximo 30 dias)
     for (let d = comToque[0], i = 0; d <= hoje && i < 31; d = proxDia(d), i++) dias.push({ dia: d, n: porDia[d] || 0 })
   }
-  return { total: soma(p), passos, dias, contas: Number((s && s.contas_visitante_30d) || 0) }
+  // soma só os botões: o passo "marcou" (1ª marcação sem conta) não é toque e fica na régua (regua.js)
+  return { total: passos.reduce((a, x) => a + x.n, 0), passos, dias, contas: Number((s && s.contas_visitante_30d) || 0) }
 }
 
 // HTML do bloco. ui = { n, esc, bars, fmtD } do painel.
