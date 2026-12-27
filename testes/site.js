@@ -64,5 +64,16 @@ ok(/<img src="marca\/por-sublu\.svg" alt="por Sublu"/.test(faixa), 'assinatura p
 ok(!/teste grátis|assista grátis/i.test(html), 'nunca "teste grátis" nem "assista grátis"');
 ok(!faixa.toLowerCase().includes('#fbbf24'), 'faixa sem Dourado (o da abertura fica sendo o único)');
 
+// 6. Acervo de ícones (marca/icones): uma cor só (currentColor, sem cores fixas), um arquivo svg para cada ícone do icones.js e as duas folhas.
+const pastaIc = path.join(raiz, 'marca', 'icones');
+const icJs = fs.readFileSync(path.join(pastaIc, 'icones.js'), 'utf8');
+const nomesIc = [...icJs.matchAll(/^  "([a-z0-9-]+)": /gm)].map(m => m[1]);
+ok(nomesIc.length >= 100, `acervo de ícones com ${nomesIc.length} desenhos`);
+ok(new Set(nomesIc).size === nomesIc.length, 'nomes dos ícones sem repetição');
+ok(nomesIc.every(n => fs.existsSync(path.join(pastaIc, 'svg', n + '.svg'))), 'cada ícone tem o seu arquivo em marca/icones/svg');
+ok(fs.readdirSync(path.join(pastaIc, 'svg')).length === nomesIc.length, 'nenhum svg solto sem estar no icones.js');
+ok(!/#[0-9a-f]{3,6}\b/i.test(icJs.split('export function')[0]), 'ícones sem cor fixa (seguem a cor do texto)');
+ok(['folha-escuro.png', 'folha-claro.png', 'README.md'].every(f => fs.existsSync(path.join(pastaIc, f))), 'folhas dos dois temas e README do acervo');
+
 console.log(falhas ? `\n${falhas} problema(s).` : '\nTudo certo.');
 process.exit(falhas ? 1 : 0);
