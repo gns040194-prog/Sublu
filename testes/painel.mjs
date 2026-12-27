@@ -24,7 +24,7 @@ const ui = {
 }
 
 // 1. Os 4 botões contados no app, na ordem do caminho.
-ok(PASSOS.map((x) => x.id).join() === 'inicio,topo,pedido-criar,pedido-entrar', 'os 4 passos do app, na ordem do caminho')
+ok(PASSOS.map((x) => x.id).join() === 'inicio,topo,pedido-criar,pedido-entrar,convite', 'os 5 botões do app, na ordem do caminho (o convite por último)')
 
 // 2. Sem toques: mensagem clara, sem números soltos.
 const vazio = resumoCaminho({ passos_30d: {}, por_dia: [], contas_visitante_30d: 0 }, '2026-12-14')
@@ -204,6 +204,36 @@ const dh = interruptoresHtml(resumoInterruptores({ pix: { ligado: false } }), ui
 ok(/data-flag="pix" data-to="true"/.test(dh) && dh.includes('Desligado'), 'interruptores: desligado mostra "Desligado" e o toque liga')
 ok(!/@|e-?mail|user_id/i.test(ih), 'interruptores: nada que identifique alguém')
 ok(painel.includes("sb.rpc('admin_flags')") && painel.includes("sb.rpc('admin_set_flag'") && painel.includes("bloco('interruptores')") && painel.includes('loadInterruptores()'), 'painel lê e grava os interruptores pelas funções de administrador')
+
+
+// 9. Régua nova do uso sem conta (27/12/2026) e contas novas dos últimos 3 dias.
+const { META_VIRAM, META_VOLTARAM, resumoRegua, porOnde, contasRecentesHtml } = await modulo('regua.js')
+ok(META_VIRAM === 15 && META_VOLTARAM === 50, 'metas da régua nova: 15 por 100 e metade voltando')
+const caminhoComMarcou = resumoCaminho({ passos_30d: { topo: 2, marcou: 40, convite: 3 }, por_dia: [{ dia: '2026-12-27', passo: 'marcou', n: 40 }, { dia: '2026-12-27', passo: 'topo', n: 2 }, { dia: '2026-12-27', passo: 'convite', n: 3 }] }, '2026-12-27')
+ok(caminhoComMarcou.total === 5 && caminhoComMarcou.dias[0].n === 5, 'Caminho até a conta não soma o "marcou" como toque')
+const rv = resumoRegua({ passos_30d: { marcou: 40, convite: 9 }, contas_regua_30d: 6, por_dia: [
+  { dia: '2026-12-27', passo: 'marcou', n: 10 }, { dia: '2026-12-22', passo: 'marcou', n: 20 }, { dia: '2026-12-18', passo: 'marcou', n: 10 }, { dia: '2026-12-27', passo: 'topo', n: 99 },
+] }, '2026-12-27')
+ok(rv.semana === 30 && rv.semanaAntes === 10, 'usam sem conta: soma o "marcou" dos últimos 7 dias e dos 7 anteriores, sem os outros botões')
+ok(rv.por100 === 15 && rv.convite30 === 9, 'viram conta: 6 contas de 40 aparelhos = 15 por 100')
+ok(resumoRegua({ passos_30d: { marcou: 4 }, contas_regua_30d: 2, por_dia: [] }, '2026-12-27').por100 === null, 'com menos de 10 aparelhos, "viram conta" fica em branco (poucos dados)')
+ok(resumoRegua(null, '2026-12-27').semana === 0, 'resposta vazia do banco não quebra a régua')
+ok(sinal(rv.por100, META_VIRAM, 40, 10) === 'ok' && sinal(10, META_VIRAM, 40, 10) === 'abaixo', 'selo de "viram conta" segue a meta de 15')
+ok(porOnde({ entrou: 'google', origem: 'visitante', rede: 'instagram' }) === 'Google · veio do uso sem conta · link do Instagram', 'por onde entrou, em português')
+ok(porOnde({ entrou: 'email' }) === 'E-mail', 'conta de e-mail sem origem mostra só "E-mail"')
+const lista = [
+  { criada: '2026-12-26T23:59:19Z', entrou: 'google', origem: 'visitante', rede: 'instagram', titulos: 4, episodios: 1 },
+  { criada: '2026-12-25T23:31:50Z', entrou: 'email', origem: null, rede: null, titulos: 1, episodios: 0 },
+]
+const lh = contasRecentesHtml(lista, ui)
+ok(lh.includes('26/12 às 20:59') && lh.includes('25/12 às 20:31'), 'contas recentes: data e hora no horário de São Paulo')
+ok(lh.includes('4 títulos · 1 episódio') && lh.includes('1 título · 0 episódios'), 'contas recentes: só quantidade de títulos e de episódios')
+ok((lh.match(/<li>/g) || []).length === 2, 'contas recentes: uma linha por conta')
+ok(!/@|e-?mail:|user_id|uuid|poster|tmdb/i.test(lh), 'contas recentes: nada que identifique alguém nem nome de título')
+ok(/Nenhuma conta nova nos últimos 3 dias/.test(contasRecentesHtml([], ui)) && /Nenhuma conta nova/.test(contasRecentesHtml(null, ui)), 'contas recentes: sem contas, mensagem clara')
+ok(painel.includes("ler('admin_new_accounts_recent')") && painel.includes("bloco('recentes')") && painel.includes('loadRecentes()'), 'página Uso lê admin_new_accounts_recent e mostra o bloco')
+ok(!/meta 18|meta 60%/.test(painel), 'régua antiga (18 por 100 visitas, 60% com título) saiu do painel')
+ok(painel.includes('id="semconta"') && painel.includes('id="viramconta"'), 'Resumo mostra "usam sem conta" e "viram conta"')
 
 console.log(falhas ? `\n${falhas} problema(s).` : '\nTudo certo.')
 process.exit(falhas ? 1 : 0)
