@@ -10,7 +10,7 @@ const painel = fs.readFileSync(path.join(raiz, 'painel', 'index.html'), 'utf8')
 const modulo = async (nome) => import('data:text/javascript,' + encodeURIComponent(fs.readFileSync(path.join(raiz, 'painel', nome), 'utf8')))
 const { PAGINAS, paginaDoEndereco, sinal } = await modulo('paginas.js')
 const { linkDaRede, redesValidas, resumoDivulgacao, divulgacaoHtml } = await modulo('divulgacao.js')
-const { REDES_SOCIAIS, REDES_MANUAIS, frescor, alertas, resumoRedes, redesHtml, dadosDoKwai, dadosManuais, numeroDigitado, numeroDaTela, idDoNome } = await modulo('redes.js')
+const { REDES_SOCIAIS, REDES_MANUAIS, frescor, alertas, resumoRedes, redesHtml, dadosDoKwai, dadosManuais, numeroDigitado, numeroDaTela, idDoNome, decisoes, totais, topoDoEixo } = await modulo('redes.js')
 const projetosSrc = fs.readFileSync(path.join(raiz, 'painel', 'projetos.js'), 'utf8')
 const { PROJETOS } = await import('data:text/javascript,' + encodeURIComponent(projetosSrc))
 
@@ -189,6 +189,21 @@ ok(h24.includes('Atualizar TikTok') && h24.includes('Salvar números do TikTok')
 ok(h24.includes('data-filtro="tiktok"') && !redesHtml(r24, ui, { filtro: 'tiktok' }).includes('>Faltam 2 dias<') && redesHtml(r24, ui, { filtro: 'kwai' }).includes('>Faltam 2 dias<'), 'tabela: filtro por rede mostra só os vídeos dela')
 ok(!/[\w.+-]+@[\w-]+\.[\w.]+|user_id/i.test(h24), 'página Redes com TikTok: só números, nada que identifique alguém')
 ok(painel.includes("lerManual()") && !/#kwai|kwaiErro|salvarKwai/.test(painel), 'painel usa o formulário à mão novo (sem restos do formulário só do Kwai)')
+
+// 8c. Decisões no topo da página Redes (31/12/2026): só o que os números sustentam.
+{
+  const post = (rede, views, extra = {}) => ({ rede, id: rede + views, titulo: 'Post ' + views, coletado_em: '2026-12-22T06:10:00Z', views, ...extra })
+  const base = { ...st, posts: [post('tiktok', 13300, { pago: true }), post('instagram', 800, { shares: 55 }), post('kwai', 700)] }
+  const x = resumoRedes(base, { instagram: { mes: 30 }, kwai: { mes: 0 }, tiktok: { mes: 0 } }, { instagram: { mes: 6 } }, { agora })
+  const d = decisoes(x, ui.n)
+  ok(d.map((y) => y.tipo + ':' + y.rede).join() === 'manter:instagram,arrumar:kwai,repetir:instagram', 'decisões: rede que traz contas, rede com views e sem visita, post para repetir (post pago não conta)')
+  ok(/700 views e nenhuma visita/.test(d[1].texto) && /55 compartilhamentos/.test(d[2].texto), 'decisões: cada uma mostra o número que a sustenta')
+  ok(decisoes(resumoRedes(null, null, null, { agora }), ui.n).length === 0, 'decisões: sem números, nenhuma recomendação inventada')
+  const tt = totais(x), v = totais(resumoRedes(null, null, null, { agora }))
+  ok(tt.contas === 6 && tt.visitas === 30 && tt.taxa === 20 && v.contas === null && v.views === null && v.seguidores === null, 'números do topo: somam as redes e ficam vazios (não zero) sem coleta')
+  ok(topoDoEixo(1700) === 2000 && topoDoEixo(3) === 5 && topoDoEixo(1) === 1, 'eixo do gráfico com topo redondo')
+  ok(PAGINAS.every((p) => p.grupo && fs.existsSync(path.join(raiz, 'marca', 'icones', 'svg', p.icone + '.svg'))), 'menu lateral: toda página tem grupo e um ícone que existe')
+}
 
 // 6. Interruptores: o Pix começa desligado, liga e desliga só pelas funções de administrador.
 const isrc = fs.readFileSync(path.join(raiz, 'painel', 'interruptores.js'), 'utf8')

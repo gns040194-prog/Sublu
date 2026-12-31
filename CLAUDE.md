@@ -29,6 +29,8 @@ Página estática que lê os números de cada app da Sublu (seletor de projeto).
 - **Opinião** (o que acham e pedem?): Satisfação (NPS) e Sugestões.
 - **Divulgação** (qual rede traz gente?, sempre a última): um link por rede (`app/?de=<rede>`, lista no campo `redes` de `painel/projetos.js`) com botão Copiar e as contas de cada um, mais os links de títulos. Código em `painel/divulgacao.js`.
 Cada página só busca os números dela quando é aberta (função `ler`, uma vez por visita). Bloco cuja função não existe no Supabase do app não aparece. Número novo entra na página que responde à pergunta dele; se não couber em nenhuma, repense antes de criar página nova. Testes em `testes/painel.mjs`.
+- **Redes** (as redes estão trazendo gente?, código em `painel/redes.js`): na ordem da decisão, 4 números (contas, visitas, views, seguidores), "O que fazer agora" (até 3 recomendações, função `decisoes`, só com número que as sustente), alertas, comparação das redes, posts e evolução. Formulário à mão e origem dos dados ficam recolhidos. Abre em 7 dias.
+**Visual do painel (31/12/2026, pedido do Gui):** conteúdo claro, ocupando a tela toda, com menu lateral na cor Noite no PC (atalhos no topo no celular), para o logo oficial continuar no fundo escuro. O fundo claro vale só para o painel; o site segue 70% Noite. As cores das redes foram conferidas em conjunto para fundo branco e daltonismo.
 **Contrato do painel** — todo app Sublu precisa ter no Supabase dele (ver `supabase/painel.sql` do Pós-Crédito):
 - tabelas `app_admins`, `user_days` (1 registro por dia de uso, sem detalhes), `feedback`, `satisfaction`;
 - funções `is_admin()`, `admin_stats()` (JSON com: usuarios, ativos_dia/semana/mes, voltaram_mes, instalado_pct, plataformas,
