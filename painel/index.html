@@ -518,6 +518,8 @@
     // ---------- Redes ----------
     // Instagram, Facebook, Threads, Kwai e TikTok (admin_social_stats). Visitas e contas por link de rede
     // (admin_link_views, admin_link_signups). Kwai e TikTok são digitados aqui, um vídeo por linha (admin_social_save, só administrador).
+    // O placar de contas do app (total, novas no mês, meta de 5/mês) vem de admin_social_contas (painel-redes-fase1.sql),
+    // lido na hora de auth.users: atualiza sozinho a cada abertura, sem digitação.
     // Sem o script redes-sociais.sql, a página mostra um aviso no lugar dos números (nunca zeros).
     const redesUi = { metrica: 'views', dias: 30, videos: 1, salvo: '', rede: 'kwai', filtro: '' }
     const statsRedes = {}
@@ -527,9 +529,9 @@
       const box = $('#conteudo')
       box.innerHTML = '<p class="muted sm">Carregando…</p>'
       const dias = redesUi.dias
-      const [s, v, c] = await Promise.all([lerRedes(dias), ler('admin_link_views'), ler('admin_link_signups')])
+      const [s, v, c, a] = await Promise.all([lerRedes(dias), ler('admin_link_views'), ler('admin_link_signups'), ler('admin_social_contas')])
       if (!$('#conteudo') || paginaDoEndereco(location.hash) !== 'redes' || dias !== redesUi.dias) return
-      const r = resumoRedes(s.error ? null : s.data, v.error ? null : v.data || {}, c.error ? null : c.data || {}, { dias, contasDoProjeto: proj.contasNasRedes || {}, marcos: proj.marcos || [] })
+      const r = resumoRedes(s.error ? null : s.data, v.error ? null : v.data || {}, c.error ? null : c.data || {}, { dias, contasDoProjeto: proj.contasNasRedes || {}, marcos: proj.marcos || [], contasApp: a.error ? null : a.data })
       desenharRedes(r)
     }
     function desenharRedes(r, { manterDigitado = true } = {}) {

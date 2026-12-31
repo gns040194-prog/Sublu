@@ -2,6 +2,8 @@
 // O TikTok saiu em 21/12/2026 e voltou em 24/12/2026 (pedido do dono do app), digitado à mão como o Kwai.
 // Lê admin_social_stats(p_dias) (ver supabase/redes-sociais.sql do Pós-Crédito), admin_link_views() e admin_link_signups()
 // (ver supabase/links-por-rede.sql). Grava Kwai e TikTok à mão por admin_social_save (só administrador), um vídeo por linha.
+// O placar de contas do app vem de admin_social_contas() (supabase/painel-redes-fase1.sql): lê auth.users na hora,
+// com a meta de contas novas por mês — ninguém digita e ninguém precisa pedir atualização.
 // Regra da página: número velho nunca parece de hoje. Todo número mostra quando foi coletado e de onde veio,
 // e coleta que falhou vira alerta, nunca zero.
 
@@ -93,11 +95,30 @@ export function alertas(stats, agora = new Date()) {
 const viewsDoDia = (x) => (num(x.views) != null ? num(x.views) : num(x.views_posts))
 
 /**
+ * Placar de contas do app, do admin_social_contas() (Fase 1): total, novas no mês, meta e o recorte por rede.
+ * Retorna null quando a leitura não veio (script painel-redes-fase1.sql ainda não rodou) — a página mostra
+ * o aviso no lugar do número, nunca um zero inventado.
+ */
+export function resumoContasApp(dados) {
+  if (!dados || typeof dados !== 'object') return null
+  const total = num(dados.total_contas), novasMes = num(dados.novas_mes_atual)
+  if (total == null || novasMes == null) return null
+  const meta = num(dados.meta_mensal) ?? 5
+  const faltam = num(dados.faltam_meta) ?? Math.max(meta - novasMes, 0)
+  const porRede = Object.entries(dados.por_rede_mes || {}).map(([id, v]) => {
+    const info = REDES_SOCIAIS.find((x) => x.id === id)
+    return { id, nome: info ? info.nome : id === 'sem-rede' ? 'Sem rede marcada' : id, cor: info ? info.cor : '#9db3ab', n: num(v) ?? 0 }
+  }).filter((x) => x.n > 0).sort((a, b) => b.n - a.n)
+  return { total, novasMes, novasMesAnterior: num(dados.novas_mes_anterior), novas30d: num(dados.novas_30d), meta, faltam, batida: faltam <= 0 && novasMes > 0, porRede }
+}
+
+/**
  * Junta tudo no formato da página.
  * stats: admin_social_stats(dias) ou null; visitas: admin_link_views() ou null; contas: admin_link_signups() ou null.
  * contasDoProjeto: textos das contas (ex.: { instagram: '@poscreditoapp' }), de painel/projetos.js.
+ * contasApp: admin_social_contas() ou null (placar automático de contas do app, Fase 1).
  */
-export function resumoRedes(stats, visitas, contas, { dias = 30, agora = new Date(), contasDoProjeto = {}, marcos = [] } = {}) {
+export function resumoRedes(stats, visitas, contas, { dias = 30, agora = new Date(), contasDoProjeto = {}, marcos = [], contasApp = null } = {}) {
   const periodo = PERIODOS.includes(Number(dias)) ? Number(dias) : 30
   const hoje = (stats && stats.hoje) || emSP(agora).dia
   const chave = CHAVE_PERIODO[periodo]
@@ -156,7 +177,7 @@ export function resumoRedes(stats, visitas, contas, { dias = 30, agora = new Dat
   })
 
   const marcosNoPeriodo = (marcos || []).filter((m) => m && m.dia >= lista[0] && m.dia <= hoje).map((m) => ({ ...m, pos: lista.indexOf(m.dia) / lista.length }))
-  return { periodo, hoje, dias: lista, views: dia('views'), novos: dia('novos'), cards, funil, posts, alertas: alertas(stats, agora), marcos: marcosNoPeriodo, lendo: stats != null, contando: { visitas: visitas != null, contas: contas != null } }
+  return { periodo, hoje, dias: lista, views: dia('views'), novos: dia('novos'), cards, funil, posts, alertas: alertas(stats, agora), marcos: marcosNoPeriodo, lendo: stats != null, contando: { visitas: visitas != null, contas: contas != null }, scorecard: resumoContasApp(contasApp) }
 }
 
 /** Campos de um vídeo, na ordem da tabela */
@@ -330,9 +351,29 @@ export function redesHtml(r, ui, estado = {}) {
             </div>`
   }).join('')
 
+  const sc = r.scorecard
+  const scorecard = sc ? `
+        <section class="card" style="margin-bottom:12px" aria-label="Contas no app">
+          <div class="linha-titulo"><div class="grow"><h2 class="sem-margem">Contas no app</h2><p class="ajuda">Total e contas novas lidos na hora do banco do Pós-Crédito. Ninguém digita: o número se atualiza sozinho a cada abertura do painel.</p></div><span class="origem" style="color:#34d399;border-color:#34d39955;background:#34d3991f">Automático</span></div>
+          <div class="rede-dois" style="margin-top:8px">
+            <div><span class="muted xs">Contas no total</span><div class="seg"><b>${n(sc.total)}</b></div></div>
+            <div><span class="muted xs">Novas neste mês · meta ${n(sc.meta)}</span><div class="seg"><b>${n(sc.novasMes)}</b><span class="${sc.batida ? 'up' : 'muted'}">${sc.batida ? 'meta do mês batida' : `faltam ${n(sc.faltam)} para a meta`}</span></div><span class="trilho"><i style="width:${Math.min(100, Math.round((100 * sc.novasMes) / Math.max(1, sc.meta)))}%;background:${sc.batida ? '#fbbf24' : '#34d399'}"></i></span></div>
+          </div>
+          <div class="rede-dois" style="margin-top:8px">
+            <div><span class="muted xs">Novas em 30 dias</span><b>${sc.novas30d == null ? '—' : n(sc.novas30d)}</b></div>
+            <div><span class="muted xs">Novas no mês passado</span><b>${sc.novasMesAnterior == null ? '—' : n(sc.novasMesAnterior)}</b></div>
+          </div>
+          ${sc.porRede.length ? `<p class="muted xs" style="margin-top:10px">Novas do mês por rede: ${sc.porRede.map((x) => `${ponto(x.cor, 8)} ${esc(x.nome)}: <b>${n(x.n)}</b>`).join(' · ')}</p>` : '<p class="muted xs" style="margin-top:10px">Nenhuma conta nova neste mês ainda.</p>'}
+        </section>` : `
+        <section class="card" style="margin-bottom:12px" aria-label="Contas no app">
+          <h2 class="sem-margem">Contas no app</h2>
+          <p class="ajuda">O placar automático de contas (total, novas no mês e a meta de 5 por mês, sem digitação) aparece depois que o script <code>painel-redes-fase1.sql</code> for rodado no Supabase do Pós-Crédito.</p>
+        </section>`
+
   return `
         <div class="seletor periodo" role="group" aria-label="Período">${PERIODOS.map((p) => `<button type="button" data-periodo="${p}" class="${r.periodo === p ? 'on' : ''}">${p} dias</button>`).join('')}</div>
         ${alertasHtml}
+        ${scorecard}
         <section class="redes-grid" aria-label="Redes">${cards}</section>
         ${grafico}
         <section class="lado" style="margin-top:12px">${posts}${kwai}</section>
