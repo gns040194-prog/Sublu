@@ -254,7 +254,7 @@ ok(lh.includes('4 títulos · 1 episódio') && lh.includes('1 título · 0 epis�
 ok((lh.match(/<li>/g) || []).length === 2, 'contas recentes: uma linha por conta')
 ok(!/@|e-?mail:|user_id|uuid|poster|tmdb/i.test(lh), 'contas recentes: nada que identifique alguém nem nome de título')
 ok(/Nenhuma conta nova nos últimos 3 dias/.test(contasRecentesHtml([], ui)) && /Nenhuma conta nova/.test(contasRecentesHtml(null, ui)), 'contas recentes: sem contas, mensagem clara')
-ok(painel.includes("ler('admin_new_accounts_recent')") && painel.includes("bloco('recentes')") && painel.includes('loadRecentes()'), 'página Uso lê admin_new_accounts_recent e mostra o bloco')
+ok(painel.includes("ler('admin_new_accounts_recent')") && /function chegada\(\) \{[^}]*bloco\('recentes'\)[\s\S]{0,200}loadRecentes\(\)/.test(painel) && painel.includes('loadRecentes()'), 'página Chegada lê admin_new_accounts_recent e mostra o bloco')
 ok(!/meta 18|meta 60%/.test(painel), 'régua antiga (18 por 100 visitas, 60% com título) saiu do painel')
 ok(painel.includes('id="semconta"') && painel.includes('id="viramconta"'), 'Resumo mostra "usam sem conta" e "viram conta"')
 
