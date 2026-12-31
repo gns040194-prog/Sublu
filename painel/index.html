@@ -366,7 +366,8 @@
 
     // ---------- Chegada ----------
     function chegada() {
-      $('#conteudo').innerHTML = `<div class="colunas">${bloco('visitante')}<div>${bloco('caminho')}${bloco('entrada')}</div></div>`
+      $('#conteudo').innerHTML = `<div class="colunas"><div>${bloco('recentes')}${bloco('visitante')}</div><div>${bloco('caminho')}${bloco('entrada')}</div></div>`
+      loadRecentes()
       loadVisitante()
       loadCaminho()
       loadEntrada()
@@ -453,7 +454,7 @@
         </div>
         <p class="muted xs">No começo, usaram: “Já vi” ${pc(c.ja_vi)} · “Quero assistir” ${pc(c.quero)} · episódios de série ${pc(c.episodios)}. Quem não marcou nada criou a conta e não usou.</p>`
       }
-      $('#conteudo').innerHTML = `<div class="colunas"><div>${bloco('recentes')}${novas()}
+      $('#conteudo').innerHTML = `<div class="colunas"><div>${novas()}
         <h2>Aparelhos</h2>
         <p class="ajuda">Para que serve: saber em que aparelho testar primeiro e se vale insistir em pedir para instalar o app.</p>
         <div class="grid">
@@ -472,10 +473,9 @@
           <li><span>Com notificações ativadas</span><b>${n(r.notificacoes_ativas)}</b></li>
         </ul></div>
         </div></div>`
-      loadRecentes()
     }
 
-    // Contas novas dos últimos 3 dias (opcional, no topo de Uso): uma linha por conta, só quantidades. Some sem admin_new_accounts_recent.
+    // Contas novas dos últimos 3 dias (opcional, no topo de Chegada): uma linha por conta, só quantidades. Some sem admin_new_accounts_recent.
     async function loadRecentes() {
       const { data, error } = await ler('admin_new_accounts_recent')
       const box = $('#recentes')
