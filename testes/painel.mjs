@@ -190,6 +190,14 @@ ok(h24.includes('data-filtro="tiktok"') && !redesHtml(r24, ui, { filtro: 'tiktok
 ok(!/[\w.+-]+@[\w-]+\.[\w.]+|user_id/i.test(h24), 'página Redes com TikTok: só números, nada que identifique alguém')
 ok(painel.includes("lerManual()") && !/#kwai|kwaiErro|salvarKwai/.test(painel), 'painel usa o formulário à mão novo (sem restos do formulário só do Kwai)')
 
+// 8d. Logo em fundo claro (manual v3): mesmo desenho dos arquivos oficiais, só com as cores do claro.
+for (const f of ['logo-horizontal', 'monograma', 'wordmark']) {
+  const le = (n) => fs.readFileSync(path.join(raiz, 'marca', n), 'utf8'), desenho = (t) => (t.match(/ (d|transform|viewBox|stroke-width)="[^"]*"/g) || []).join()
+  const escuro = le(`sublu-${f}.svg`), claro = le(`sublu-${f}-claro.svg`)
+  ok(desenho(claro) === desenho(escuro) && (claro.match(/#[0-9a-f]{6}/g) || []).every((c) => c === '#059669' || c === '#0b1f18'), `logo claro: ${f} com o mesmo desenho e só Esmeralda média e Tinta`)
+}
+ok(painel.includes('sublu-logo-horizontal-claro.svg') && painel.includes('sublu-monograma-claro.svg'), 'painel usa o logo para fundo claro')
+
 // 8c. Decisões no topo da página Redes (31/12/2026): só o que os números sustentam.
 {
   const post = (rede, views, extra = {}) => ({ rede, id: rede + views, titulo: 'Post ' + views, coletado_em: '2026-12-22T06:10:00Z', views, ...extra })

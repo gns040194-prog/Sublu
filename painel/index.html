@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Painel Sublu</title>
   <meta name="robots" content="noindex" />
-  <meta name="theme-color" content="#07110e" />
+  <meta name="theme-color" content="#ffffff" />
   <link rel="icon" href="../marca/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,7 +20,6 @@
     .fora { padding: calc(16px + env(safe-area-inset-top)) 16px 48px; }
     header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-    .brand img.i { width: 34px; height: 34px; object-fit: contain; } .brand img.w { height: 20px; }
     .grow { flex: 1; min-width: 0; }
     .proj { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; }
     .proj img { width: 24px; height: 24px; border-radius: 6px; }
@@ -114,9 +113,12 @@
     .links code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13px; color: var(--muted); }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .hint { margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: var(--surface2); color: var(--muted); font-size: 14px; }
-    /* Menu e topo na cor Noite: o logo oficial (nome em Névoa) só existe para fundo escuro */
-    .menu, header { --surface: #0e2019; --surface2: #13291f; --line: #1b3a2e; --text: #eef5f1; --muted: #9db3ab; --accent: #34d399; --lavado: #13291f; background: #07110e; color: var(--text); color-scheme: dark; }
-    .menu .proj option, header .proj option { background: #0e2019; }
+    /* Logo do guia para fundo claro: horizontal a partir de 140 px de largura; em telas estreitas, só o monograma */
+    .menu, header { background: var(--surface); } header { border-bottom: 1px solid var(--line); }
+    .menu .proj, header .proj { background: var(--bg); }
+    .brand .h { display: none; width: 172px; margin: -14px 0 -14px -10px; } .brand .m { width: 32px; }
+    @media (min-width: 1000px) { .menu .brand .h { display: block; } .menu .brand .m { display: none; } }
+    @media (min-width: 560px) { header .brand .h { display: block; } header .brand .m { display: none; } }
     .fora { padding: 0 0 48px; } .fora > header { padding: calc(14px + env(safe-area-inset-top)) 20px 14px; } .fora > .hint { margin: 24px 20px; } p.fora { padding: 24px 20px; }
     .login { margin: 10vh 16px; } @media (min-width: 420px) { .login { margin: 10vh auto; } }
     /* ---------- Página Redes: números, decisões, comparação e detalhes (31/12/2026) ---------- */
@@ -233,7 +235,7 @@
       return createClient(proj.supabaseUrl, proj.anon, { auth: { storageKey: `sublu-painel-${proj.id}`, flowType: 'pkce', detectSessionInUrl: true, persistSession: true } })
     }
     // Topo de quem está fora (login, avisos) e a moldura de quem entrou: menu lateral no PC, atalhos no topo no celular.
-    const marca = `<a class="brand" href="../"><img class="i" src="../marca/sublu-monograma.svg" alt=""><img class="w" src="../marca/sublu-wordmark.svg" alt="Sublu"></a>`
+    const marca = `<a class="brand" href="../" aria-label="Sublu"><img class="h" src="../marca/sublu-logo-horizontal-claro.svg" alt=""><img class="m" src="../marca/sublu-monograma-claro.svg" alt=""></a>`
     const projeto = () => `<label class="proj"><img src="${esc(proj.iconePequeno || proj.icone)}" alt=""><select id="sel" aria-label="Projeto">${PROJETOS.map((p) => `<option value="${p.id}" ${p.id === proj.id ? 'selected' : ''}>${esc(p.nome)}</option>`).join('')}</select></label>`
     const fora = (u, miolo) => `<div class="fora"><header>${marca}<span class="grow"></span>${projeto()}${u ? '<button class="link" id="sair">Sair</button>' : ''}</header>${miolo}</div>`
     const atalhos = () => PAGINAS.map((p, i) => `${p.grupo !== PAGINAS[i - 1]?.grupo ? `<span class="grupo">${esc(p.grupo)}</span>` : ''}<a href="#${p.id}" data-p="${p.id}"><span class="ico" aria-hidden="true" style="--i:url('../marca/icones/svg/${p.icone}.svg')"></span>${esc(p.titulo)}</a>`).join('')
